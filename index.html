@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#C84B31" />
+  <meta name="description" content="SlideForge Corporate PWA - Aplikasi Pembuat & Editor Laporan Slide Perusahaan SCANDIA TRAINING PROJECT (16:9 Terkunci) untuk HP & PC." />
+  <title>SlideForge Corporate PWA — TRAINING PROJECT (SCANDIA)</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            scandia: {
+              DEFAULT: '#C84B31',
+              dark: '#A33822',
+              light: '#FDF2F0',
+              slate: '#1E293B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- JSZip 3.10.1 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <!-- PptxGenJS 3.12.0 -->
+  <script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .slide-aspect-16-9 { aspect-ratio: 16 / 9; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col md:flex-row transition-colors duration-200 pb-20 md:pb-0">
+
+  <!-- ==================== SIDEBAR (DESKTOP) ==================== -->
+  <aside class="hidden md:flex md:flex-col w-68 bg-slate-900 text-white border-r border-slate-800 shrink-0 sticky top-0 h-screen z-30">
+    <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+      <div class="w-10 h-10 rounded-xl bg-[#C84B31] text-white flex items-center justify-center shadow-lg shadow-[#C84B31]/30 shrink-0">
+        <i data-lucide="shield-check" class="w-5 h-5"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-extrabold text-sm tracking-tight leading-tight truncate">SlideForge Corporate</h1>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#F4A28C] block truncate">SCANDIA • TRAINING PROJECT</span>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
+      <button onclick="switchTab('corporate')" id="nav-desk-corporate" class="nav-desk-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition-all bg-[#C84B31] text-white shadow-md shadow-[#C84B31]/20">
+        <i data-lucide="presentation" class="w-4 h-4"></i>
+        <span>Slide Laporan Perusahaan</span>
+      </button>
+      <button onclick="switchTab('xml')" id="nav-desk-xml" class="nav-desk-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all text-slate-300 hover:bg-slate-800">
+        <i data-lucide="file-lock-2" class="w-4 h-4"></i>
+        <span>Kunci Template .PPTX Asli</span>
+      </button>
+      <button onclick="switchTab('pwa')" id="nav-desk-pwa" class="nav-desk-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all text-slate-300 hover:bg-slate-800">
+        <i data-lucide="github" class="w-4 h-4"></i>
+        <span>GitHub PWA Setup</span>
+      </button>
+    </nav>
+
+    <!-- Corporate Lock Status Box -->
+    <div class="p-3.5 m-3 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+      <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
+        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        <span>Standar Perusahaan Aktif</span>
+      </div>
+      <p id="sidebar-lock-desc" class="text-[10px] text-slate-300 leading-relaxed">
+        Dimensi terkunci 16:9 Widescreen (13.333" × 7.5"). Model & header perusahaan tidak berubah.
+      </p>
+      <div id="sidebar-pptx-badge" class="hidden text-[10px] px-2 py-1 rounded bg-[#C84B31]/20 border border-[#C84B31]/40 text-[#F4A28C] font-semibold truncate">
+        Master .PPTX Terkunci
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-800 space-y-2">
+      <button id="btn-install-desk" onclick="triggerInstallPWA()" class="hidden w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#C84B31] hover:bg-[#A33822] text-white text-xs font-semibold shadow-sm transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>Install Aplikasi PWA</span>
+      </button>
+      <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700 transition">
+        <span class="flex items-center gap-2">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:inline"></i>
+          <span id="theme-label-desk">Mode Gelap</span>
+        </span>
+        <span class="text-[10px] px-2 py-0.5 rounded bg-slate-900">UI</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MOBILE HEADER ==================== -->
+  <header class="md:hidden sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-[#C84B31] text-white flex items-center justify-center shadow shrink-0">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-extrabold text-xs leading-none truncate">SlideForge Corporate</h1>
+        <p class="text-[10px] text-[#F4A28C] font-semibold truncate mt-0.5">SCANDIA • 16:9 Terkunci</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-install-mob" onclick="triggerInstallPWA()" class="hidden px-2.5 py-1.5 rounded-lg bg-[#C84B31] text-white text-[11px] font-bold flex items-center gap-1">
+        <i data-lucide="download" class="w-3 h-3"></i> Install
+      </button>
+      <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-800 text-slate-200" aria-label="Ganti Tema">
+        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 min-w-0 p-3 sm:p-5 md:p-7 max-w-7xl mx-auto w-full">
+
+    <!-- ============================================================
+         TAB 1: SLIDE LAPORAN PERUSAHAAN (DEFAULT UTAMA TERKUNCI)
+         ============================================================ -->
+    <section id="tab-corporate" class="space-y-4 animate-fade">
+      <!-- Top Corporate Status & Export Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-bold">
+              <i data-lucide="lock" class="w-3 h-3"></i>
+              Template Perusahaan Terkunci • 16:9 Widescreen • Ukuran & Model Tetap
+            </span>
+            <span id="master-source-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-[11px] font-semibold">
+              Standar Bawaan SCANDIA (13.333" × 7.5")
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Setiap slide baru otomatis memakai header <strong>TRAINING PROJECT</strong>, subjudul Area, dan background perusahaan dengan proporsi tetap.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="switchTab('xml')" class="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="file-up" class="w-3.5 h-3.5 text-[#C84B31]"></i>
+            <span id="btn-lock-master-label">Kunci File .PPTX Asli</span>
+          </button>
+          <button onclick="exportCorporatePresentation()" class="px-4 py-2.5 rounded-xl bg-[#C84B31] hover:bg-[#A33822] text-white text-xs font-bold shadow-md shadow-[#C84B31]/25 transition flex items-center gap-2">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            <span>Ekspor Presentasi (.pptx)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Photo Pool Bar (Multi-Upload HP & PC) -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#FDF2F0] dark:bg-[#C84B31]/20 text-[#C84B31] flex items-center justify-center">
+              <i data-lucide="images" class="w-3.5 h-3.5"></i>
+            </span>
+            <div>
+              <h3 class="text-xs font-bold">Galeri Foto Dokumentasi Toko (<span id="corp-photo-count">0</span>)</h3>
+              <p class="text-[10px] text-slate-500">Unggah banyak foto/screenshot sekaligus dari HP/PC, lalu klik foto atau slot slide untuk memasangnya (rasio asli terjaga).</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openCollageStudio(null)" class="px-3 py-2 rounded-xl bg-[#C84B31] hover:bg-[#A33822] text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span>+ Buat Kolase (Maks. 8 Foto)</span>
+            </button>
+            <label class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer transition flex items-center gap-1.5">
+              <i data-lucide="camera" class="w-3.5 h-3.5 text-[#F4A28C]"></i>
+              <span>Upload Foto Dokumentasi</span>
+              <input type="file" id="input-corp-photos" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div id="corp-photo-strip" class="flex items-center gap-2.5 overflow-x-auto pb-1 min-h-[68px]">
+          <div class="w-full text-center py-3 text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+            Belum ada foto di galeri. Klik <strong>"Upload Foto Dokumentasi"</strong> atau klik langsung pada Slot Foto di slide.
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Workspace: 11-Slide List + 16:9 Locked Preview + Slot Editor -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left Column: 11 Corporate Slides + Add New Slide -->
+        <div class="lg:col-span-4 xl:col-span-3 space-y-3 order-2 lg:order-1">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Daftar Slide (<span id="corp-slide-total">11</span>)</span>
+              <button onclick="resetCorporateSlides()" class="text-[11px] font-semibold text-slate-400 hover:text-[#C84B31] transition" title="Kembalikan 11 slide bawaan">Reset 11 Slide</button>
+            </div>
+
+            <div id="corp-slide-list" class="space-y-1.5 max-h-72 lg:max-h-[430px] overflow-y-auto pr-1"></div>
+
+            <!-- Add New Slide Button (Locked Corporate Template) -->
+            <div class="pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <button onclick="addNewCorporateSlide()" class="w-full py-2.5 px-3 rounded-xl bg-[#C84B31] hover:bg-[#A33822] text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>+ Tambah Slide Baru (Template Terkunci)</span>
+              </button>
+              <p class="text-[10px] text-center text-slate-400">Otomatis mewarisi ukuran 16:9, header & background perusahaan.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Locked 16:9 Preview Canvas + Slide Content Editor -->
+        <div class="lg:col-span-8 xl:col-span-9 space-y-4 order-1 lg:order-2">
+          <!-- 16:9 Widescreen Canvas (Exact Corporate Aspect Ratio) -->
+          <div class="bg-slate-200/80 dark:bg-slate-800/70 p-2.5 sm:p-4 rounded-2xl border border-slate-300/70 dark:border-slate-700">
+            <div id="corp-slide-canvas" class="slide-aspect-16-9 w-full rounded-xl shadow-xl overflow-hidden relative bg-white select-none border border-slate-300"></div>
+          </div>
+
+          <!-- Active Slide Editor Controls -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span id="corp-active-badge" class="px-2.5 py-1 rounded-lg bg-[#C84B31] text-white text-xs font-bold">Slide 1</span>
+                <span class="text-xs font-semibold text-slate-500">Dimensi Terkunci: 1920 × 1080 px</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="duplicateActiveCorpSlide()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1" title="Duplikat slide ini">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplikat
+                </button>
+                <button onclick="moveCorpSlide(-1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200" title="Geser naik"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+                <button onclick="moveCorpSlide(1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200" title="Geser turun"><i data-lucide="arrow-down" class="w-4 h-4"></i></button>
+                <button onclick="deleteCorpSlide()" class="p-1.5 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-600 hover:bg-red-100" title="Hapus slide"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Header, Area Subtitle & Layout Selector -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div class="md:col-span-4">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Header Utama (Standar)</label>
+                <input type="text" id="corp-input-header" oninput="updateCorpSlideField('header', this.value)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold focus:ring-2 focus:ring-[#C84B31] outline-none" />
+              </div>
+              <div class="md:col-span-5">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Subjudul Area / Kategori</label>
+                <input type="text" id="corp-input-area" oninput="updateCorpSlideField('area', this.value)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-[#C84B31] outline-none" />
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Model Layout Foto</label>
+                <select id="corp-input-layout" onchange="changeCorpSlideLayout(this.value)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold focus:ring-2 focus:ring-[#C84B31] outline-none">
+                  <option value="cols3">3 Kolom Foto + Keterangan</option>
+                  <option value="cols2">2 Kolom Foto + Keterangan</option>
+                  <option value="single">1 Foto Utama + Ringkasan</option>
+                  <option value="grid4">Grid 4 Foto Dokumentasi</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dynamic Slot Editors (Photo + Bullet Captions per Column) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Konten Foto & Keterangan Laporan per Kolom</label>
+                <span class="text-[11px] text-slate-400">Rasio foto otomatis dijaga utuh (tidak terpotong/gepeng)</span>
+              </div>
+              <div id="corp-slots-editor" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: KUNCI FILE .PPTX ASLI PERUSAHAAN (INDEXEDDB + OPENXML)
+         ============================================================ -->
+    <section id="tab-xml" class="hidden space-y-5 animate-fade">
+      <div>
+        <h2 class="text-xl md:text-2xl font-extrabold tracking-tight">Kunci Template .PPTX Asli Perusahaan</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          Unggah file <code class="text-[#C84B31] font-bold">TRAINING PROJECT STORE BOTANI.pptx</code> satu kali saja. File disimpan permanen di browser (IndexedDB) sehingga setiap slide baru mengkloning XML master & background asli perusahaan.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Card A: Upload & Lock .PPTX File -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#FDF2F0] dark:bg-[#C84B31]/20 text-[#C84B31] flex items-center justify-center shrink-0">
+              <i data-lucide="file-lock-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm">1. Kunci File .PPTX Asli sebagai Default Permanen</h3>
+              <p class="text-xs text-slate-500">Mempertahankan 100% <code>slideMaster</code>, <code>slideLayout</code>, dan ukuran asli XML.</p>
+            </div>
+          </div>
+
+          <div id="locked-pptx-status-box" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+            <p class="font-bold text-slate-700 dark:text-slate-200" id="locked-pptx-name">Status: Menggunakan Standar Bawaan SCANDIA (16:9)</p>
+            <p class="text-slate-500" id="locked-pptx-meta">Belum ada file .pptx eksternal yang dikunci di IndexedDB.</p>
+          </div>
+
+          <label class="w-full py-3 px-4 rounded-xl bg-[#C84B31] hover:bg-[#A33822] text-white text-xs font-bold shadow-md shadow-[#C84B31]/20 cursor-pointer transition flex items-center justify-center gap-2">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            <span>Kunci File .PPTX Asli sebagai Default Permanen</span>
+            <input type="file" id="input-lock-pptx" accept=".pptx" class="hidden" />
+          </label>
+
+          <button id="btn-clear-locked-pptx" onclick="clearLockedPPTX()" class="hidden w-full py-2 px-3 rounded-xl border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 text-xs font-semibold hover:bg-red-50 dark:hover:bg-red-500/10 transition">
+            Hapus Kunci File .PPTX & Kembali ke Standar Bawaan
+          </button>
+        </div>
+
+        <!-- Card B: Custom Master Background Image (PNG/JPG) -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+              <i data-lucide="image" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm">2. Opsi Gambar Background Master (PNG / JPG)</h3>
+              <p class="text-xs text-slate-500">Tempelkan gambar background slide perusahaan secara langsung jika tidak memakai file .pptx.</p>
+            </div>
+          </div>
+
+          <div id="custom-bg-preview-box" class="slide-aspect-16-9 w-full max-h-40 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden">
+            <span class="text-xs text-slate-400">Pratinjau Background Master (16:9)</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer transition flex items-center justify-center gap-1.5">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Unggah Background Master</span>
+              <input type="file" id="input-master-bg" accept="image/*" class="hidden" />
+            </label>
+            <button onclick="clearMasterBg()" class="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Reset BG
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct XML Text & Media Inspector if .PPTX is Locked -->
+      <div id="xml-inspector-panel" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div>
+            <h3 class="font-bold text-sm">Inspektur Slide & Media Asli di Dalam .PPTX Terkunci</h3>
+            <p class="text-xs text-slate-500">Klik gambar background di bawah untuk menjadikannya latar belakang pratinjau kanvas.</p>
+          </div>
+          <span id="xml-dimensions-label" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold"></span>
+        </div>
+        <div id="xml-extracted-media" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: GITHUB PWA SETUP
+         ============================================================ -->
+    <section id="tab-pwa" class="hidden space-y-5 animate-fade">
+      <div>
+        <h2 class="text-xl md:text-2xl font-extrabold tracking-tight">GitHub PWA Setup & Panduan Deploy</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          Unduh file <code class="text-[#C84B31] font-bold">manifest.json</code> dan <code class="text-[#C84B31] font-bold">sw.js</code> lalu unggah ke repositori GitHub Anda agar dapat diinstal di HP Android, iOS, maupun PC.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="rocket" class="w-4 h-4 text-[#C84B31]"></i> Langkah Deploy ke GitHub Pages
+        </h3>
+        <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+          <li>Buat repositori baru di GitHub (contoh: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">scandia-training-pwa</code>).</li>
+          <li>Simpan halaman ini sebagai <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">index.html</code>, lalu unduh <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">manifest.json</code> dan <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">sw.js</code> di bawah.</li>
+          <li>Unggah ketiga file tersebut ke branch <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">main</code>.</li>
+          <li>Aktifkan <strong>Settings &rarr; Pages &rarr; Deploy from branch (main / root)</strong>.</li>
+          <li>Buka tautan GitHub Pages di HP/PC Anda, klik <strong>Install Aplikasi</strong>, lalu kunci file <code>TRAINING PROJECT STORE BOTANI.pptx</code> sekali saja.</li>
+        </ol>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <span class="font-bold text-xs flex items-center gap-2"><i data-lucide="file-json" class="w-4 h-4 text-[#C84B31]"></i> manifest.json</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="copyCode('code-manifest')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 transition">Salin</button>
+              <button onclick="downloadTextFile('manifest.json', document.getElementById('code-manifest').textContent)" class="px-2.5 py-1 rounded-lg bg-[#C84B31] text-white text-xs font-semibold hover:bg-[#A33822] transition">Unduh</button>
+            </div>
+          </div>
+          <pre id="code-manifest" class="p-4 text-xs font-mono overflow-x-auto text-slate-700 dark:text-slate-300 flex-1"></pre>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <span class="font-bold text-xs flex items-center gap-2"><i data-lucide="file-code" class="w-4 h-4 text-[#C84B31]"></i> sw.js (Service Worker)</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="copyCode('code-sw')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 transition">Salin</button>
+              <button onclick="downloadTextFile('sw.js', document.getElementById('code-sw').textContent)" class="px-2.5 py-1 rounded-lg bg-[#C84B31] text-white text-xs font-semibold hover:bg-[#A33822] transition">Unduh</button>
+            </div>
+          </div>
+          <pre id="code-sw" class="p-4 text-xs font-mono overflow-x-auto text-slate-700 dark:text-slate-300 flex-1"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 flex items-center justify-around py-2 px-2">
+    <button onclick="switchTab('corporate')" id="nav-mob-corporate" class="nav-mob-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[#F4A28C]">
+      <i data-lucide="presentation" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Slide Laporan</span>
+    </button>
+    <button onclick="switchTab('xml')" id="nav-mob-xml" class="nav-mob-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
+      <i data-lucide="file-lock-2" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Kunci .PPTX</span>
+    </button>
+    <button onclick="switchTab('pwa')" id="nav-mob-pwa" class="nav-mob-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
+      <i data-lucide="github" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">GitHub PWA</span>
+    </button>
+  </nav>
+
+  <!-- ==================== LOADING OVERLAY ==================== -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-xs w-full text-center shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="w-10 h-10 border-4 border-[#C84B31] border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <p id="loading-text" class="text-sm font-semibold">Memproses template perusahaan...</p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL STUDIO KOLASE FOTO (MAKS. 8 FOTO) ==================== -->
+  <div id="collage-studio-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-6xl max-h-[95vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#C84B31] text-white flex items-center justify-center shrink-0">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 class="font-extrabold text-sm sm:text-base truncate">Studio Kolase Foto Dokumentasi</h3>
+              <span id="collage-count-badge" class="px-2 py-0.5 rounded-full bg-[#C84B31] text-white text-[11px] font-extrabold shrink-0">0 / 8 Foto</span>
+            </div>
+            <p id="collage-target-subtitle" class="text-[11px] text-slate-300 truncate">Gabungkan hingga maksimal 8 foto sebelum dimuat langsung ke slide perusahaan</p>
+          </div>
+        </div>
+        <button onclick="closeCollageStudio()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition" title="Tutup Studio Kolase">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Panel: Upload, Photo Queue (Max 8) & Layout Settings -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Drag & Drop / Upload Zone -->
+          <div id="collage-dropzone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-[#C84B31] rounded-2xl p-4 text-center bg-slate-50 dark:bg-slate-800/60 transition space-y-2.5">
+            <div class="flex items-center justify-center gap-2 text-[#C84B31]">
+              <i data-lucide="image-plus" class="w-6 h-6"></i>
+              <span class="text-xs font-extrabold uppercase tracking-wider">Tambah Foto Kolase (Maks. 8 Foto)</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Seret & lepas foto ke sini, pilih dari galeri HP/PC, atau ambil dari Galeri Sesi.</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <label class="px-3.5 py-2 rounded-xl bg-[#C84B31] hover:bg-[#A33822] text-white text-xs font-bold cursor-pointer transition flex items-center gap-1.5 shadow-xs">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Pilih Foto HP / PC</span>
+                <input type="file" id="input-collage-files" accept="image/*" multiple class="hidden" />
+              </label>
+              <button type="button" onclick="importFromSessionGalleryToCollage()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-[#C84B31] text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="images" class="w-3.5 h-3.5 text-[#C84B31]"></i>
+                <span>Ambil dari Galeri Sesi</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Collage Photos Queue (Max 8) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Urutan Foto dalam Kolase (<span id="collage-list-counter">0/8</span>)</span>
+              <button type="button" onclick="clearCollagePhotos()" class="text-[11px] font-semibold text-red-500 hover:underline">Kosongkan Semua</button>
+            </div>
+            <div id="collage-photos-list" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Collage Layout & Style Controls -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#C84B31]"></i> Pengaturan Tata Letak & Gaya
+            </h4>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Mode Tata Letak</label>
+                <select id="collage-opt-pattern" onchange="updateCollageOption('pattern', this.value)" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-[#C84B31]">
+                  <option value="auto">Grid Otomatis Merata</option>
+                  <option value="hero">1 Foto Utama + Grid</option>
+                  <option value="rows">Baris Atas - Bawah</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Rasio Kanvas Kolase</label>
+                <select id="collage-opt-aspect" onchange="updateCollageOption('aspect', this.value)" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-[#C84B31]">
+                  <option value="4:3">4:3 Standar (Pas Slot Kolom)</option>
+                  <option value="16:9">16:9 Widescreen (Slot Penuh)</option>
+                  <option value="1:1">1:1 Persegi</option>
+                  <option value="9:16">9:16 Vertikal (Screenshot WA)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Mode Muat Gambar</label>
+                <select id="collage-opt-fit" onchange="updateCollageOption('fit', this.value)" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-[#C84B31]">
+                  <option value="contain">Utuh Tanpa Terpotong (Contain)</option>
+                  <option value="cover">Isi Penuh Bingkai (Cover)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Warna Bingkai Latar</label>
+                <select id="collage-opt-bg" onchange="updateCollageOption('bgColor', this.value)" class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-[#C84B31]">
+                  <option value="#FFFFFF">Putih Bersih</option>
+                  <option value="#F1F5F9">Abu Corporate</option>
+                  <option value="#0F172A">Gelap (Slate Dark)</option>
+                  <option value="#C84B31">Merah SCANDIA</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-1">
+                  <span>Jarak Foto (Gap)</span>
+                  <span id="collage-val-gap">12 px</span>
+                </div>
+                <input type="range" id="collage-opt-gap" min="0" max="28" value="12" oninput="updateCollageOption('gap', Number(this.value))" class="w-full accent-[#C84B31]" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-1">
+                  <span>Sudut Melengkung</span>
+                  <span id="collage-val-radius">10 px</span>
+                </div>
+                <input type="range" id="collage-opt-radius" min="0" max="28" value="10" oninput="updateCollageOption('radius', Number(this.value))" class="w-full accent-[#C84B31]" />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+              <input type="checkbox" id="collage-opt-numbers" checked onchange="updateCollageOption('showNumbers', this.checked)" class="rounded text-[#C84B31] focus:ring-[#C84B31]" />
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Tampilkan Nomor Urut Foto (1–8) di Sudut Bingkai</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Right Panel: Real-Time HD Canvas Preview -->
+        <div class="lg:col-span-7 flex flex-col justify-between bg-slate-100 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="eye" class="w-4 h-4 text-[#C84B31]"></i> Pratinjau Kolase Resolusi Tinggi (Real-Time)
+            </span>
+            <span id="collage-res-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500">1600 × 1200 px</span>
+          </div>
+
+          <div class="flex-1 flex items-center justify-center min-h-[260px] sm:min-h-[360px] bg-slate-200/70 dark:bg-slate-900 rounded-xl p-2 overflow-hidden">
+            <canvas id="collage-preview-canvas" class="max-w-full max-h-[420px] rounded-lg shadow-lg border border-slate-300 dark:border-slate-700 object-contain"></canvas>
+          </div>
+
+          <!-- Target Slot Selector & Primary Action -->
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <label for="collage-target-slot-select" class="text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">Tujuan Slide:</label>
+              <select id="collage-target-slot-select" onchange="collageTargetSlotIdx = this.value === '' ? null : Number(this.value)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-[#C84B31]"></select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="downloadCollageImageOnly()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Unduh PNG</span>
+              </button>
+              <button type="button" onclick="applyCollageToSlide()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-[#C84B31] hover:bg-[#A33822] text-white text-xs font-extrabold shadow-md shadow-[#C84B31]/25 transition flex items-center justify-center gap-2">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>Muat Langsung ke Slide</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DEFAULT CORPORATE STRUCTURE (11 SLIDES - SCANDIA TRAINING PROJECT)
+    // =========================================================================
+    const DEFAULT_CORPORATE_SLIDES = [
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Kebersihan, Kerapihan & Visual (Housekeeping & VM Check )',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Pengecekan kebersihan area display & lantai toko\n• Kerapihan penataan produk sesuai standar VM' },
+          { photo: null, caption: '• Kondisi pencahayaan & signage area utama\n• Kebersihan area kasir dan gudang transit' },
+          { photo: null, caption: '• Tindak lanjut perbaikan visual merchandising\n• Dokumentasi sebelum & sesudah perapihan' }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Disiplin Team & Pelayanan Pelanggan (Service & Discipline)',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Briefing pagi & kesiapan grooming tim store\n• Kedisiplinan jam operasional & pembagian zona' },
+          { photo: null, caption: '• Penerapan greeting & pendampingan pelanggan\n• Edukasi promo & penawaran membership' },
+          { photo: null, caption: '• Evaluasi kualitas pelayanan & feedback pelanggan\n• Koordinasi tim saat jam ramai pengunjung' }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Akurasi Administrasi (Zero Admin Error)',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Pengecekan kelengkapan dokumen transaksi & DO\n• Verifikasi kesesuaian stok fisik vs sistem' },
+          { photo: null, caption: '• Validasi input data pelanggan & jadwal kirim\n• Kontrol administrasi kasir & petty cash' },
+          { photo: null, caption: '• Monitoring target Zero Admin Error bulanan\n• Audit internal berkala oleh Store Leader' }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Akurasi Administrasi (Zero Admin Error / W1)',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Laporan akurasi administrasi Minggu ke-1 (W1)\n• Pengecekan faktur penjualan & surat jalan' },
+          { photo: null, caption: '• Rekonsiliasi stok opname parsial W1\n• Verifikasi kelengkapan form pengiriman' },
+          { photo: null, caption: '• Status temuan & langkah pencegahan error W1\n• Approval & tanda tangan pengecekan mingguan' }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Akurasi Administrasi (Zero Admin Error / W2)',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Laporan akurasi administrasi Minggu ke-2 (W2)\n• Pengecekan transaksi SPO & pesanan khusus' },
+          { photo: null, caption: '• Monitoring ketepatan jadwal pengiriman armada\n• Kelengkapan arsip bukti serah terima barang' },
+          { photo: null, caption: '• Evaluasi kepatuhan SOP administrasi W2\n• Rencana perbaikan menuju Zero Admin Error' }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Akurasi Administrasi (Zero Admin Error / W3)',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Laporan akurasi administrasi Minggu ke-3 (W3)\n• Audit silang dokumen kasir & gudang' },
+          { photo: null, caption: '• Pengecekan kesesuaian label harga & promo\n• Kontrol administrasi retur / penukaran barang' },
+          { photo: null, caption: '• Capaian Zero Admin Error W3\n• Catatan koordinasi dengan tim pusat / WH' }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Akurasi Administrasi (Zero Admin Error / W4)',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Rekapitulasi akurasi administrasi Minggu ke-4 (W4)\n• Closing dokumen transaksi akhir bulan' },
+          { photo: null, caption: '• Hasil akhir stock opname & selisih nol\n• Kelengkapan seluruh berkas audit bulanan' },
+          { photo: null, caption: '• Evaluasi keseluruhan Zero Admin Error W1–W4\n• Target & komitmen bulan berikutnya' }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Commercial & Partnering dengan AM (Weekly Report W1)',
+        layout: 'cols3',
+        slots: [
+          {
+            photo: null,
+            caption: '• Laporan update pekerjaan Rejuvenate'
+          },
+          {
+            photo: null,
+            caption: '• Permintaan approval penggunaan PC untuk pembelian pembersih lantai'
+          },
+          {
+            photo: null,
+            caption: '• Laporan weekly:\n  - Pencapaian toko dan sales W1\n  - Report Kendala W1\n  - Breakdown target W2\n  - Action langkah Perbaikan kejar target W2'
+          }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Commercial & Partnering dengan AM (Weekly Report W2)',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Update progres pekerjaan area toko W2\n• Koordinasi teknis dengan kontraktor & mall' },
+          { photo: null, caption: '• Permintaan support & approval operasional AM\n• Pengajuan media promosi / mockup display' },
+          { photo: null, caption: '• Laporan weekly W2:\n  - Pencapaian toko dan sales W2\n  - Report Kendala & solusi W2\n  - Breakdown target & action plan W3' }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Commercial & Partnering dengan AM (Weekly Report W3)',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Update progres kesiapan display & area W3\n• Monitoring traffic pengunjung & konversi' },
+          { photo: null, caption: '• Komunikasi & koordinasi promo bersama AM\n• Tindak lanjut kendala pengiriman / stok' },
+          { photo: null, caption: '• Laporan weekly W3:\n  - Pencapaian toko dan sales W3\n  - Evaluasi produktivitas tim sales\n  - Action langkah kejar target W4' }
+        ]
+      },
+      {
+        header: 'TRAINING PROJECT',
+        area: 'Area Commercial & Partnering dengan AM (Weekly Report W4)',
+        layout: 'cols3',
+        slots: [
+          { photo: null, caption: '• Rekap penyelesaian pekerjaan rejuvenate W4\n• Evaluasi tampilan & kesiapan penuh toko' },
+          { photo: null, caption: '• Review dukungan manajemen mall & AM\n• Dokumentasi kegiatan promosi akhir bulan' },
+          { photo: null, caption: '• Laporan weekly W4:\n  - Pencapaian final toko & sales bulanan\n  - Evaluasi kendala utama & solusi\n  - Strategi peningkatan sales bulan depan' }
+        ]
+      }
+    ];
+
+    // Application State
+    let corpSlides = JSON.parse(JSON.stringify(DEFAULT_CORPORATE_SLIDES));
+    let activeCorpIdx = 0;
+    let corpPhotoGallery = []; // [{ id, name, dataUrl }]
+
+    // Locked Master .PPTX State (Persisted in IndexedDB)
+    let lockedPptxBuffer = null;
+    let lockedPptxFilename = null;
+    let lockedSlideSize = { cx: 12192000, cy: 6858000, widthIn: 13.333, heightIn: 7.5 }; // Standard Widescreen 16:9
+    let customMasterBgDataUrl = null;
+    let extractedMasterMedia = []; // [{ path, name, dataUrl }]
+    let deferredPrompt = null;
+
+    // =========================================================================
+    // 2. INDEXEDDB PERSISTENCE FOR CORPORATE TEMPLATE
+    // =========================================================================
+    const DB_NAME = 'SlideForgeCorporateDB';
+    const STORE_NAME = 'corporate_template_store';
+
+    function openCorpDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToCorpDB(key, value) {
+      const db = await openCorpDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getFromCorpDB(key) {
+      const db = await openCorpDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteFromCorpDB(key) {
+      const db = await openCorpDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // =========================================================================
+    // 3. UI HELPERS & NAVIGATION
+    // =========================================================================
+    function setLoading(show, text = 'Memproses...') {
+      document.getElementById('loading-text').textContent = text;
+      document.getElementById('loading-overlay').classList.toggle('hidden', !show);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto animate-fade`;
+      toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.25s';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('sf_corp_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-label-desk').textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+    }
+
+    function switchTab(tab) {
+      ['corporate', 'xml', 'pwa'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const dBtn = document.getElementById(`nav-desk-${t}`);
+        if (t === tab) {
+          dBtn.className = 'nav-desk-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition-all bg-[#C84B31] text-white shadow-md shadow-[#C84B31]/20';
+        } else {
+          dBtn.className = 'nav-desk-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all text-slate-300 hover:bg-slate-800';
+        }
+        const mBtn = document.getElementById(`nav-mob-${t}`);
+        if (t === tab) {
+          mBtn.className = 'nav-mob-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[#F4A28C]';
+        } else {
+          mBtn.className = 'nav-mob-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. LOCKED .PPTX MASTER & CUSTOM BACKGROUND HANDLERS
+    // =========================================================================
+    document.getElementById('input-lock-pptx').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.pptx')) {
+        showToast('Harap pilih file berformat .pptx yang valid.', 'error');
+        return;
+      }
+      setLoading(true, 'Mengunci template .pptx perusahaan ke IndexedDB...');
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        await inspectAndApplyLockedPPTX(arrayBuffer, file.name, true);
+        showToast(`Template "${file.name}" berhasil dikunci permanen sebagai default!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memproses file .pptx. Pastikan file tidak rusak.', 'error');
+      } finally {
+        e.target.value = '';
+        setLoading(false);
+      }
+    });
+
+    async function inspectAndApplyLockedPPTX(arrayBuffer, filename, persistToDB = false) {
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const parser = new DOMParser();
+
+      // 1. Read exact <p:sldSz cx="..." cy="..."/> from ppt/presentation.xml
+      const presXmlStr = await zip.file('ppt/presentation.xml')?.async('string');
+      if (presXmlStr) {
+        const presDoc = parser.parseFromString(presXmlStr, 'application/xml');
+        const sldSz = presDoc.getElementsByTagName('p:sldSz')[0];
+        if (sldSz) {
+          const cx = parseInt(sldSz.getAttribute('cx'), 10) || 12192000;
+          const cy = parseInt(sldSz.getAttribute('cy'), 10) || 6858000;
+          lockedSlideSize = {
+            cx,
+            cy,
+            widthIn: +(cx / 914400).toFixed(3),
+            heightIn: +(cy / 914400).toFixed(3)
+          };
+        }
+      }
+
+      // 2. Extract media images (to find master background or company logos)
+      extractedMasterMedia = [];
+      const imgRegex = /^ppt\/media\/.*\.(png|jpe?g|gif|webp|bmp)$/i;
+      const mediaPaths = Object.keys(zip.files).filter(p => imgRegex.test(p)).sort();
+
+      for (const path of mediaPaths) {
+        const blob = await zip.file(path).async('blob');
+        const dataUrl = await blobToDataURL(blob);
+        extractedMasterMedia.push({
+          path,
+          name: path.split('/').pop(),
+          dataUrl,
+          size: blob.size
+        });
+      }
+
+      // Auto-select largest image in media (usually slide master background) if no custom bg set
+      if (!customMasterBgDataUrl && extractedMasterMedia.length > 0) {
+        const sortedBySize = [...extractedMasterMedia].sort((a, b) => b.size - a.size);
+        customMasterBgDataUrl = sortedBySize[0].dataUrl;
+      }
+
+      lockedPptxBuffer = arrayBuffer;
+      lockedPptxFilename = filename;
+
+      if (persistToDB) {
+        await saveToCorpDB('locked_pptx_buffer', arrayBuffer);
+        await saveToCorpDB('locked_pptx_filename', filename);
+        if (customMasterBgDataUrl) {
+          await saveToCorpDB('custom_master_bg', customMasterBgDataUrl);
+        }
+      }
+
+      updateLockStatusUI();
+      renderCorpCanvas();
+    }
+
+    function updateLockStatusUI() {
+      const hasLocked = !!lockedPptxBuffer;
+      document.getElementById('locked-pptx-name').textContent = hasLocked
+        ? `Terkunci Aktif: ${lockedPptxFilename}`
+        : 'Status: Menggunakan Standar Bawaan SCANDIA (16:9)';
+      document.getElementById('locked-pptx-meta').textContent = hasLocked
+        ? `Dimensi XML Asli: ${lockedSlideSize.widthIn}" × ${lockedSlideSize.heightIn}" (${lockedSlideSize.cx} × ${lockedSlideSize.cy} EMU) • ${extractedMasterMedia.length} aset media terdeteksi`
+        : 'Belum ada file .pptx eksternal yang dikunci di IndexedDB.';
+
+      document.getElementById('btn-clear-locked-pptx').classList.toggle('hidden', !hasLocked);
+      document.getElementById('sidebar-pptx-badge').classList.toggle('hidden', !hasLocked);
+      if (hasLocked) {
+        document.getElementById('sidebar-pptx-badge').textContent = `Master: ${lockedPptxFilename}`;
+        document.getElementById('btn-lock-master-label').textContent = 'Master .PPTX Terkunci';
+        document.getElementById('master-source-badge').textContent = `Master Terkunci: ${lockedPptxFilename} (${lockedSlideSize.widthIn}" × ${lockedSlideSize.heightIn}")`;
+      } else {
+        document.getElementById('btn-lock-master-label').textContent = 'Kunci File .PPTX Asli';
+        document.getElementById('master-source-badge').textContent = `Standar Bawaan SCANDIA (${lockedSlideSize.widthIn}" × ${lockedSlideSize.heightIn}")`;
+      }
+
+      // Update Custom BG Preview Box
+      const bgBox = document.getElementById('custom-bg-preview-box');
+      if (customMasterBgDataUrl) {
+        bgBox.innerHTML = `<img src="${customMasterBgDataUrl}" class="w-full h-full object-cover" alt="Background Master" />`;
+      } else {
+        bgBox.innerHTML = `<span class="text-xs text-slate-400">Pratinjau Background Master (16:9)</span>`;
+      }
+
+      // Render extracted media inspector
+      const inspector = document.getElementById('xml-inspector-panel');
+      const mediaGrid = document.getElementById('xml-extracted-media');
+      if (hasLocked && extractedMasterMedia.length > 0) {
+        inspector.classList.remove('hidden');
+        document.getElementById('xml-dimensions-label').textContent = `${lockedSlideSize.widthIn}" × ${lockedSlideSize.heightIn}"`;
+        mediaGrid.innerHTML = extractedMasterMedia.map((m, idx) => `
+          <button onclick="selectExtractedAsMasterBg(${idx})" class="group border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-800 hover:border-[#C84B31] transition text-left">
+            <div class="h-20 flex items-center justify-center p-1.5 overflow-hidden">
+              <img src="${m.dataUrl}" class="max-h-full max-w-full object-contain" />
+            </div>
+            <div class="p-1.5 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+              <p class="text-[10px] font-bold truncate">${m.name}</p>
+              <p class="text-[9px] text-[#C84B31] font-semibold">Jadikan BG Kanvas</p>
+            </div>
+          </button>
+        `).join('');
+      } else {
+        inspector.classList.add('hidden');
+      }
+    }
+
+    async function selectExtractedAsMasterBg(idx) {
+      const item = extractedMasterMedia[idx];
+      if (!item) return;
+      customMasterBgDataUrl = item.dataUrl;
+      await saveToCorpDB('custom_master_bg', customMasterBgDataUrl);
+      updateLockStatusUI();
+      renderCorpCanvas();
+      showToast(`Background kanvas diubah ke ${item.name}`);
+    }
+
+    async function clearLockedPPTX() {
+      lockedPptxBuffer = null;
+      lockedPptxFilename = null;
+      extractedMasterMedia = [];
+      lockedSlideSize = { cx: 12192000, cy: 6858000, widthIn: 13.333, heightIn: 7.5 };
+      await deleteFromCorpDB('locked_pptx_buffer');
+      await deleteFromCorpDB('locked_pptx_filename');
+      updateLockStatusUI();
+      renderCorpCanvas();
+      showToast('Kunci file .pptx dihapus. Kembali ke standar bawaan perusahaan.', 'info');
+    }
+
+    document.getElementById('input-master-bg').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const dataUrl = await convertImageToHighResDataURL(file, 'image/png');
+      customMasterBgDataUrl = dataUrl;
+      await saveToCorpDB('custom_master_bg', dataUrl);
+      updateLockStatusUI();
+      renderCorpCanvas();
+      e.target.value = '';
+      showToast('Gambar background master berhasil diterapkan & dikunci!');
+    });
+
+    async function clearMasterBg() {
+      customMasterBgDataUrl = null;
+      await deleteFromCorpDB('custom_master_bg');
+      updateLockStatusUI();
+      renderCorpCanvas();
+      showToast('Gambar background master direset.', 'info');
+    }
+
+    // =========================================================================
+    // 5. IMAGE CONVERSION (HIGH-RES CANVAS WITH ASPECT RATIO PRESERVED)
+    // =========================================================================
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function convertImageToHighResDataURL(file, targetMime = 'image/png') {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          // Cap max edge to 2048px for crisp quality & fast mobile memory
+          const maxDim = 2048;
+          let w = img.naturalWidth;
+          let h = img.naturalHeight;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (targetMime === 'image/jpeg') {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL(targetMime, 0.92));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Format gambar tidak didukung browser'));
+        };
+        img.src = url;
+      });
+    }
+
+    function getImageNaturalDimensions(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.naturalWidth || 1000, height: img.naturalHeight || 1000 });
+        img.onerror = () => resolve({ width: 1000, height: 1000 });
+        img.src = dataUrl;
+      });
+    }
+
+    // =========================================================================
+    // 6. CORPORATE SLIDE EDITOR & PHOTO UPLOAD WORKFLOW
+    // =========================================================================
+    document.getElementById('input-corp-photos').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      setLoading(true, `Mengonversi ${files.length} foto dokumentasi...`);
+      try {
+        for (const f of files) {
+          const dataUrl = await convertImageToHighResDataURL(f, 'image/png');
+          corpPhotoGallery.push({
+            id: 'cph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: f.name,
+            dataUrl
+          });
+        }
+        renderCorpPhotoStrip();
+        renderCorpSlotsEditor();
+        showToast(`${files.length} foto siap dipasang ke slot slide!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Sebagian foto gagal dibaca.', 'error');
+      } finally {
+        e.target.value = '';
+        setLoading(false);
+      }
+    });
+
+    function renderCorpPhotoStrip() {
+      const strip = document.getElementById('corp-photo-strip');
+      document.getElementById('corp-photo-count').textContent = corpPhotoGallery.length;
+      if (!corpPhotoGallery.length) {
+        strip.innerHTML = `
+          <div class="w-full text-center py-3 text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+            Belum ada foto di galeri. Klik <strong>"Upload Foto Dokumentasi"</strong> atau klik langsung pada Slot Foto di slide.
+          </div>`;
+        return;
+      }
+      strip.innerHTML = corpPhotoGallery.map((p, idx) => `
+        <div class="relative shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-100 group">
+          <img src="${p.dataUrl}" alt="${p.name}" class="w-full h-full object-contain" title="Klik untuk pasang ke slot kosong berikutnya" onclick="quickAssignPhotoToActiveSlide('${p.dataUrl}')" style="cursor:pointer" />
+          <button onclick="removeCorpGalleryPhoto(${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white flex items-center justify-center opacity-90 hover:opacity-100">
+            <i data-lucide="x" class="w-2.5 h-2.5"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function quickAssignPhotoToActiveSlide(dataUrl) {
+      const s = corpSlides[activeCorpIdx];
+      const emptySlot = s.slots.find(sl => !sl.photo);
+      if (emptySlot) {
+        emptySlot.photo = dataUrl;
+      } else {
+        s.slots[0].photo = dataUrl;
+      }
+      renderCorpCanvas();
+      renderCorpSlotsEditor();
+      showToast('Foto dipasang ke slot slide aktif.');
+    }
+
+    function removeCorpGalleryPhoto(idx) {
+      const removed = corpPhotoGallery.splice(idx, 1)[0];
+      corpSlides.forEach(s => {
+        s.slots.forEach(sl => {
+          if (sl.photo === removed.dataUrl) sl.photo = null;
+        });
+      });
+      renderCorpPhotoStrip();
+      renderCorpCanvas();
+      renderCorpSlotsEditor();
+    }
+
+    function renderCorpSlideList() {
+      const list = document.getElementById('corp-slide-list');
+      document.getElementById('corp-slide-total').textContent = corpSlides.length;
+      list.innerHTML = corpSlides.map((s, idx) => {
+        const filledPhotos = s.slots.filter(sl => sl.photo).length;
+        const isActive = idx === activeCorpIdx;
+        return `
+          <button onclick="selectCorpSlide(${idx})" class="w-full text-left p-2.5 rounded-xl border transition flex items-start gap-2.5 ${isActive ? 'border-[#C84B31] bg-[#FDF2F0] dark:bg-[#C84B31]/15' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'}">
+            <span class="w-6 h-6 rounded-lg ${isActive ? 'bg-[#C84B31] text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'} text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-bold truncate ${isActive ? 'text-[#C84B31] dark:text-[#F4A28C]' : ''}">${s.area || s.header}</p>
+              <div class="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400">
+                <span>${s.slots.length} Kolom</span>
+                <span>•</span>
+                <span class="${filledPhotos > 0 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}">${filledPhotos}/${s.slots.length} Foto</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCorpSlide(idx) {
+      activeCorpIdx = idx;
+      renderAllCorporateUI();
+    }
+
+    function addNewCorporateSlide() {
+      const current = corpSlides[activeCorpIdx] || DEFAULT_CORPORATE_SLIDES[0];
+      const slotCount = current.slots.length;
+      const newSlots = Array.from({ length: slotCount }, (_, i) => ({
+        photo: null,
+        caption: `• Poin laporan dokumentasi ${i + 1}\n• Keterangan tindak lanjut lapangan`
+      }));
+
+      corpSlides.push({
+        header: 'TRAINING PROJECT',
+        area: current.area,
+        layout: current.layout,
+        slots: newSlots
+      });
+      activeCorpIdx = corpSlides.length - 1;
+      renderAllCorporateUI();
+      showToast('Slide baru ditambahkan dengan template & ukuran perusahaan terkunci!');
+    }
+
+    function duplicateActiveCorpSlide() {
+      const clone = JSON.parse(JSON.stringify(corpSlides[activeCorpIdx]));
+      corpSlides.splice(activeCorpIdx + 1, 0, clone);
+      activeCorpIdx += 1;
+      renderAllCorporateUI();
+      showToast('Slide berhasil diduplikat.');
+    }
+
+    function moveCorpSlide(dir) {
+      const target = activeCorpIdx + dir;
+      if (target < 0 || target >= corpSlides.length) return;
+      const tmp = corpSlides[activeCorpIdx];
+      corpSlides[activeCorpIdx] = corpSlides[target];
+      corpSlides[target] = tmp;
+      activeCorpIdx = target;
+      renderAllCorporateUI();
+    }
+
+    function deleteCorpSlide() {
+      if (corpSlides.length <= 1) {
+        showToast('Minimal harus terdapat 1 slide aktif.', 'info');
+        return;
+      }
+      corpSlides.splice(activeCorpIdx, 1);
+      activeCorpIdx = Math.max(0, activeCorpIdx - 1);
+      renderAllCorporateUI();
+      showToast('Slide dihapus.', 'info');
+    }
+
+    function resetCorporateSlides() {
+      corpSlides = JSON.parse(JSON.stringify(DEFAULT_CORPORATE_SLIDES));
+      activeCorpIdx = 0;
+      renderAllCorporateUI();
+      showToast('11 Slide standar TRAINING PROJECT dikembalikan.');
+    }
+
+    function updateCorpSlideField(field, val) {
+      corpSlides[activeCorpIdx][field] = val;
+      renderCorpSlideList();
+      renderCorpCanvas();
+    }
+
+    function changeCorpSlideLayout(newLayout) {
+      const s = corpSlides[activeCorpIdx];
+      const targetCount = newLayout === 'cols3' ? 3 : newLayout === 'cols2' ? 2 : newLayout === 'grid4' ? 4 : 1;
+      while (s.slots.length < targetCount) {
+        s.slots.push({ photo: null, caption: '• Keterangan dokumentasi tambahan' });
+      }
+      if (s.slots.length > targetCount) {
+        s.slots = s.slots.slice(0, targetCount);
+      }
+      s.layout = newLayout;
+      renderAllCorporateUI();
+    }
+
+    async function handleDirectSlotUpload(slotIdx, file) {
+      if (!file) return;
+      setLoading(true, `Memasang foto ke Slot ${slotIdx + 1}...`);
+      try {
+        const dataUrl = await convertImageToHighResDataURL(file, 'image/png');
+        corpPhotoGallery.push({
+          id: 'cph_' + Date.now(),
+          name: file.name,
+          dataUrl
+        });
+        corpSlides[activeCorpIdx].slots[slotIdx].photo = dataUrl;
+        renderCorpPhotoStrip();
+        renderCorpCanvas();
+        renderCorpSlotsEditor();
+        showToast(`Foto terpasang di Slot ${slotIdx + 1} (rasio asli terjaga)!`);
+      } catch (err) {
+        showToast('Gagal mengunggah foto.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function assignSlotFromGallery(slotIdx, dataUrl) {
+      corpSlides[activeCorpIdx].slots[slotIdx].photo = dataUrl || null;
+      renderCorpCanvas();
+      renderCorpSlotsEditor();
+    }
+
+    function updateSlotCaption(slotIdx, val) {
+      corpSlides[activeCorpIdx].slots[slotIdx].caption = val;
+      renderCorpCanvas();
+    }
+
+    function renderCorpSlotsEditor() {
+      const s = corpSlides[activeCorpIdx];
+      document.getElementById('corp-active-badge').textContent = `Slide ${activeCorpIdx + 1}`;
+      document.getElementById('corp-input-header').value = s.header;
+      document.getElementById('corp-input-area').value = s.area;
+      document.getElementById('corp-input-layout').value = s.layout;
+
+      const wrap = document.getElementById('corp-slots-editor');
+      wrap.className = s.slots.length === 1
+        ? 'grid grid-cols-1 gap-3'
+        : s.slots.length === 2
+          ? 'grid grid-cols-1 md:grid-cols-2 gap-3'
+          : 'grid grid-cols-1 md:grid-cols-3 gap-3';
+
+      wrap.innerHTML = s.slots.map((slot, idx) => {
+        const galleryOptions = `<option value="">-- Pilih dari Galeri --</option>` + corpPhotoGallery.map((p, pIdx) =>
+          `<option value="${p.dataUrl}" ${p.dataUrl === slot.photo ? 'selected' : ''}>Foto #${pIdx + 1} (${p.name.slice(0, 14)})</option>`
+        ).join('');
+
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-[#C84B31]">Slot Foto ${idx + 1}</span>
+              ${slot.photo ? `<button onclick="assignSlotFromGallery(${idx}, '')" class="text-[10px] text-red-500 font-semibold hover:underline">Hapus Foto</button>` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label class="flex-1 py-1.5 px-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:border-[#C84B31] text-[11px] font-semibold text-center cursor-pointer transition flex items-center justify-center gap-1">
+                <i data-lucide="upload" class="w-3 h-3 text-[#C84B31]"></i>
+                <span>Upload</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleDirectSlotUpload(${idx}, this.files[0])" />
+              </label>
+              <button type="button" onclick="openCollageStudio(${idx})" class="flex-1 py-1.5 px-2 rounded-lg bg-[#FDF2F0] dark:bg-[#C84B31]/20 border border-[#C84B31]/40 hover:bg-[#C84B31] hover:text-white text-[#C84B31] dark:text-[#F4A28C] text-[11px] font-bold transition flex items-center justify-center gap-1">
+                <i data-lucide="layout-grid" class="w-3 h-3"></i>
+                <span>Buat Kolase (1–8 Foto)</span>
+              </button>
+            </div>
+            <select onchange="assignSlotFromGallery(${idx}, this.value)" class="w-full text-[11px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 outline-none">
+              ${galleryOptions}
+            </select>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Keterangan / Poin Laporan:</label>
+              <textarea rows="4" oninput="updateSlotCaption(${idx}, this.value)" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs leading-relaxed focus:ring-2 focus:ring-[#C84B31] outline-none">${slot.caption || ''}</textarea>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 10. STUDIO KOLASE FOTO (MAKSIMAL 8 FOTO) - HTML5 HD CANVAS ENGINE
+    // =========================================================================
+    const MAX_COLLAGE_PHOTOS = 8;
+    let collageItems = []; // [{ id, name, dataUrl, rotation }]
+    let collageTargetSlotIdx = null;
+    let collageOptions = {
+      pattern: 'auto',   // 'auto' | 'hero' | 'rows'
+      aspect: '4:3',     // '4:3' | '16:9' | '1:1' | '9:16'
+      fit: 'contain',    // 'contain' | 'cover'
+      bgColor: '#FFFFFF',
+      gap: 12,
+      radius: 10,
+      showNumbers: true
+    };
+
+    function openCollageStudio(slotIdx = null) {
+      collageTargetSlotIdx = slotIdx;
+      const modal = document.getElementById('collage-studio-modal');
+      modal.classList.remove('hidden');
+
+      // Populate target slot dropdown for active slide
+      const s = corpSlides[activeCorpIdx];
+      const select = document.getElementById('collage-target-slot-select');
+      select.innerHTML = `<option value="">Slot Kosong Berikutnya (Slide ${activeCorpIdx + 1})</option>` +
+        s.slots.map((_, idx) => `<option value="${idx}" ${slotIdx === idx ? 'selected' : ''}>Slide ${activeCorpIdx + 1} — Slot Foto #${idx + 1}</option>`).join('');
+
+      document.getElementById('collage-target-subtitle').textContent = slotIdx !== null
+        ? `Target langsung: Slide ${activeCorpIdx + 1} • Slot Foto #${slotIdx + 1} (Maks. 8 Foto)`
+        : `Gabungkan hingga maksimal 8 foto sebelum dimuat ke Slide ${activeCorpIdx + 1}`;
+
+      renderCollageQueueUI();
+      renderCollageCanvas();
+      lucide.createIcons();
+    }
+
+    function closeCollageStudio() {
+      document.getElementById('collage-studio-modal').classList.add('hidden');
+    }
+
+    // File Upload & Drag-and-Drop Handlers for Collage Studio
+    document.getElementById('input-collage-files').addEventListener('change', async (e) => {
+      await addFilesToCollage(Array.from(e.target.files));
+      e.target.value = '';
+    });
+
+    const collageDropzone = document.getElementById('collage-dropzone');
+    collageDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      collageDropzone.classList.add('border-[#C84B31]', 'bg-[#FDF2F0]/60');
+    });
+    collageDropzone.addEventListener('dragleave', () => {
+      collageDropzone.classList.remove('border-[#C84B31]', 'bg-[#FDF2F0]/60');
+    });
+    collageDropzone.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      collageDropzone.classList.remove('border-[#C84B31]', 'bg-[#FDF2F0]/60');
+      const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+      if (files.length) await addFilesToCollage(files);
+    });
+
+    async function addFilesToCollage(files) {
+      if (!files.length) return;
+      const remaining = MAX_COLLAGE_PHOTOS - collageItems.length;
+      if (remaining <= 0) {
+        showToast('Batas maksimal 8 foto dalam 1 kolase sudah penuh!', 'error');
+        return;
+      }
+
+      let acceptedFiles = files;
+      if (files.length > remaining) {
+        acceptedFiles = files.slice(0, remaining);
+        showToast(`Maksimal 8 foto per kolase! Hanya ${remaining} foto pertama yang ditambahkan.`, 'error');
+      }
+
+      setLoading(true, `Memuat ${acceptedFiles.length} foto ke Studio Kolase...`);
+      try {
+        for (const f of acceptedFiles) {
+          const dataUrl = await convertImageToHighResDataURL(f, 'image/png');
+          collageItems.push({
+            id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: f.name,
+            dataUrl,
+            rotation: 0
+          });
+        }
+        renderCollageQueueUI();
+        await renderCollageCanvas();
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memproses sebagian gambar kolase.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function importFromSessionGalleryToCollage() {
+      if (!corpPhotoGallery.length) {
+        showToast('Galeri foto sesi masih kosong. Unggah foto terlebih dahulu.', 'info');
+        return;
+      }
+      const remaining = MAX_COLLAGE_PHOTOS - collageItems.length;
+      if (remaining <= 0) {
+        showToast('Batas maksimal 8 foto dalam kolase sudah tercapai!', 'error');
+        return;
+      }
+      const toImport = corpPhotoGallery.slice(0, remaining);
+      toImport.forEach(p => {
+        collageItems.push({
+          id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: p.name,
+          dataUrl: p.dataUrl,
+          rotation: 0
+        });
+      });
+      if (corpPhotoGallery.length > remaining) {
+        showToast(`Maksimal 8 foto! Diambil ${remaining} foto dari Galeri Sesi.`, 'error');
+      } else {
+        showToast(`${toImport.length} foto diambil dari Galeri Sesi.`);
+      }
+      renderCollageQueueUI();
+      await renderCollageCanvas();
+    }
+
+    function moveCollageItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= collageItems.length) return;
+      const tmp = collageItems[idx];
+      collageItems[idx] = collageItems[target];
+      collageItems[target] = tmp;
+      renderCollageQueueUI();
+      renderCollageCanvas();
+    }
+
+    function rotateCollageItem(idx) {
+      collageItems[idx].rotation = (collageItems[idx].rotation + 90) % 360;
+      renderCollageQueueUI();
+      renderCollageCanvas();
+    }
+
+    function removeCollageItem(idx) {
+      collageItems.splice(idx, 1);
+      renderCollageQueueUI();
+      renderCollageCanvas();
+    }
+
+    function clearCollagePhotos() {
+      collageItems = [];
+      renderCollageQueueUI();
+      renderCollageCanvas();
+    }
+
+    function updateCollageOption(key, val) {
+      collageOptions[key] = val;
+      if (key === 'gap') document.getElementById('collage-val-gap').textContent = `${val} px`;
+      if (key === 'radius') document.getElementById('collage-val-radius').textContent = `${val} px`;
+      renderCollageCanvas();
+    }
+
+    function renderCollageQueueUI() {
+      const count = collageItems.length;
+      document.getElementById('collage-count-badge').textContent = `${count} / ${MAX_COLLAGE_PHOTOS} Foto`;
+      document.getElementById('collage-list-counter').textContent = `${count}/${MAX_COLLAGE_PHOTOS}`;
+
+      const list = document.getElementById('collage-photos-list');
+      if (!count) {
+        list.innerHTML = `<div class="col-span-full text-center py-4 text-[11px] text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">Belum ada foto dipilih (Maksimal 8 Foto).</div>`;
+        return;
+      }
+
+      list.innerHTML = collageItems.map((item, idx) => `
+        <div class="p-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col gap-1.5 shadow-2xs">
+          <div class="relative h-16 bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center">
+            <span class="absolute top-1 left-1 z-10 w-4 h-4 rounded-full bg-[#C84B31] text-white text-[9px] font-extrabold flex items-center justify-center">${idx + 1}</span>
+            <img src="${item.dataUrl}" class="max-h-full max-w-full object-contain transition-transform" style="transform: rotate(${item.rotation}deg);" />
+          </div>
+          <div class="flex items-center justify-between gap-0.5">
+            <button type="button" onclick="moveCollageItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 disabled:opacity-30" title="Geser Kiri"><i data-lucide="chevron-left" class="w-3 h-3"></i></button>
+            <button type="button" onclick="rotateCollageItem(${idx})" class="p-1 rounded bg-slate-100 dark:bg-slate-700 hover:bg-slate-200" title="Putar 90°"><i data-lucide="rotate-cw" class="w-3 h-3"></i></button>
+            <button type="button" onclick="moveCollageItem(${idx}, 1)" ${idx === count - 1 ? 'disabled' : ''} class="p-1 rounded bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 disabled:opacity-30" title="Geser Kanan"><i data-lucide="chevron-right" class="w-3 h-3"></i></button>
+            <button type="button" onclick="removeCollageItem(${idx})" class="p-1 rounded bg-red-50 dark:bg-red-500/20 text-red-600 hover:bg-red-100" title="Hapus"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Smart Cell Layout Generator for 1 to 8 Photos (Normalized 0..1 coordinates)
+    function computeCollageCells(count, pattern, aspect) {
+      if (count <= 0) return [];
+      if (count === 1) return [{ x: 0, y: 0, w: 1, h: 1 }];
+
+      // Mode: 1 Hero Photo + Grid for remaining photos (up to 7 remaining)
+      if (pattern === 'hero' && count >= 2) {
+        const isVertical = aspect === '9:16';
+        const rem = count - 1;
+        const cells = [];
+        if (isVertical) {
+          // Top hero (55%), bottom grid (45%)
+          cells.push({ x: 0, y: 0, w: 1, h: 0.55 });
+          const cols = rem <= 3 ? rem : Math.ceil(rem / 2);
+          const rows = rem <= 3 ? 1 : 2;
+          for (let i = 0; i < rem; i++) {
+            const r = Math.floor(i / cols);
+            const c = i % cols;
+            const itemsInRow = r === rows - 1 ? rem - r * cols : cols;
+            cells.push({
+              x: c / itemsInRow,
+              y: 0.55 + (r * 0.45) / rows,
+              w: 1 / itemsInRow,
+              h: 0.45 / rows
+            });
+          }
+        } else {
+          // Left hero (55%), right grid (45%)
+          cells.push({ x: 0, y: 0, w: 0.55, h: 1 });
+          const cols = rem <= 3 ? 1 : 2;
+          const rows = Math.ceil(rem / cols);
+          for (let i = 0; i < rem; i++) {
+            const r = Math.floor(i / cols);
+            const c = i % cols;
+            const itemsInRow = r === rows - 1 ? rem - r * cols : cols;
+            cells.push({
+              x: 0.55 + (c * 0.45) / itemsInRow,
+              y: r / rows,
+              w: 0.45 / itemsInRow,
+              h: 1 / rows
+            });
+          }
+        }
+        return cells;
+      }
+
+      // Mode: Top-Bottom Rows (2 rows balanced)
+      if (pattern === 'rows' && count >= 2) {
+        const topCount = Math.ceil(count / 2);
+        const botCount = count - topCount;
+        const cells = [];
+        for (let i = 0; i < topCount; i++) {
+          cells.push({ x: i / topCount, y: 0, w: 1 / topCount, h: 0.5 });
+        }
+        for (let i = 0; i < botCount; i++) {
+          cells.push({ x: i / botCount, y: 0.5, w: 1 / botCount, h: 0.5 });
+        }
+        return cells;
+      }
+
+      // Default Mode: Smart Balanced Auto Grid (1 to 8 photos)
+      const isTall = aspect === '9:16';
+      let rowCounts = [];
+      if (count === 2) rowCounts = isTall ? [1, 1] : [2];
+      else if (count === 3) rowCounts = isTall ? [1, 1, 1] : [3];
+      else if (count === 4) rowCounts = [2, 2];
+      else if (count === 5) rowCounts = isTall ? [2, 3] : [3, 2];
+      else if (count === 6) rowCounts = isTall ? [2, 2, 2] : [3, 3];
+      else if (count === 7) rowCounts = isTall ? [2, 2, 3] : [4, 3];
+      else rowCounts = isTall ? [2, 2, 2, 2] : [4, 4]; // 8 photos: 4x2 or 2x4
+
+      const cells = [];
+      const totalRows = rowCounts.length;
+      rowCounts.forEach((colsInRow, rIdx) => {
+        for (let cIdx = 0; cIdx < colsInRow; cIdx++) {
+          cells.push({
+            x: cIdx / colsInRow,
+            y: rIdx / totalRows,
+            w: 1 / colsInRow,
+            h: 1 / totalRows
+          });
+        }
+      });
+      return cells;
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    async function renderCollageCanvas() {
+      const canvas = document.getElementById('collage-preview-canvas');
+      if (!canvas) return;
+
+      // Determine HD Output Dimensions based on selected aspect ratio
+      const dimsMap = {
+        '4:3': { w: 1600, h: 1200 },
+        '16:9': { w: 1920, h: 1080 },
+        '1:1': { w: 1440, h: 1440 },
+        '9:16': { w: 1080, h: 1920 }
+      };
+      const { w: cw, h: ch } = dimsMap[collageOptions.aspect] || dimsMap['4:3'];
+      canvas.width = cw;
+      canvas.height = ch;
+      document.getElementById('collage-res-badge').textContent = `${cw} × ${ch} px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = collageOptions.bgColor;
+      ctx.fillRect(0, 0, cw, ch);
+
+      if (!collageItems.length) {
+        ctx.fillStyle = collageOptions.bgColor === '#0F172A' ? '#94A3B8' : '#64748B';
+        ctx.font = 'bold 34px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Pilih 1 hingga 8 Foto untuk Membuat Kolase', cw / 2, ch / 2 - 20);
+        ctx.font = '24px Inter, sans-serif';
+        ctx.fillText('Hasil kolase akan otomatis dimuat ke slot slide aktif', cw / 2, ch / 2 + 26);
+        return;
+      }
+
+      const scaleFactor = cw / 800;
+      const gapPx = Math.round(collageOptions.gap * scaleFactor);
+      const radiusPx = Math.round(collageOptions.radius * scaleFactor);
+      const cells = computeCollageCells(collageItems.length, collageOptions.pattern, collageOptions.aspect);
+
+      const innerW = cw - gapPx * 2;
+      const innerH = ch - gapPx * 2;
+
+      for (let i = 0; i < cells.length; i++) {
+        const item = collageItems[i];
+        const cell = cells[i];
+        const img = await loadImageElement(item.dataUrl);
+        if (!img) continue;
+
+        const rx = gapPx + cell.x * innerW + (cell.x > 0 ? gapPx / 2 : 0);
+        const ry = gapPx + cell.y * innerH + (cell.y > 0 ? gapPx / 2 : 0);
+        const rw = cell.w * innerW - (cell.x > 0 ? gapPx / 2 : 0) - (cell.x + cell.w < 0.999 ? gapPx / 2 : 0);
+        const rh = cell.h * innerH - (cell.y > 0 ? gapPx / 2 : 0) - (cell.y + cell.h < 0.999 ? gapPx / 2 : 0);
+
+        ctx.save();
+        drawRoundedRectPath(ctx, rx, ry, rw, rh, radiusPx);
+        ctx.clip();
+
+        // Subtle cell backdrop for 'contain' mode
+        ctx.fillStyle = collageOptions.bgColor === '#0F172A' ? '#1E293B' : '#F8FAFC';
+        ctx.fillRect(rx, ry, rw, rh);
+
+        const isRotated90 = item.rotation % 180 !== 0;
+        const srcW = isRotated90 ? img.naturalHeight : img.naturalWidth;
+        const srcH = isRotated90 ? img.naturalWidth : img.naturalHeight;
+
+        const scale = collageOptions.fit === 'cover'
+          ? Math.max(rw / srcW, rh / srcH)
+          : Math.min(rw / srcW, rh / srcH);
+
+        const drawW = img.naturalWidth * scale;
+        const drawH = img.naturalHeight * scale;
+
+        ctx.translate(rx + rw / 2, ry + rh / 2);
+        ctx.rotate((item.rotation * Math.PI) / 180);
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+
+        // Thin subtle border around each photo cell
+        ctx.save();
+        drawRoundedRectPath(ctx, rx, ry, rw, rh, radiusPx);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = Math.max(1, scaleFactor);
+        ctx.stroke();
+        ctx.restore();
+
+        // Optional Number Badge (1..8)
+        if (collageOptions.showNumbers) {
+          const badgeR = Math.round(16 * scaleFactor);
+          const bx = rx + badgeR + Math.round(8 * scaleFactor);
+          const by = ry + badgeR + Math.round(8 * scaleFactor);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
+          ctx.fillStyle = '#C84B31';
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `bold ${Math.round(15 * scaleFactor)}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(i + 1), bx, by + 1);
+          ctx.restore();
+        }
+      }
+    }
+
+    async function downloadCollageImageOnly() {
+      if (!collageItems.length) {
+        showToast('Tambahkan minimal 1 foto terlebih dahulu.', 'error');
+        return;
+      }
+      await renderCollageCanvas();
+      const canvas = document.getElementById('collage-preview-canvas');
+      canvas.toBlob((blob) => {
+        if (blob) {
+          triggerBlobDownload(blob, `Kolase_SCANDIA_${collageItems.length}Foto_${Date.now()}.png`);
+          showToast('Gambar kolase berhasil diunduh!');
+        }
+      }, 'image/png', 0.95);
+    }
+
+    async function applyCollageToSlide() {
+      if (!collageItems.length) {
+        showToast('Tambahkan minimal 1 foto ke kolase terlebih dahulu.', 'error');
+        return;
+      }
+      setLoading(true, 'Merender kolase HD & memuat langsung ke slide...');
+      try {
+        await renderCollageCanvas();
+        const canvas = document.getElementById('collage-preview-canvas');
+        const collageDataUrl = canvas.toDataURL('image/png', 0.95);
+        const collageName = `Kolase_${collageItems.length}Foto_S${activeCorpIdx + 1}.png`;
+
+        // Save to Session Photo Gallery
+        corpPhotoGallery.push({
+          id: 'cph_col_' + Date.now(),
+          name: collageName,
+          dataUrl: collageDataUrl
+        });
+
+        // Insert directly into target slot or next empty slot on active slide
+        const s = corpSlides[activeCorpIdx];
+        let targetIdx = collageTargetSlotIdx;
+        if (targetIdx === null || targetIdx === undefined || !s.slots[targetIdx]) {
+          const emptyIdx = s.slots.findIndex(sl => !sl.photo);
+          targetIdx = emptyIdx !== -1 ? emptyIdx : 0;
+        }
+        s.slots[targetIdx].photo = collageDataUrl;
+
+        renderCorpPhotoStrip();
+        renderAllCorporateUI();
+        closeCollageStudio();
+        showToast(`Kolase ${collageItems.length} foto berhasil dimuat ke Slide ${activeCorpIdx + 1} (Slot #${targetIdx + 1})!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memuat kolase ke slide.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    function formatCaptionLines(text) {
+      if (!text) return '';
+      return text.split('\n').map(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return '<div class="h-1"></div>';
+        return `<div class="leading-snug">${trimmed.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+      }).join('');
+    }
+
+    function renderCorpCanvas() {
+      const canvas = document.getElementById('corp-slide-canvas');
+      const s = corpSlides[activeCorpIdx];
+
+      const bgStyle = customMasterBgDataUrl
+        ? `background-image: url('${customMasterBgDataUrl}'); background-size: cover; background-position: center;`
+        : `background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);`;
+
+      // Render slot card with direct click-to-upload trigger & object-contain
+      const renderPhotoSlotBox = (slot, idx, imgHeightClass = 'h-32 sm:h-44 md:h-52') => {
+        const photoHtml = slot.photo
+          ? `<img src="${slot.photo}" class="max-h-full max-w-full object-contain mx-auto rounded shadow-sm" alt="Foto ${idx + 1}" />`
+          : `<div class="flex flex-col items-center justify-center text-slate-400 group-hover:text-[#C84B31] transition p-2 text-center">
+               <i data-lucide="image-plus" class="w-5 h-5 sm:w-6 sm:h-6 mb-1"></i>
+               <span class="text-[9px] sm:text-[11px] font-bold">Klik Upload Slot Foto ${idx + 1}</span>
+               <span class="text-[8px] opacity-75">Rasio Asli Terjaga</span>
+             </div>`;
+
+        return `
+          <div class="flex flex-col h-full bg-white/95 backdrop-blur-xs rounded-lg border border-slate-200/90 shadow-xs overflow-hidden">
+            <label class="${imgHeightClass} w-full bg-slate-100/80 flex items-center justify-center p-1.5 cursor-pointer group relative overflow-hidden border-b border-slate-200/80">
+              ${photoHtml}
+              <input type="file" accept="image/*" class="hidden" onchange="handleDirectSlotUpload(${idx}, this.files[0])" />
+            </label>
+            <div class="p-2 sm:p-2.5 flex-1 text-[8px] sm:text-[10px] md:text-[11px] text-slate-800 font-medium overflow-y-auto space-y-0.5">
+              ${formatCaptionLines(slot.caption)}
+            </div>
+          </div>
+        `;
+      };
+
+      let bodyContentHtml = '';
+      if (s.layout === 'cols3') {
+        bodyContentHtml = `
+          <div class="flex-1 grid grid-cols-3 gap-2 sm:gap-3.5 min-h-0">
+            ${s.slots.map((sl, i) => renderPhotoSlotBox(sl, i, 'h-28 sm:h-40 md:h-48')).join('')}
+          </div>`;
+      } else if (s.layout === 'cols2') {
+        bodyContentHtml = `
+          <div class="flex-1 grid grid-cols-2 gap-3 sm:gap-4 min-h-0">
+            ${s.slots.map((sl, i) => renderPhotoSlotBox(sl, i, 'h-32 sm:h-48 md:h-56')).join('')}
+          </div>`;
+      } else if (s.layout === 'grid4') {
+        bodyContentHtml = `
+          <div class="flex-1 grid grid-cols-2 grid-rows-2 gap-2 sm:gap-3 min-h-0">
+            ${s.slots.map((sl, i) => renderPhotoSlotBox(sl, i, 'h-20 sm:h-28 md:h-32')).join('')}
+          </div>`;
+      } else {
+        // Single primary photo + summary
+        const sl = s.slots[0];
+        bodyContentHtml = `
+          <div class="flex-1 grid grid-cols-12 gap-3 sm:gap-4 min-h-0 bg-white/95 rounded-lg border border-slate-200 p-2.5 sm:p-3.5">
+            <label class="col-span-7 h-full bg-slate-100 rounded-lg flex items-center justify-center p-2 cursor-pointer group overflow-hidden">
+              ${sl.photo
+                ? `<img src="${sl.photo}" class="max-h-full max-w-full object-contain" />`
+                : `<div class="text-center text-slate-400 group-hover:text-[#C84B31]"><i data-lucide="image-plus" class="w-6 h-6 mx-auto mb-1"></i><span class="text-[10px] font-bold">Klik Upload Foto Utama</span></div>`}
+              <input type="file" accept="image/*" class="hidden" onchange="handleDirectSlotUpload(0, this.files[0])" />
+            </label>
+            <div class="col-span-5 flex flex-col justify-center text-[9px] sm:text-xs text-slate-800 space-y-1 overflow-y-auto">
+              ${formatCaptionLines(sl.caption)}
+            </div>
+          </div>`;
+      }
+
+      canvas.innerHTML = `
+        <div class="w-full h-full flex flex-col justify-between p-3 sm:p-5 md:p-6 relative" style="${bgStyle}">
+          <!-- Top Terracotta Corporate Accent Bar -->
+          <div class="absolute top-0 inset-x-0 h-1.5 sm:h-2 bg-[#C84B31]"></div>
+
+          <!-- Corporate Header & Area Subtitle -->
+          <div class="flex items-start justify-between gap-2 pb-2 sm:pb-3 border-b border-slate-300/80 bg-white/85 backdrop-blur-xs px-2.5 py-1.5 rounded-lg">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] sm:text-sm md:text-base font-extrabold tracking-wide text-[#C84B31] uppercase">${s.header || 'TRAINING PROJECT'}</span>
+                <span class="hidden sm:inline-block text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold tracking-wider">SCANDIA</span>
+              </div>
+              <h2 class="text-[9px] sm:text-xs md:text-sm font-bold text-slate-800 truncate mt-0.5">${s.area || ''}</h2>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-[9px] sm:text-[11px] font-extrabold text-slate-500">Slide ${activeCorpIdx + 1} / ${corpSlides.length}</span>
+            </div>
+          </div>
+
+          <!-- Main Slide Body -->
+          <div class="flex-1 flex flex-col min-h-0 my-2 sm:my-3">
+            ${bodyContentHtml}
+          </div>
+
+          <!-- Corporate Footer -->
+          <div class="flex items-center justify-between text-[8px] sm:text-[10px] text-slate-500 font-semibold pt-1 border-t border-slate-300/60 bg-white/80 px-2 py-0.5 rounded">
+            <span>SCANDIA Lifestyle & Home — Store Operational Report</span>
+            <span>16:9 Corporate Standard</span>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderAllCorporateUI() {
+      renderCorpSlideList();
+      renderCorpCanvas();
+      renderCorpSlotsEditor();
+    }
+
+    // =========================================================================
+    // 8. EXPORT TO .PPTX (OPENXML CLONER IF MASTER LOCKED OR PPTXGENJS)
+    // =========================================================================
+    async function exportCorporatePresentation() {
+      setLoading(true, 'Menyusun file presentasi perusahaan (.pptx)...');
+      try {
+        if (lockedPptxBuffer) {
+          await exportUsingOpenXMLCloner();
+        } else {
+          await exportUsingCorporatePptxGenJS();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Terjadi kendala saat mengekspor file .pptx.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // 8A. OpenXML Cloner: Preserves 100% original slideMaster, slideLayout, theme, fonts & dimensions
+    async function exportUsingOpenXMLCloner() {
+      const zip = await JSZip.loadAsync(lockedPptxBuffer);
+      const parser = new DOMParser();
+      const serializer = new XMLSerializer();
+
+      // Identify existing slides sorted numerically
+      const existingSlidePaths = Object.keys(zip.files)
+        .filter(p => /^ppt\/slides\/slide\d+\.xml$/i.test(p))
+        .sort((a, b) => parseInt(a.match(/slide(\d+)\.xml/i)[1], 10) - parseInt(b.match(/slide(\d+)\.xml/i)[1], 10));
+
+      if (existingSlidePaths.length === 0) {
+        await exportUsingCorporatePptxGenJS();
+        return;
+      }
+
+      // Use the last slide (or slide 8 if available) as the base template XML to clone for extra slides
+      const templateSlidePath = existingSlidePaths[Math.min(7, existingSlidePaths.length - 1)];
+      const templateNum = parseInt(templateSlidePath.match(/slide(\d+)\.xml/i)[1], 10);
+      const templateXmlStr = await zip.file(templateSlidePath).async('string');
+      const templateRelsPath = `ppt/slides/_rels/slide${templateNum}.xml.rels`;
+      const templateRelsStr = zip.file(templateRelsPath)
+        ? await zip.file(templateRelsPath).async('string')
+        : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
+
+      // Ensure [Content_Types].xml supports png
+      let ctStr = await zip.file('[Content_Types].xml').async('string');
+      if (!/Extension="png"/i.test(ctStr)) {
+        ctStr = ctStr.replace('</Types>', '<Default Extension="png" ContentType="image/png"/></Types>');
+      }
+
+      let presXmlStr = await zip.file('ppt/presentation.xml').async('string');
+      let presRelsStr = await zip.file('ppt/_rels/presentation.xml.rels').async('string');
+
+      const presDoc = parser.parseFromString(presXmlStr, 'application/xml');
+      const presRelsDoc = parser.parseFromString(presRelsStr, 'application/xml');
+      const ctDoc = parser.parseFromString(ctStr, 'application/xml');
+
+      const sldIdLst = presDoc.getElementsByTagName('p:sldIdLst')[0];
+      const existingSldIds = Array.from(sldIdLst.getElementsByTagName('p:sldId')).map(el => parseInt(el.getAttribute('id'), 10) || 256);
+      let maxSldId = Math.max(256, ...existingSldIds);
+
+      // Process each slide in corpSlides
+      for (let i = 0; i < corpSlides.length; i++) {
+        const sData = corpSlides[i];
+        const targetSlideNum = i + 1;
+        const targetSlidePath = `ppt/slides/slide${targetSlideNum}.xml`;
+        const targetRelsPath = `ppt/slides/_rels/slide${targetSlideNum}.xml.rels`;
+
+        let slideXmlStr;
+        let relsXmlStr;
+
+        if (zip.file(targetSlidePath)) {
+          slideXmlStr = await zip.file(targetSlidePath).async('string');
+          relsXmlStr = zip.file(targetRelsPath)
+            ? await zip.file(targetRelsPath).async('string')
+            : templateRelsStr;
+        } else {
+          // Clone template slide XML & rels for new slides added by user
+          slideXmlStr = templateXmlStr;
+          relsXmlStr = templateRelsStr;
+
+          const newRid = `rIdSFSlide${targetSlideNum}`;
+          maxSldId += 1;
+
+          // Add Relationship in ppt/_rels/presentation.xml.rels
+          const relEl = presRelsDoc.createElementNS('http://schemas.openxmlformats.org/package/2006/relationships', 'Relationship');
+          relEl.setAttribute('Id', newRid);
+          relEl.setAttribute('Type', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide');
+          relEl.setAttribute('Target', `slides/slide${targetSlideNum}.xml`);
+          presRelsDoc.documentElement.appendChild(relEl);
+
+          // Add <p:sldId> in ppt/presentation.xml
+          const sldIdEl = presDoc.createElementNS('http://schemas.openxmlformats.org/presentationml/2006/main', 'p:sldId');
+          sldIdEl.setAttribute('id', String(maxSldId));
+          sldIdEl.setAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'r:id', newRid);
+          sldIdLst.appendChild(sldIdEl);
+
+          // Add Override in [Content_Types].xml
+          const ovEl = ctDoc.createElementNS('http://schemas.openxmlformats.org/package/2006/content-types', 'Override');
+          ovEl.setAttribute('PartName', `/ppt/slides/slide${targetSlideNum}.xml`);
+          ovEl.setAttribute('ContentType', 'application/vnd.openxmlformats-officedocument.presentationml.slide+xml');
+          ctDoc.documentElement.appendChild(ovEl);
+        }
+
+        const slideDoc = parser.parseFromString(slideXmlStr, 'application/xml');
+        const relsDoc = parser.parseFromString(relsXmlStr, 'application/xml');
+
+        // Update header & Area text nodes while preserving run formatting
+        const textNodes = Array.from(slideDoc.getElementsByTagName('a:t'));
+        if (textNodes.length >= 1) textNodes[0].textContent = sData.header;
+        if (textNodes.length >= 2) textNodes[1].textContent = sData.area;
+
+        // Inject uploaded photos & captions into exact locked slide coordinates
+        const spTree = slideDoc.getElementsByTagName('p:spTree')[0];
+        const slideW = lockedSlideSize.cx;
+        const slideH = lockedSlideSize.cy;
+        const marginX = Math.round(slideW * 0.04);
+        const topAreaY = Math.round(slideH * 0.19);
+        const contentH = Math.round(slideH * 0.74);
+        const colCount = sData.slots.length;
+        const gapX = Math.round(slideW * 0.02);
+        const colW = Math.round((slideW - marginX * 2 - gapX * (colCount - 1)) / colCount);
+
+        for (let cIdx = 0; cIdx < colCount; cIdx++) {
+          const slot = sData.slots[cIdx];
+          const colX = marginX + cIdx * (colW + gapX);
+
+          if (slot.photo) {
+            const dims = await getImageNaturalDimensions(slot.photo);
+            const imgBin = dataURLToUint8Array(slot.photo);
+            const mediaName = `sf_corp_s${targetSlideNum}_c${cIdx + 1}_${Date.now()}.png`;
+            zip.file(`ppt/media/${mediaName}`, imgBin);
+
+            const rId = `rIdImg${targetSlideNum}_${cIdx + 1}`;
+            const imgRel = relsDoc.createElementNS('http://schemas.openxmlformats.org/package/2006/relationships', 'Relationship');
+            imgRel.setAttribute('Id', rId);
+            imgRel.setAttribute('Type', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image');
+            imgRel.setAttribute('Target', `../media/${mediaName}`);
+            relsDoc.documentElement.appendChild(imgRel);
+
+            // Preserve original photo aspect ratio inside upper 64% of column
+            const maxImgH = Math.round(contentH * 0.64);
+            const ratio = Math.min(colW / dims.width, maxImgH / dims.height);
+            const finalW = Math.round(dims.width * ratio);
+            const finalH = Math.round(dims.height * ratio);
+            const offsetX = colX + Math.round((colW - finalW) / 2);
+            const offsetY = topAreaY + Math.round((maxImgH - finalH) / 2);
+            const picId = 50000 + targetSlideNum * 10 + cIdx;
+
+            const picXml = `
+              <p:pic xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+                     xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+                     xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+                <p:nvPicPr>
+                  <p:cNvPr id="${picId}" name="${mediaName}"/>
+                  <p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr>
+                  <p:nvPr/>
+                </p:nvPicPr>
+                <p:blipFill>
+                  <a:blip r:embed="${rId}"/>
+                  <a:stretch><a:fillRect/></a:stretch>
+                </p:blipFill>
+                <p:spPr>
+                  <a:xfrm><a:off x="${offsetX}" y="${offsetY}"/><a:ext cx="${finalW}" cy="${finalH}"/></a:xfrm>
+                  <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                </p:spPr>
+              </p:pic>`;
+            const picNode = parser.parseFromString(picXml, 'application/xml').documentElement;
+            spTree.appendChild(slideDoc.importNode(picNode, true));
+          }
+
+          // Add bullet caption box underneath photo slot if photo or custom text is present
+          if (slot.photo || i >= existingSlidePaths.length) {
+            const capY = topAreaY + Math.round(contentH * 0.66);
+            const capH = Math.round(contentH * 0.34);
+            const spId = 60000 + targetSlideNum * 10 + cIdx;
+            const paragraphsXml = (slot.caption || '').split('\n').map(line => {
+              const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+              return `<a:p><a:r><a:rPr lang="id-ID" sz="1100"><a:solidFill><a:srgbClr val="1E293B"/></a:solidFill></a:rPr><a:t>${escaped}</a:t></a:r></a:p>`;
+            }).join('');
+
+            const spXml = `
+              <p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+                    xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                <p:nvSpPr>
+                  <p:cNvPr id="${spId}" name="Caption_${cIdx + 1}"/>
+                  <p:cNvSpPr txBox="1"/>
+                  <p:nvPr/>
+                </p:nvSpPr>
+                <p:spPr>
+                  <a:xfrm><a:off x="${colX}" y="${capY}"/><a:ext cx="${colW}" cy="${capH}"/></a:xfrm>
+                  <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                  <a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>
+                </p:spPr>
+                <p:txBody>
+                  <a:bodyPr wrap="square" lIns="60000" tIns="40000" rIns="60000" bIns="40000"/>
+                  <a:lstStyle/>
+                  ${paragraphsXml}
+                </p:txBody>
+              </p:sp>`;
+            const spNode = parser.parseFromString(spXml, 'application/xml').documentElement;
+            spTree.appendChild(slideDoc.importNode(spNode, true));
+          }
+        }
+
+        zip.file(targetSlidePath, serializer.serializeToString(slideDoc));
+        zip.file(targetRelsPath, serializer.serializeToString(relsDoc));
+      }
+
+      zip.file('ppt/presentation.xml', serializer.serializeToString(presDoc));
+      zip.file('ppt/_rels/presentation.xml.rels', serializer.serializeToString(presRelsDoc));
+      zip.file('[Content_Types].xml', serializer.serializeToString(ctDoc));
+
+      const outBlob = await zip.generateAsync({
+        type: 'blob',
+        mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+      });
+      const outName = `TRAINING_PROJECT_SCANDIA_${new Date().toISOString().slice(0, 10)}.pptx`;
+      triggerBlobDownload(outBlob, outName);
+      showToast(`Berhasil mengekspor ${outName} dengan template master terkunci!`);
+    }
+
+    // 8B. PptxGenJS Corporate Standard Exporter (Exact 13.333" x 7.5" Widescreen)
+    async function exportUsingCorporatePptxGenJS() {
+      const pptx = new PptxGenJS();
+      pptx.defineLayout({ name: 'SCANDIA_16_9', width: 13.333, height: 7.5 });
+      pptx.layout = 'SCANDIA_16_9';
+
+      for (let i = 0; i < corpSlides.length; i++) {
+        const s = corpSlides[i];
+        const slide = pptx.addSlide();
+
+        if (customMasterBgDataUrl) {
+          slide.background = { data: customMasterBgDataUrl };
+        } else {
+          slide.background = { color: 'F8FAFC' };
+          // Top Terracotta Brand Bar
+          slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.333, h: 0.14, fill: { color: 'C84B31' } });
+        }
+
+        // Header Card
+        slide.addShape(pptx.ShapeType.rect, {
+          x: 0.45, y: 0.28, w: 12.433, h: 0.95,
+          fill: { color: 'FFFFFF', transparency: 8 },
+          line: { color: 'CBD5E1', width: 0.75 }
+        });
+        slide.addText(s.header || 'TRAINING PROJECT', {
+          x: 0.65, y: 0.34, w: 10.5, h: 0.38,
+          fontSize: 18, bold: true, color: 'C84B31', fontFace: 'Arial'
+        });
+        slide.addText(s.area || '', {
+          x: 0.65, y: 0.72, w: 11.2, h: 0.42,
+          fontSize: 13, bold: true, color: '1E293B', fontFace: 'Arial'
+        });
+        slide.addText(`Slide ${i + 1} / ${corpSlides.length}`, {
+          x: 11.4, y: 0.38, w: 1.3, h: 0.35,
+          fontSize: 10, bold: true, color: '64748B', align: 'right', fontFace: 'Arial'
+        });
+
+        // Slots Layout (Proportional aspect ratio preserved via sizing: 'contain')
+        const count = s.slots.length;
+        const startX = 0.45;
+        const startY = 1.4;
+        const totalW = 12.433;
+        const gap = 0.25;
+
+        if (s.layout === 'single') {
+          const sl = s.slots[0];
+          slide.addShape(pptx.ShapeType.rect, { x: startX, y: startY, w: totalW, h: 5.55, fill: { color: 'FFFFFF' }, line: { color: 'CBD5E1', width: 0.75 } });
+          if (sl.photo) {
+            slide.addImage({ data: sl.photo, x: startX + 0.2, y: startY + 0.2, w: 7.2, h: 5.15, sizing: { type: 'contain', w: 7.2, h: 5.15 } });
+          }
+          slide.addText(sl.caption || '', {
+            x: startX + 7.6, y: startY + 0.3, w: 4.6, h: 4.95,
+            fontSize: 12, color: '1E293B', valign: 'top', fontFace: 'Arial'
+          });
+        } else if (s.layout === 'grid4') {
+          const cellW = (totalW - gap) / 2;
+          const cellH = 2.68;
+          s.slots.forEach((sl, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const cx = startX + col * (cellW + gap);
+            const cy = startY + row * (cellH + 0.18);
+            slide.addShape(pptx.ShapeType.rect, { x: cx, y: cy, w: cellW, h: cellH, fill: { color: 'FFFFFF' }, line: { color: 'CBD5E1', width: 0.75 } });
+            if (sl.photo) {
+              slide.addImage({ data: sl.photo, x: cx + 0.12, y: cy + 0.1, w: 2.8, h: cellH - 0.2, sizing: { type: 'contain', w: 2.8, h: cellH - 0.2 } });
+            }
+            slide.addText(sl.caption || '', {
+              x: cx + 3.05, y: cy + 0.12, w: cellW - 3.18, h: cellH - 0.24,
+              fontSize: 10.5, color: '1E293B', valign: 'top', fontFace: 'Arial'
+            });
+          });
+        } else {
+          // 2 or 3 Columns (Standard Slide 8 Layout)
+          const colW = (totalW - gap * (count - 1)) / count;
+          const cardH = 5.55;
+          const imgBoxH = 3.55;
+
+          s.slots.forEach((sl, idx) => {
+            const cx = startX + idx * (colW + gap);
+            slide.addShape(pptx.ShapeType.rect, {
+              x: cx, y: startY, w: colW, h: cardH,
+              fill: { color: 'FFFFFF' }, line: { color: 'CBD5E1', width: 0.75 }
+            });
+            if (sl.photo) {
+              slide.addImage({
+                data: sl.photo,
+                x: cx + 0.12, y: startY + 0.12,
+                w: colW - 0.24, h: imgBoxH,
+                sizing: { type: 'contain', w: colW - 0.24, h: imgBoxH }
+              });
+            }
+            slide.addText(sl.caption || '', {
+              x: cx + 0.15, y: startY + imgBoxH + 0.2,
+              w: colW - 0.3, h: cardH - imgBoxH - 0.3,
+              fontSize: 11, color: '1E293B', valign: 'top', fontFace: 'Arial'
+            });
+          });
+        }
+
+        // Footer
+        slide.addText('SCANDIA Lifestyle & Home — Store Operational Report', {
+          x: 0.45, y: 7.08, w: 8.5, h: 0.3, fontSize: 9, color: '64748B', fontFace: 'Arial'
+        });
+        slide.addText('16:9 Corporate Standard', {
+          x: 9.5, y: 7.08, w: 3.383, h: 0.3, fontSize: 9, color: '64748B', align: 'right', fontFace: 'Arial'
+        });
+      }
+
+      const fileName = `TRAINING_PROJECT_SCANDIA_${new Date().toISOString().slice(0, 10)}.pptx`;
+      await pptx.writeFile({ fileName });
+      showToast(`Presentasi ${fileName} berhasil diekspor!`);
+    }
+
+    function dataURLToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(',')[1];
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    // =========================================================================
+    // 9. GITHUB PWA MANIFEST, SERVICE WORKER & CLIPBOARD HELPERS
+    // =========================================================================
+    const MANIFEST_JSON = JSON.stringify({
+      name: "SlideForge Corporate PWA — SCANDIA",
+      short_name: "SlideForge",
+      description: "Aplikasi Laporan Slide Perusahaan TRAINING PROJECT (SCANDIA Lifestyle & Home) 16:9 Terkunci",
+      start_url: "./index.html",
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#C84B31",
+      orientation: "any",
+      icons: [
+        {
+          src: "https://cdn-icons-png.flaticon.com/512/281/281760.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "any maskable"
+        }
+      ]
+    }, null, 2);
+
+    const SW_JS = `const CACHE_NAME = 'slideforge-scandia-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  'https://cdn.tailwindcss.com',
+  'https://unpkg.com/lucide@latest',
+  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+  'https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});`;
+
+    function initPWASetup() {
+      document.getElementById('code-manifest').textContent = MANIFEST_JSON;
+      document.getElementById('code-sw').textContent = SW_JS;
+
+      const blob = new Blob([MANIFEST_JSON], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('btn-install-desk').classList.remove('hidden');
+      document.getElementById('btn-install-mob').classList.remove('hidden');
+    });
+
+    async function triggerInstallPWA() {
+      if (!deferredPrompt) {
+        showToast('Gunakan menu browser "Tambahkan ke Layar Utama" untuk menginstal.', 'info');
+        return;
+      }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') showToast('SlideForge Corporate PWA berhasil diinstal!');
+      deferredPrompt = null;
+    }
+
+    function copyCode(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode berhasil disalin!');
+      } catch (err) {
+        showToast('Gagal menyalin kode.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      triggerBlobDownload(blob, filename);
+      showToast(`File ${filename} berhasil diunduh!`);
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (localStorage.getItem('sf_corp_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-label-desk').textContent = 'Mode Terang';
+      }
+
+      initPWASetup();
+
+      // Restore permanently locked .pptx or custom master background from IndexedDB
+      try {
+        const savedBg = await getFromCorpDB('custom_master_bg');
+        if (savedBg) customMasterBgDataUrl = savedBg;
+
+        const savedBuffer = await getFromCorpDB('locked_pptx_buffer');
+        const savedName = await getFromCorpDB('locked_pptx_filename');
+        if (savedBuffer && savedName) {
+          await inspectAndApplyLockedPPTX(savedBuffer, savedName, false);
+        } else {
+          updateLockStatusUI();
+        }
+      } catch (e) {
+        console.warn('IndexedDB restore skipped:', e);
+        updateLockStatusUI();
+      }
+
+      renderAllCorporateUI();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
