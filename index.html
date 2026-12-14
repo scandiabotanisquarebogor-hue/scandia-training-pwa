@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="theme-color" content="#181A1E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -207,13 +207,15 @@
       position: absolute;
       box-sizing: border-box;
       border-radius: 6px;
-      cursor: move;
-      touch-action: none;
+      cursor: pointer;
+      touch-action: auto;
       transition: box-shadow 0.12s ease;
     }
     .tb-box.tb-selected {
       outline: 2px solid #2563EB;
       box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
+      cursor: move;
+      touch-action: none;
       z-index: 30 !important;
     }
     .tb-resize-handle {
@@ -239,13 +241,32 @@
       transition: box-shadow 0.12s ease;
     }
     .fp-box {
-      cursor: move;
-      touch-action: none;
+      cursor: pointer;
+      touch-action: auto;
     }
     .fp-box.fp-selected {
       outline: 2px solid #10B981;
       box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+      cursor: move;
+      touch-action: none;
       z-index: 32 !important;
+    }
+    .orig-edit-ta {
+      position: absolute;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.98);
+      color: #0f172a;
+      border: 2px solid #2563EB;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: 'Calibri', 'Carlito', Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.35;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      resize: both;
+      outline: none;
+      touch-action: auto;
+      user-select: text;
     }
     .fp-center-grip {
       position: absolute;
@@ -299,7 +320,7 @@
           <h1 class="font-bold text-[15px] text-main tracking-tight truncate">SlideOps</h1>
           <span class="hidden sm:inline-flex items-center px-2 py-[2px] rounded-full pill-amber text-[10px] font-semibold shrink-0">PWA Corporate</span>
         </div>
-        <p class="text-[11px] text-[#8E96A4] truncate leading-tight">TRAINING PROJECT — Pembuat Laporan Slide (TRAINING PROJECT)</p>
+        <p id="header-app-subtitle" class="text-[11px] text-[#8E96A4] truncate leading-tight">TRAINING PROJECT — Pembuat Laporan Slide (TRAINING PROJECT)</p>
       </div>
     </div>
 
@@ -356,16 +377,7 @@
         <span id="btn-pwa-install-text">Install App</span>
       </button>
 
-      <!-- Panduan Cepat -->
-      <button type="button" onclick="openModal('modal-guide')" class="btn-dark h-9 px-2.5 sm:px-3 text-xs font-medium flex items-center gap-1.5" title="Panduan Cepat">
-        <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-sec"></i>
-        <span class="hidden lg:inline">Panduan Cepat</span>
-      </button>
 
-      <!-- Profil User -->
-      <button type="button" onclick="openModal('modal-profile')" class="p-2 rounded-[7px] hover:bg-[#2A2E37] text-sec hover:text-main transition" title="Info Toko & Pembuat Laporan">
-        <i data-lucide="user" class="w-4 h-4"></i>
-      </button>
     </div>
   </header>
 
@@ -588,7 +600,7 @@
       </div>
 
       <!-- Toolbar Editor Teks Terpadu (Untuk Text Box & Teks Bawah Foto) -->
-      <div id="textbox-format-bar" class="hidden w-full max-w-[820px] bg-card border border-[#3B82F6]/60 rounded-[9px] px-2.5 py-2 flex flex-wrap items-center justify-between gap-1.5 animate-fade">
+      <div id="textbox-format-bar" onmousedown="if(event.target.tagName!=='SELECT'&&event.target.tagName!=='INPUT')event.preventDefault()" class="hidden w-full max-w-[820px] bg-card border border-[#3B82F6]/60 rounded-[9px] px-2.5 py-2 flex flex-wrap items-center justify-between gap-1.5 animate-fade">
         <div class="flex flex-wrap items-center gap-1">
           <span id="tb-mode-label" class="text-[11px] font-bold text-main mr-0.5">Teks:</span>
           <button type="button" onclick="adjustSelectedTBFont(-1)" class="btn-dark h-7 px-1.5 text-[11px] font-bold" title="Perkecil Font">A-</button>
@@ -643,48 +655,87 @@
         </div>
       </div>
 
-      <!-- Toolbar Format Foto Bebas (Crop, Putar, Perkecil/Perbesar Bersamaan) -->
+      <!-- Toolbar Format Foto & Elemen Slide (Crop, Putar, Urutan Lapisan, Hapus) -->
       <div id="photo-format-bar" class="hidden w-full max-w-[820px] bg-card border border-[#10B981]/60 rounded-[9px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 animate-fade">
         <div class="flex flex-wrap items-center gap-1.5">
           <span id="fp-bar-label" class="text-[11px] font-bold text-main mr-0.5">Foto Bebas:</span>
-          <button type="button" onclick="openCropForSelectedFP()" class="btn-dark h-7 px-2.5 text-[11px] font-semibold flex items-center gap-1">
-            <i data-lucide="crop" class="w-3 h-3"></i><span>Crop</span>
-          </button>
-          <button type="button" id="fp-btn-caption" onclick="toggleSelectedFPCaption()" class="btn-dark h-7 px-2.5 text-[11px] font-semibold flex items-center gap-1" title="Tambah / hapus teks keterangan langsung di bawah foto">
-            <i data-lucide="type" class="w-3 h-3"></i><span>+ Teks</span>
-          </button>
-
-          <button type="button" onclick="rotateSelectedFP()" class="btn-dark h-7 px-2 text-[11px] font-medium flex items-center gap-1" title="Putar 90°">
-            <i data-lucide="rotate-cw" class="w-3 h-3"></i><span>Putar 90°</span>
-          </button>
-          <button type="button" onclick="toggleSelectedFPFit()" id="fp-btn-fit" class="btn-dark h-7 px-2 text-[11px] font-medium">Mode: Utuh</button>
-          <button type="button" onclick="bringSelectedFPFront()" class="btn-dark h-7 px-2 text-[11px] font-medium">Ke Depan</button>
-          <span class="text-[#343944] mx-0.5">|</span>
-          <button type="button" onclick="scaleSelectedFPs(0.85)" class="btn-dark h-7 px-2 text-[11px] font-semibold" title="Perkecil foto terpilih bersamaan">-15%</button>
-          <button type="button" onclick="scaleSelectedFPs(1.15)" class="btn-dark h-7 px-2 text-[11px] font-semibold" title="Perbesar foto terpilih bersamaan">+15%</button>
-          <button type="button" onclick="selectAllFreePhotos()" id="fp-btn-selall" class="btn-dark h-7 px-2 text-[10.5px] font-medium" title="Pilih semua foto di slide untuk diperkecil/diperbesar bersamaan">Pilih Semua</button>
+          <span id="fp-only-actions" class="contents">
+            <button type="button" onclick="openCropForSelectedFP()" class="btn-dark h-7 px-2.5 text-[11px] font-semibold flex items-center gap-1">
+              <i data-lucide="crop" class="w-3 h-3"></i><span>Crop</span>
+            </button>
+            <button type="button" id="fp-btn-caption" onclick="toggleSelectedFPCaption()" class="btn-dark h-7 px-2.5 text-[11px] font-semibold flex items-center gap-1" title="Tambah / hapus teks keterangan langsung di bawah foto">
+              <i data-lucide="type" class="w-3 h-3"></i><span>+ Teks</span>
+            </button>
+            <button type="button" onclick="rotateSelectedFP()" class="btn-dark h-7 px-2 text-[11px] font-medium flex items-center gap-1" title="Putar 90°">
+              <i data-lucide="rotate-cw" class="w-3 h-3"></i><span>Putar 90°</span>
+            </button>
+            <button type="button" onclick="toggleSelectedFPFit()" id="fp-btn-fit" class="btn-dark h-7 px-2 text-[11px] font-medium">Mode: Utuh</button>
+          </span>
+          <button type="button" onclick="bringSelectedLayerFront()" class="btn-dark h-7 px-2 text-[11px] font-medium" title="Pindahkan ke Lapisan Paling Depan">Ke Depan</button>
+          <button type="button" onclick="sendSelectedLayerBack()" class="btn-dark h-7 px-2 text-[11px] font-medium" title="Pindahkan ke Lapisan Paling Belakang">Ke Belakang</button>
+          <span id="fp-only-actions-2" class="contents">
+            <span class="text-[#343944] mx-0.5">|</span>
+            <button type="button" onclick="scaleSelectedFPs(0.85)" class="btn-dark h-7 px-2 text-[11px] font-semibold" title="Perkecil foto terpilih bersamaan">-15%</button>
+            <button type="button" onclick="scaleSelectedFPs(1.15)" class="btn-dark h-7 px-2 text-[11px] font-semibold" title="Perbesar foto terpilih bersamaan">+15%</button>
+            <button type="button" onclick="selectAllFreePhotos()" id="fp-btn-selall" class="btn-dark h-7 px-2 text-[10.5px] font-medium" title="Pilih semua foto di slide untuk diperkecil/diperbesar bersamaan">Pilih Semua</button>
+          </span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="duplicateSelectedFP()" class="btn-dark h-7 px-2 text-[11px] font-medium flex items-center gap-1">
+          <button type="button" onclick="duplicateSelectedLayer()" class="btn-dark h-7 px-2 text-[11px] font-medium flex items-center gap-1">
             <i data-lucide="copy" class="w-3 h-3"></i><span>Duplikat</span>
           </button>
-          <button type="button" onclick="deleteSelectedFP()" class="btn-dark h-7 px-2 text-[11px] font-medium text-red-400 hover:text-red-300 flex items-center gap-1">
+          <button type="button" onclick="deleteSelectedLayer()" class="btn-dark h-7 px-2 text-[11px] font-medium text-red-400 hover:text-red-300 flex items-center gap-1">
             <i data-lucide="trash-2" class="w-3 h-3"></i><span>Hapus</span>
           </button>
         </div>
       </div>
 
-      <!-- Kanvas Slide Putih (#FFFFFF, rounded 4px) -->
-      <div class="w-full max-w-[820px] flex justify-center">
-        <div id="slide-canvas" class="w-full bg-white text-[#14161A] rounded-[4px] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden relative" style="aspect-ratio: 4 / 3; container-type: inline-size;">
-          <!-- Dirender dinamis oleh renderSlideCanvas() -->
+      <!-- Toolbar Warna Kolom & Sel Tabel -->
+      <div id="table-format-bar" class="hidden w-full max-w-[820px] bg-card border border-[#F59E0B]/60 rounded-[9px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 animate-fade">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-main mr-0.5">Warnai Tabel:</span>
+          <div class="inline-flex items-center bg-[#181A1E] border border-[#2D323B] rounded-md overflow-hidden">
+            <button type="button" id="tbl-scope-cell" onclick="setTableColorScope('cell')" class="px-2 h-6 text-[10.5px] font-medium text-sec hover:text-main">Sel</button>
+            <button type="button" id="tbl-scope-col" onclick="setTableColorScope('col')" class="px-2 h-6 text-[10.5px] font-semibold bg-[#F59E0B] text-[#14161A] border-x border-[#2D323B]">Kolom</button>
+            <button type="button" id="tbl-scope-row" onclick="setTableColorScope('row')" class="px-2 h-6 text-[10.5px] font-medium text-sec hover:text-main">Baris</button>
+          </div>
+          <div class="flex items-center gap-1 ml-1">
+            <button type="button" onclick="applyTableColor('#FFC000')" class="w-5 h-5 rounded border border-white/30" style="background:#FFC000" title="Kuning"></button>
+            <button type="button" onclick="applyTableColor('#000000')" class="w-5 h-5 rounded border border-white/40" style="background:#000000" title="Hitam"></button>
+            <button type="button" onclick="applyTableColor('#2563EB')" class="w-5 h-5 rounded border border-white/30" style="background:#2563EB" title="Biru"></button>
+            <button type="button" onclick="applyTableColor('#16A34A')" class="w-5 h-5 rounded border border-white/30" style="background:#16A34A" title="Hijau"></button>
+            <button type="button" onclick="applyTableColor('#DC2626')" class="w-5 h-5 rounded border border-white/30" style="background:#DC2626" title="Merah"></button>
+            <button type="button" onclick="applyTableColor('#F1F5F9')" class="w-5 h-5 rounded border border-white/30" style="background:#F1F5F9" title="Abu Muda"></button>
+            <button type="button" onclick="applyTableColor('#FFFFFF')" class="w-5 h-5 rounded border border-white/40" style="background:#FFFFFF" title="Putih"></button>
+            <input type="color" id="tbl-color-picker" oninput="applyTableColor(this.value)" class="w-6 h-6 rounded border border-col bg-transparent cursor-pointer" title="Pilih Warna Bebas" />
+          </div>
+          <span class="text-[#343944] mx-0.5">|</span>
+          <button type="button" onclick="applyTableTextColor('#000000')" class="btn-dark h-7 px-2 text-[10.5px] font-semibold">Teks Hitam</button>
+          <button type="button" onclick="applyTableTextColor('#FFFFFF')" class="btn-dark h-7 px-2 text-[10.5px] font-semibold">Teks Putih</button>
+        </div>
+        <button type="button" onclick="closeTableFormatBar()" class="btn-dark h-7 px-2 text-[10.5px] text-sec">Tutup</button>
+      </div>
+
+      <!-- Kanvas Slide Putih (#FFFFFF, rounded 4px) dengan dukungan Zoom & Cubit -->
+      <div id="slide-canvas-scroll" class="w-full max-w-[820px] overflow-auto rounded-[6px]" style="touch-action: pan-x pan-y pinch-zoom; -webkit-overflow-scrolling: touch;">
+        <div id="slide-canvas-zoom-box" class="mx-auto transition-[width] duration-75" style="width: 100%;">
+          <div id="slide-canvas" class="w-full bg-white text-[#14161A] rounded-[4px] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden relative" style="aspect-ratio: 4 / 3; container-type: inline-size;">
+            <!-- Dirender dinamis oleh renderSlideCanvas() -->
+          </div>
         </div>
       </div>
 
       <!-- DOCK PANEL BAWAH: STUDIO KOLASE FOTO (Maksimal 8 Foto) -->
             <!-- Bar Aksi Slide Cepat (Selalu Terlihat di Bawah Kanvas Slide) -->
       <div id="slide-quick-bar" class="w-full max-w-[820px] bg-card border border-card rounded-[9px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-sec">
-        <span id="dock-slide-counter" class="font-semibold text-main px-1">Slide 1 / 11</span>
+        <div class="flex items-center gap-2">
+          <span id="dock-slide-counter" class="font-semibold text-main px-1">Slide 1 / 11</span>
+          <div class="inline-flex items-center bg-[#181A1E] border border-[#2D323B] rounded-md overflow-hidden">
+            <button type="button" id="btn-zoom-out" onclick="adjustSlideZoom(-0.25)" class="px-2 h-6 text-[11px] font-bold hover:bg-[#2A2E37] text-sec hover:text-main" title="Perkecil Tampilan Slide">−</button>
+            <button type="button" id="btn-zoom-reset" onclick="setSlideZoom(1)" class="px-2 h-6 text-[10.5px] font-semibold hover:bg-[#2A2E37] text-main border-x border-[#2D323B]" title="Reset Zoom 100%">100%</button>
+            <button type="button" id="btn-zoom-in" onclick="adjustSlideZoom(0.25)" class="px-2 h-6 text-[11px] font-bold hover:bg-[#2A2E37] text-sec hover:text-main" title="Perbesar Tampilan Slide">+</button>
+          </div>
+        </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="duplicateActiveSlide()" class="btn-dark h-7 px-2.5 text-[11px] font-medium flex items-center gap-1.5">
             <i data-lucide="copy" class="w-3 h-3 text-sec"></i><span>Duplikat</span>
@@ -759,9 +810,6 @@
         <button type="button" onclick="closeModal('modal-template')" class="p-1.5 btn-dark"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
       </div>
       <div class="p-4 space-y-3.5">
-        <p class="text-xs text-sec leading-relaxed">
-          Unggah file <strong class="text-main">TRAINING PROJECT STORE BOTANI.pptx</strong> sekali saja. File disimpan permanen di perangkat ini, logo OT & TWAM asli diekstrak otomatis, dan ekspor menggunakan mode <strong class="text-main">Pure Template Clone 100% Asli</strong> tanpa mengubah desain master perusahaan.
-        </p>
         <div class="p-3 rounded-[8px] bg-workspace border border-col flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="js-modal-lock-title text-xs font-bold text-main">Belum Terpasang</p>
@@ -958,6 +1006,13 @@
       </div>
       <div class="p-4 space-y-3 text-xs">
         <div class="p-3 rounded-[8px] bg-workspace border border-col space-y-2">
+          <p class="font-bold text-main">Teks Subjudul di Bawah SlideOps</p>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="input-app-subtitle" placeholder="Masukkan teks subjudul..." class="flex-1 min-w-0 rounded-[7px] bg-card border border-col px-2.5 py-1.5 text-xs text-main outline-none" />
+            <button type="button" onclick="saveAppSubtitle()" class="btn-cta-white h-8 px-3 rounded-[7px] text-[11px] font-semibold shrink-0">Simpan</button>
+          </div>
+        </div>
+        <div class="p-3 rounded-[8px] bg-workspace border border-col space-y-2">
           <p class="font-bold text-main">Jumlah Kolom pada Slide Aktif</p>
           <div class="grid grid-cols-4 gap-1.5">
             <button type="button" onclick="setActiveSlideLayout('1'); closeModal('modal-settings');" class="btn-dark py-1.5 text-[11px] font-semibold">1 Kolom</button>
@@ -996,57 +1051,6 @@
             <p class="text-[10.5px] text-mut">Hapus semua slide &amp; lepas kunci template menjadi 1 slide putih polos.</p>
           </div>
           <button type="button" onclick="deleteAllSlidesToBlank(); closeModal('modal-settings');" class="px-3 py-1.5 rounded-[7px] bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white font-semibold transition shrink-0">Hapus Semua</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 5: PANDUAN CEPAT ==================== -->
-  <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-card border border-card rounded-[10px] w-full max-w-md shadow-2xl overflow-hidden animate-fade">
-      <div class="px-4 py-3 bg-header border-b border-header flex items-center justify-between">
-        <h3 class="font-bold text-sm text-main">Panduan Cepat — SlideOps</h3>
-        <button type="button" onclick="closeModal('modal-guide')" class="p-1.5 btn-dark"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-      </div>
-      <div class="p-4 space-y-2.5 text-xs">
-        <div class="p-3 rounded-[8px] bg-workspace border border-col">
-          <p class="font-bold text-main">1. Kunci Template .PPTX Asli (Cukup Sekali)</p>
-          <p class="text-sec mt-0.5">Klik <strong>Kunci Template .PPTX Asli</strong> di sidebar kiri lalu unggah file <code>TRAINING PROJECT STORE BOTANI.pptx</code>. Logo, font, dan ukuran asli perusahaan akan 100% terkunci.</p>
-        </div>
-        <div class="p-3 rounded-[8px] bg-workspace border border-col">
-          <p class="font-bold text-main">2. Isi Foto, Kolase (1–8 Foto), atau Tabel Excel</p>
-          <p class="text-sec mt-0.5">Klik atau tarik foto ke <strong>Slot Foto 1–3</strong>, gabungkan hingga 8 foto lewat panel <strong>STUDIO KOLASE FOTO</strong> di bawah kanvas, atau klik <strong>Impor Excel ke Slide</strong>.</p>
-        </div>
-        <div class="p-3 rounded-[8px] bg-workspace border border-col">
-          <p class="font-bold text-main">3. Klik Ekspor PPTX (Selesai)</p>
-          <p class="text-sec mt-0.5">Klik tombol putih <strong>Ekspor PPTX (Selesai)</strong> di kanan atas untuk mengunduh file PowerPoint siap kirim.</p>
-        </div>
-        <div class="pt-1 flex justify-end">
-          <button type="button" onclick="closeModal('modal-guide')" class="btn-cta-white px-4 py-1.5 rounded-[7px] text-xs font-semibold">Mengerti</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 6: INFO TOKO & PEMBUAT LAPORAN ==================== -->
-  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-card border border-card rounded-[10px] w-full max-w-sm shadow-2xl overflow-hidden animate-fade">
-      <div class="px-4 py-3 bg-header border-b border-header flex items-center justify-between">
-        <h3 class="font-bold text-sm text-main">Info Toko & Pembuat Laporan</h3>
-        <button type="button" onclick="closeModal('modal-profile')" class="p-1.5 btn-dark"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-      </div>
-      <div class="p-4 space-y-3 text-xs">
-        <div>
-          <label class="block text-[11px] text-sec mb-1">Nama Toko / Cabang</label>
-          <input type="text" id="prof-store" value="SCANDIA Botani Square" class="w-full rounded-[7px] bg-workspace border border-col px-3 py-2 text-xs text-main outline-none" />
-        </div>
-        <div>
-          <label class="block text-[11px] text-sec mb-1">Nama Pembuat Laporan</label>
-          <input type="text" id="prof-author" placeholder="Contoh: Store Leader Botani" class="w-full rounded-[7px] bg-workspace border border-col px-3 py-2 text-xs text-main outline-none" />
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('modal-profile')" class="btn-dark h-8 px-3 text-xs">Batal</button>
-          <button type="button" onclick="saveProfileInfo()" class="btn-cta-white h-8 px-4 rounded-[7px] text-xs font-semibold">Simpan</button>
         </div>
       </div>
     </div>
@@ -1606,16 +1610,33 @@
       setTimeout(() => URL.revokeObjectURL(url), 1200);
     }
 
-    function saveProfileInfo() {
-      localStorage.setItem('scandia_store', document.getElementById('prof-store').value);
-      localStorage.setItem('scandia_author', document.getElementById('prof-author').value);
-      closeModal('modal-profile');
-      showToast('Info toko & pembuat laporan disimpan.');
-    }
+
 
     // =========================================================================
     // 5. RENDER SIDEBAR NAVIGASI & STATUS KUNCI TEMPLATE
     // =========================================================================
+    function saveAppSubtitle() {
+      const inp = document.getElementById('input-app-subtitle');
+      const sub = document.getElementById('header-app-subtitle');
+      if (!inp || !sub) return;
+      const val = inp.value.trim();
+      sub.textContent = val;
+      localStorage.setItem('slideops_app_subtitle', val);
+      showToast('Subjudul aplikasi diperbarui.');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedSub = localStorage.getItem('slideops_app_subtitle');
+      const subEl = document.getElementById('header-app-subtitle');
+      const inpEl = document.getElementById('input-app-subtitle');
+      if (savedSub !== null) {
+        if (subEl) subEl.textContent = savedSub;
+        if (inpEl) inpEl.value = savedSub;
+      } else if (subEl && inpEl) {
+        inpEl.value = subEl.textContent;
+      }
+    });
+
     function renderSidebarNav() {
       const locked = !!templateBuffer;
       const ratioStr = Math.abs(slideSize.cx / slideSize.cy - 4 / 3) < 0.05 ? '4:3' : '16:9';
@@ -1861,13 +1882,45 @@
           return applyColorModifiers(themeColors[resolvedKey], scheme);
         }
       }
+      const scrgb = getFirstByLocalName(colorParent, 'scrgbClr');
+      if (scrgb) {
+        const rr = Math.round((parseInt(scrgb.getAttribute('r') || '0', 10) / 100000) * 255);
+        const gg = Math.round((parseInt(scrgb.getAttribute('g') || '0', 10) / 100000) * 255);
+        const bb = Math.round((parseInt(scrgb.getAttribute('b') || '0', 10) / 100000) * 255);
+        return applyColorModifiers(rgbToHex(rr, gg, bb), scrgb);
+      }
+      const sys = getFirstByLocalName(colorParent, 'sysClr');
+      if (sys) {
+        const lastClr = sys.getAttribute('lastClr');
+        if (lastClr) return applyColorModifiers('#' + lastClr, sys);
+        const sysVal = sys.getAttribute('val');
+        if (sysVal === 'windowText') return applyColorModifiers('#000000', sys);
+        if (sysVal === 'window') return applyColorModifiers('#ffffff', sys);
+      }
       const prst = getFirstByLocalName(colorParent, 'prstClr');
       if (prst && prst.getAttribute('val')) {
+        const prstMap = { white:'#ffffff', black:'#000000', yellow:'#ffff00', gold:'#ffd700', red:'#ff0000', blue:'#0000ff', green:'#008000', orange:'#ffa500', gray:'#808080', grey:'#808080', darkGray:'#a9a9a9', lightGray:'#d3d3d3', navy:'#000080', cyan:'#00ffff' };
         const val = prst.getAttribute('val');
-        if (val === 'white') return '#ffffff';
-        if (val === 'black') return '#000000';
+        if (prstMap[val]) return applyColorModifiers(prstMap[val], prst);
       }
       return null;
+    }
+
+    function getColorLuminance(col) {
+      if (!col || typeof col !== 'string') return 0.5;
+      const c = col.trim();
+      if (c === 'transparent' || c === 'none') return 1.0;
+      if (c.startsWith('#') && c.length >= 7) {
+        const { r, g, b } = hexToRgb(c);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      }
+      const m = c.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+      if (m) {
+        const a = m[4] !== undefined ? parseFloat(m[4]) : 1;
+        if (a < 0.45) return 0.95;
+        return (0.299 * parseInt(m[1], 10) + 0.587 * parseInt(m[2], 10) + 0.114 * parseInt(m[3], 10)) / 255;
+      }
+      return 0.5;
     }
 
     function resolveFill(containerNode, themeColors, clrMap) {
@@ -1876,6 +1929,13 @@
 
       const solidFill = getDirectChild(containerNode, 'solidFill');
       if (solidFill) return resolveColor(solidFill, themeColors, clrMap);
+
+      const pattFill = getDirectChild(containerNode, 'pattFill');
+      if (pattFill) {
+        const fg = getDirectChild(pattFill, 'fgClr');
+        const bg = getDirectChild(pattFill, 'bgClr');
+        return (fg && resolveColor(fg, themeColors, clrMap)) || (bg && resolveColor(bg, themeColors, clrMap));
+      }
 
       const gradFill = getDirectChild(containerNode, 'gradFill');
       if (gradFill) {
@@ -2056,8 +2116,13 @@
       const res = {};
       const algn = pPr.getAttribute('algn');
       if (algn) res.align = algn;
-      if (getDirectChild(pPr, 'buNone')) res.hasBullet = false;
-      else if (getDirectChild(pPr, 'buChar') || getDirectChild(pPr, 'buAutoNum')) res.hasBullet = true;
+      if (getDirectChild(pPr, 'buNone')) { res.hasBullet = false; res.bulletChar = ''; }
+      else {
+        const bc = getDirectChild(pPr, 'buChar');
+        if (bc) { res.hasBullet = true; res.bulletChar = bc.getAttribute('char') || '•'; }
+        else if (getDirectChild(pPr, 'buAutoNum')) { res.hasBullet = true; res.bulletChar = '•'; }
+      }
+      if (pPr.hasAttribute('marL')) res.marL = parseInt(pPr.getAttribute('marL'), 10);
 
       const defRPr = getDirectChild(pPr, 'defRPr');
       if (defRPr) {
@@ -2133,11 +2198,23 @@
         else if (alignRaw === 'r') align = 'right';
         else if (alignRaw === 'just') align = 'justify';
 
+        const mapBulletChar = (ch) => {
+          if (!ch) return '• ';
+          const m = { 'ü': '✓ ', '\uF0FC': '✓ ', 'Ø': '➢ ', '\uF0D8': '➢ ', '': '▪ ', '\uF0A7': '▪ ', '§': '▪ ', 'n': '▪ ', 'q': '▫ ', '\uF0A1': '▫ ', 'l': '• ', '\uF0B7': '• ', 'o': '○ ', 'v': '❖ ' };
+          return m[ch] || (ch.charCodeAt(0) > 0xE000 ? '• ' : ch + ' ');
+        };
         let hasBullet = !!merged.hasBullet;
+        let bulletChar = merged.bulletChar || '•';
         if (pPr) {
-          if (getDirectChild(pPr, 'buNone')) hasBullet = false;
-          else if (getDirectChild(pPr, 'buChar') || getDirectChild(pPr, 'buAutoNum')) hasBullet = true;
+          if (getDirectChild(pPr, 'buNone')) { hasBullet = false; bulletChar = ''; }
+          else {
+            const bc = getDirectChild(pPr, 'buChar');
+            if (bc) { hasBullet = true; bulletChar = bc.getAttribute('char') || '•'; }
+            else if (getDirectChild(pPr, 'buAutoNum')) { hasBullet = true; bulletChar = '•'; }
+          }
         }
+        const marLEmu = pPr && pPr.hasAttribute('marL') ? parseInt(pPr.getAttribute('marL'), 10) : (merged.marL || 0);
+        const marLPx = marLEmu > 0 ? Math.min(48, Math.round((marLEmu / 9144000) * 960 * 0.65)) : 0;
 
         const pDefRPr = pPr ? getDirectChild(pPr, 'defRPr') : null;
         if (pDefRPr) {
@@ -2174,8 +2251,8 @@
               if (resolved) color = resolved;
             }
 
-            const sizePx = Math.max(8, Math.round(sizePt * ptToPx * (fontScale || 1)));
-            const prefix = (firstRun && hasBullet) ? '• ' : '';
+            const sizePx = Math.max(5.5, +(sizePt * ptToPx * (fontScale || 1) * 0.94).toFixed(1));
+            const prefix = (firstRun && hasBullet) ? mapBulletChar(bulletChar) : '';
             firstRun = false;
             runs.push({ text: prefix + text, size: sizePx, bold, italic, color });
           } else if (child.localName === 'br') {
@@ -2185,7 +2262,7 @@
           }
         }
         if (runs.length > 0) {
-          paragraphs.push({ align, runs });
+          paragraphs.push({ align, marLPx, runs });
         }
       }
       return paragraphs;
@@ -2261,40 +2338,61 @@
       if (titleNode) {
         title = getElementsByLocalName(titleNode, 't').map(t => t.textContent).join(' ').trim();
       }
-      const barChart = getFirstByLocalName(chartDoc, 'barChart');
-      const lineChart = getFirstByLocalName(chartDoc, 'lineChart');
-      const pieChart = getFirstByLocalName(chartDoc, 'pieChart');
-      const chartNode = barChart || lineChart || pieChart;
-      if (!chartNode) return null;
+      const barCharts = getElementsByLocalName(chartDoc, 'barChart');
+      const lineCharts = getElementsByLocalName(chartDoc, 'lineChart');
+      const pieCharts = getElementsByLocalName(chartDoc, 'pieChart');
+      const chartNodes = lineCharts.length ? lineCharts : (barCharts.length ? barCharts : pieCharts);
+      if (!chartNodes.length) return null;
 
-      let kind = barChart ? 'bar' : lineChart ? 'line' : 'pie';
-      if (barChart) {
-        const barDir = getFirstByLocalName(barChart, 'barDir');
+      let kind = lineCharts.length ? 'line' : (barCharts.length ? 'bar' : 'pie');
+      if (kind === 'bar') {
+        const barDir = getFirstByLocalName(barCharts[0], 'barDir');
         if (barDir && barDir.getAttribute('val') === 'bar') kind = 'hbar';
       }
 
-      const serNodes = getElementsByLocalName(chartNode, 'ser');
+      const fmtExcelCat = (raw, fmtCode) => {
+        const num = Number(raw);
+        const isDateFmt = fmtCode && /[mdy]/i.test(fmtCode) && !/general|0\./i.test(fmtCode);
+        if (!Number.isNaN(num) && num > 25569 && num < 70000 && (isDateFmt || /^\d{5}(\.\d+)?$/.test(String(raw).trim()))) {
+          const dt = new Date(Math.round((num - 25569) * 86400 * 1000));
+          const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          return `${mons[dt.getUTCMonth()]}-${String(dt.getUTCFullYear()).slice(-2)}`;
+        }
+        return String(raw);
+      };
+
       const series = [];
       let categories = [];
       const palette = [themeColors.accent1, themeColors.accent2, themeColors.accent3, themeColors.accent4, themeColors.accent5];
 
-      serNodes.forEach((ser, idx) => {
-        const tx = getDirectChild(ser, 'tx');
-        const serName = tx ? getElementsByLocalName(tx, 'v').map(v => v.textContent).join('') : `Seri ${idx + 1}`;
-        const cat = getDirectChild(ser, 'cat');
-        if (cat && categories.length === 0) {
-          categories = getElementsByLocalName(cat, 'v').map(v => v.textContent);
-        }
-        const val = getDirectChild(ser, 'val');
-        const values = val ? getElementsByLocalName(val, 'v').map(v => parseFloat(v.textContent) || 0) : [];
-        const spPr = getDirectChild(ser, 'spPr');
-        const lnNode = spPr ? getDirectChild(spPr, 'ln') : null;
-        let color = (spPr && resolveFill(spPr, themeColors, clrMap))
-          || (lnNode && resolveFill(lnNode, themeColors, clrMap))
-          || palette[idx % palette.length]
-          || (idx === 0 ? '#4472C4' : '#ED7D31');
-        if (color === 'transparent') color = (lnNode && resolveFill(lnNode, themeColors, clrMap)) || palette[idx % palette.length] || '#4472C4';
-        if (values.length > 0) series.push({ name: serName, values, color });
+      let globalSerIdx = 0;
+      chartNodes.forEach((cNode, axisGroupIdx) => {
+        const serNodes = getElementsByLocalName(cNode, 'ser');
+        serNodes.forEach((ser) => {
+          const idx = globalSerIdx++;
+          const tx = getDirectChild(ser, 'tx');
+          const serName = tx ? getElementsByLocalName(tx, 'v').map(v => v.textContent).join('') : `Seri ${idx + 1}`;
+          const cat = getDirectChild(ser, 'cat');
+          if (cat && categories.length === 0) {
+            const fmtEl = getFirstByLocalName(cat, 'formatCode');
+            const fmtCode = fmtEl ? fmtEl.textContent : '';
+            categories = getElementsByLocalName(cat, 'v').map(v => fmtExcelCat(v.textContent, fmtCode));
+          }
+          const val = getDirectChild(ser, 'val');
+          const values = val ? getElementsByLocalName(val, 'v').map(v => parseFloat(v.textContent) || 0) : [];
+          const spPr = getDirectChild(ser, 'spPr');
+          const lnNode = spPr ? getDirectChild(spPr, 'ln') : null;
+          const vividDefaults = ['#4472C4', '#C0504D', '#ED7D31', '#70AD47', '#7030A0'];
+          let color = (kind === 'line'
+            ? ((lnNode && resolveFill(lnNode, themeColors, clrMap)) || (spPr && resolveFill(spPr, themeColors, clrMap)))
+            : ((spPr && resolveFill(spPr, themeColors, clrMap)) || (lnNode && resolveFill(lnNode, themeColors, clrMap))))
+            || palette[idx % palette.length]
+            || vividDefaults[idx % vividDefaults.length];
+          if (!color || color === 'transparent' || (kind === 'line' && getColorLuminance(color) > 0.78)) {
+            color = vividDefaults[idx % vividDefaults.length];
+          }
+          if (values.length > 0) series.push({ name: serName, values, color, secondary: axisGroupIdx > 0 });
+        });
       });
 
       if (series.length === 0) return null;
@@ -2555,6 +2653,7 @@
               fill: fill || 'transparent',
               border: border || 'none',
               borderRadius,
+              geomType,
               vAlign: bodyProps?.vAlign || 'flex-start',
               padLeft: bodyProps?.padLeft ?? 0.5,
               padRight: bodyProps?.padRight ?? 0.5,
@@ -2621,33 +2720,58 @@
             const totalGridW = rawWidths.reduce((a, b) => a + b, 0);
             const colWidthsPct = totalGridW > 0 ? rawWidths.map(w => (w / totalGridW) * 100) : [];
 
+            const tblPr = getDirectChild(tbl, 'tblPr');
+            const tblStyleIdEl = tblPr ? getDirectChild(tblPr, 'tableStyleId') : null;
+            const tblStyleObj = (tblStyleIdEl && ctx.tableStylesMap) ? ctx.tableStylesMap[tblStyleIdEl.textContent.trim()] : null;
             const trNodes = getElementsByLocalName(tbl, 'tr');
             const rows = [];
-            for (const tr of trNodes) {
+            for (let rIdx = 0; rIdx < trNodes.length; rIdx++) {
+              const tr = trNodes[rIdx];
               const tcNodes = getElementsByLocalName(tr, 'tc');
               const row = [];
-              for (const tc of tcNodes) {
+              for (let cIdx = 0; cIdx < tcNodes.length; cIdx++) {
+                const tc = tcNodes[cIdx];
                 if (tc.getAttribute('hMerge') === '1' || tc.getAttribute('vMerge') === '1') {
                   continue;
                 }
                 const colspan = tc.getAttribute('gridSpan') ? parseInt(tc.getAttribute('gridSpan'), 10) : 1;
                 const rowspan = tc.getAttribute('rowSpan') ? parseInt(tc.getAttribute('rowSpan'), 10) : 1;
+                const tcPr = getDirectChild(tc, 'tcPr');
+                let cellFill = resolveFill(tcPr, themeColors, clrMap);
+                const isFirstRow = rIdx === 0 && tblPr && tblPr.getAttribute('firstRow') === '1';
+                const isFirstCol = cIdx === 0 && tblPr && tblPr.getAttribute('firstCol') === '1';
+                const isBandRow = tblPr && tblPr.getAttribute('bandRow') === '1' && rIdx > 0;
+                let stylePart = null;
+                if (tblStyleObj) {
+                  if (isFirstRow && tblStyleObj.firstRow) stylePart = tblStyleObj.firstRow;
+                  else if (isFirstCol && tblStyleObj.firstCol) stylePart = tblStyleObj.firstCol;
+                  else if (isBandRow && rIdx % 2 === 1 && tblStyleObj.band1H) stylePart = tblStyleObj.band1H;
+                  else if (isBandRow && rIdx % 2 === 0 && tblStyleObj.band2H) stylePart = tblStyleObj.band2H;
+                  else if (tblStyleObj.wholeTbl) stylePart = tblStyleObj.wholeTbl;
+                }
+                if (!cellFill || cellFill === 'transparent') {
+                  if (stylePart?.fill) cellFill = stylePart.fill;
+                  else cellFill = isFirstRow ? (themeColors.accent1 || '#f8fafc') : ((isBandRow && rIdx % 2 === 1) ? '#f8fafc' : '#ffffff');
+                }
+                const defColor = stylePart?.txColor || (getColorLuminance(cellFill) < 0.35 ? '#ffffff' : themeColors.dk1);
                 const txBody = getDirectChild(tc, 'txBody');
                 const paras = txBody ? parseParagraphs(txBody, {
-                  themeColors, clrMap, ptToPx, layoutSp: null, masterSp: null, masterDoc, phInfo: null, defaultColor: themeColors.dk1
+                  themeColors, clrMap, ptToPx, layoutSp: null, masterSp: null, masterDoc, phInfo: null, defaultColor: defColor
                 }) : [];
                 const text = paras.map(p => p.runs.map(r => r.text).join('')).join('\n');
                 plainChunks.push(text);
-                const tcPr = getDirectChild(tc, 'tcPr');
-                const cellFill = resolveFill(tcPr, themeColors, clrMap) || '#ffffff';
                 const firstRun = paras[0]?.runs[0];
+                let finalTxColor = firstRun?.color || defColor || '#1e293b';
+                if (getColorLuminance(cellFill) < 0.3 && getColorLuminance(finalTxColor) < 0.35) {
+                  finalTxColor = '#ffffff';
+                }
                 row.push({
                   text,
                   colspan,
                   rowspan,
                   fill: cellFill,
-                  color: firstRun?.color || '#1e293b',
-                  bold: firstRun?.bold || false,
+                  color: finalTxColor,
+                  bold: firstRun?.bold || stylePart?.bold || false,
                   align: paras[0]?.align || 'left',
                   size: firstRun?.size || (9 * ptToPx)
                 });
@@ -2737,7 +2861,7 @@
       (slide.origElements || []).forEach((item, elIdx) => {
         const div = document.createElement('div');
         div.style.position = 'absolute';
-        div.style.left = item.x + '%';
+        div.style.left = Math.max(0.4, item.x) + '%';
         div.style.top = item.y + '%';
         div.style.width = item.w + '%';
         div.style.height = item.h + '%';
@@ -2788,9 +2912,9 @@
             });
             table.appendChild(cg);
           }
-          item.rows.forEach(row => {
+          item.rows.forEach((row, rIdx) => {
             const tr = document.createElement('tr');
-            row.forEach(cell => {
+            row.forEach((cell, cIdx) => {
               const td = document.createElement('td');
               if (cell.colspan > 1) td.colSpan = cell.colspan;
               if (cell.rowspan > 1) td.rowSpan = cell.rowspan;
@@ -2806,6 +2930,26 @@
               td.style.verticalAlign = 'middle';
               td.style.overflow = 'hidden';
               td.style.wordBreak = 'break-word';
+              if (interactive) {
+                td.style.cursor = 'pointer';
+                if (selectedTableCell && !selectedTableCell.isExcel && selectedTableCell.elIdx === elIdx) {
+                  const match = (tableColorScope === 'cell' && selectedTableCell.rIdx === rIdx && selectedTableCell.cIdx === cIdx)
+                    || (tableColorScope === 'col' && selectedTableCell.cIdx === cIdx)
+                    || (tableColorScope === 'row' && selectedTableCell.rIdx === rIdx);
+                  if (match) {
+                    td.style.outline = '2px solid #F59E0B';
+                    td.style.outlineOffset = '-2px';
+                  }
+                }
+                td.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  selectedOrigLayerIdx = elIdx;
+                  selectedTableCell = { elIdx, rIdx, cIdx, isExcel: false };
+                  syncFreePhotoToolbarUI();
+                  syncTableToolbarUI();
+                  renderSlideCanvas();
+                });
+              }
               tr.appendChild(td);
             });
             table.appendChild(tr);
@@ -2829,12 +2973,13 @@
 
           if (c.kind === 'line' || c.kind === 'bar') {
             const svgNS = 'http://www.w3.org/2000/svg';
-            const svgW = 460, svgH = 200;
-            const padL = 24, padR = c.series.length > 1 ? 66 : 16, padT = 22, padB = 36;
+            const svgW = 460, svgH = 210;
+            const padL = 24, padR = 18, padT = 22, padB = c.series.length > 1 ? 48 : 34;
             const plotW = svgW - padL - padR;
             const plotH = svgH - padT - padB;
             const allVals = c.series.flatMap(s => s.values);
-            const maxV = Math.max(1, ...allVals) * 1.15;
+            const globalMax = Math.max(1, ...allVals);
+            const maxV = globalMax * 1.15;
             const nCats = Math.max(c.categories.length, ...c.series.map(s => s.values.length), 1);
 
             const svg = document.createElementNS(svgNS, 'svg');
@@ -2855,24 +3000,36 @@
             }
 
             if (c.kind === 'line') {
+              const hasSplitBands = c.series.length > 1 && c.series.some(s => s.secondary || Math.max(1, ...s.values) < globalMax * 0.15);
+              const linePalette = ['#4472C4', '#C0504D', '#ED7D31', '#70AD47', '#7030A0'];
               c.series.forEach((ser, sIdx) => {
                 const pts = [];
-                const col = ser.color || (sIdx === 0 ? '#4472C4' : '#ED7D31');
+                let col = ser.color || linePalette[sIdx % linePalette.length];
+                if (getColorLuminance(col) > 0.72) col = linePalette[sIdx % linePalette.length];
+                const serMax = Math.max(1, ...ser.values);
+                const serMin = Math.min(...ser.values);
+                const useSecScale = ser.secondary || (c.series.length > 1 && serMax < globalMax * 0.15);
+                const bandTop = hasSplitBands ? (useSecScale ? padT + plotH * 0.56 : padT + 6) : padT;
+                const bandBot = hasSplitBands ? (useSecScale ? padT + plotH - 4 : padT + plotH * 0.48) : (padT + plotH);
+                const bandH = Math.max(10, bandBot - bandTop);
+                const baseMin = hasSplitBands ? Math.max(0, serMin * 0.75) : 0;
+                const effMax = hasSplitBands ? Math.max(baseMin + 1, serMax * 1.12) : maxV;
+                const getY = (v) => bandBot - ((v - baseMin) / (effMax - baseMin)) * bandH;
                 ser.values.forEach((v, idx) => {
                   const px = padL + (nCats > 1 ? (idx / (nCats - 1)) * plotW : plotW / 2);
-                  const py = padT + plotH - (v / maxV) * plotH;
+                  const py = getY(v);
                   pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
                 });
                 const poly = document.createElementNS(svgNS, 'polyline');
                 poly.setAttribute('fill', 'none');
                 poly.setAttribute('stroke', col);
-                poly.setAttribute('stroke-width', '2.2');
+                poly.setAttribute('stroke-width', '2.3');
                 poly.setAttribute('points', pts.join(' '));
                 svg.appendChild(poly);
 
                 ser.values.forEach((v, idx) => {
                   const px = padL + (nCats > 1 ? (idx / (nCats - 1)) * plotW : plotW / 2);
-                  const py = padT + plotH - (v / maxV) * plotH;
+                  const py = getY(v);
                   const dot = document.createElementNS(svgNS, 'circle');
                   dot.setAttribute('cx', px.toFixed(1));
                   dot.setAttribute('cy', py.toFixed(1));
@@ -2927,24 +3084,29 @@
               svg.appendChild(catTxt);
             }
 
-            // Legend
+            // Legend (Horizontal at Bottom)
             if (c.series.length > 1) {
+              const totalLegW = c.series.length * 90;
+              const startLx = Math.max(padL, (svgW - totalLegW) / 2);
+              const ly = svgH - 8;
               c.series.forEach((ser, sIdx) => {
-                const ly = padT + plotH * 0.45 + sIdx * 16;
-                const lx = padL + plotW + 8;
-                const col = ser.color || (sIdx === 0 ? '#4472C4' : '#ED7D31');
+                const lx = startLx + sIdx * 90;
+                const legPalette = ['#4472C4', '#C0504D', '#ED7D31', '#70AD47', '#7030A0'];
+                let col = ser.color || legPalette[sIdx % legPalette.length];
+                if (getColorLuminance(col) > 0.72) col = legPalette[sIdx % legPalette.length];
                 const lLine = document.createElementNS(svgNS, 'line');
                 lLine.setAttribute('x1', lx);
-                lLine.setAttribute('x2', lx + 12);
+                lLine.setAttribute('x2', lx + 14);
                 lLine.setAttribute('y1', ly);
                 lLine.setAttribute('y2', ly);
                 lLine.setAttribute('stroke', col);
                 lLine.setAttribute('stroke-width', '2.5');
                 svg.appendChild(lLine);
                 const lTxt = document.createElementNS(svgNS, 'text');
-                lTxt.setAttribute('x', lx + 15);
+                lTxt.setAttribute('x', lx + 18);
                 lTxt.setAttribute('y', ly + 3);
                 lTxt.setAttribute('font-size', '8.5');
+                lTxt.setAttribute('font-weight', '600');
                 lTxt.setAttribute('fill', '#334155');
                 lTxt.textContent = ser.name;
                 svg.appendChild(lTxt);
@@ -2990,8 +3152,20 @@
           div.style.wordWrap = 'break-word';
           div.style.fontFamily = "'Calibri', 'Carlito', Arial, sans-serif";
           if (item.fill && item.fill !== 'transparent') div.style.background = item.fill;
-          if (item.border && item.border !== 'none') div.style.border = item.border;
-          if (item.borderRadius) div.style.borderRadius = item.borderRadius;
+          const arrowClips = {
+            rightArrow: 'polygon(0% 28%, 62% 28%, 62% 0%, 100% 50%, 62% 100%, 62% 72%, 0% 72%)',
+            leftArrow: 'polygon(38% 0%, 38% 28%, 100% 28%, 100% 72%, 38% 72%, 38% 100%, 0% 50%)',
+            upArrow: 'polygon(50% 0%, 100% 38%, 72% 38%, 72% 100%, 28% 100%, 28% 38%, 0% 38%)',
+            downArrow: 'polygon(28% 0%, 72% 0%, 72% 62%, 100% 62%, 50% 100%, 0% 62%, 28% 62%)',
+            chevron: 'polygon(0% 0%, 78% 0%, 100% 50%, 78% 100%, 0% 100%, 22% 50%)',
+            pentagon: 'polygon(0% 0%, 78% 0%, 100% 50%, 78% 100%, 0% 100%)'
+          };
+          if (item.geomType && arrowClips[item.geomType]) {
+            div.style.clipPath = arrowClips[item.geomType];
+          } else {
+            if (item.border && item.border !== 'none') div.style.border = item.border;
+            if (item.borderRadius) div.style.borderRadius = item.borderRadius;
+          }
           div.style.justifyContent = item.vAlign || (item.type === 'shape' && item.paragraphs?.length ? 'center' : 'flex-start');
           if (item.padLeft !== undefined) {
             div.style.padding = `${(item.padTop * 0.5).toFixed(2)}% ${item.padRight.toFixed(2)}% ${(item.padBottom * 0.5).toFixed(2)}% ${item.padLeft.toFixed(2)}%`;
@@ -2999,8 +3173,9 @@
           (item.paragraphs || []).forEach(p => {
             const pEl = document.createElement('p');
             pEl.style.margin = '0';
-            pEl.style.lineHeight = '1.15';
+            pEl.style.lineHeight = '1.08';
             pEl.style.textAlign = p.align || 'left';
+            if (p.marLPx) pEl.style.paddingLeft = p.marLPx + 'px';
             pEl.style.whiteSpace = 'pre-wrap';
             (p.runs || []).forEach(run => {
               const span = document.createElement('span');
@@ -3014,39 +3189,70 @@
             div.appendChild(pEl);
           });
           if (interactive) {
-            div.title = 'Seret untuk geser • Klik ganda untuk edit teks';
+            div.title = 'Ketuk untuk pilih • Ketuk 2x untuk edit teks';
+            const enterEditMode = () => {
+              selectedOrigElIdx = elIdx;
+              selectedTBId = null;
+              selectedFPId = null;
+              editingFPCapId = null;
+              editingHeaderTitle = false;
+              syncTextBoxToolbarUI();
+              const host = root.parentElement || root;
+              host.querySelectorAll('.orig-edit-ta').forEach(x => x.remove());
+              const ta = document.createElement('textarea');
+              ta.className = 'orig-edit-ta';
+              ta.value = (item.paragraphs || []).map(p => (p.runs || []).map(r => r.text).join('')).join('\n');
+              ta.style.left = Math.max(0.5, Math.min(74, item.x)) + '%';
+              ta.style.top = Math.max(0.5, Math.min(82, item.y)) + '%';
+              ta.style.width = Math.max(26, Math.min(96 - Math.max(0.5, item.x), item.w + 4)) + '%';
+              ta.style.minHeight = Math.max(14, Math.min(60, item.h + 4)) + '%';
+              div.style.opacity = '0.25';
+              let committed = false;
+              const commitEdit = (save) => {
+                if (committed) return;
+                committed = true;
+                div.style.opacity = '1';
+                if (save) {
+                  const lines = ta.value.split('\n');
+                  const fallbackRun = item.paragraphs?.[0]?.runs?.[0] || { size: 16, bold: false, italic: false, color: '#1e293b' };
+                  const fallbackAlign = item.paragraphs?.[0]?.align || 'left';
+                  item.paragraphs = lines.filter((l, i) => l.length > 0 || i === 0).map((ln, pIdx) => {
+                    const origP = item.paragraphs?.[pIdx] || item.paragraphs?.[item.paragraphs.length - 1];
+                    const pRun = origP?.runs?.[0] || fallbackRun;
+                    return {
+                      align: origP?.align || fallbackAlign,
+                      marLPx: origP?.marLPx || 0,
+                      runs: [{ text: ln || ' ', size: pRun.size, bold: pRun.bold, italic: pRun.italic, color: pRun.color }]
+                    };
+                  });
+                  item._edited = true;
+                  slide.origEdited = true;
+                  pushHistory();
+                  scheduleAutoSave();
+                }
+                ta.remove();
+                if (save) renderSlideCanvas();
+              };
+              ta.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+              ta.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape') { ev.preventDefault(); commitEdit(false); }
+                else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); commitEdit(true); }
+              });
+              ta.addEventListener('blur', () => commitEdit(true));
+              host.appendChild(ta);
+              setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 20);
+            };
+            div._enterEditMode = enterEditMode;
             div.addEventListener('dblclick', (ev) => {
               ev.stopPropagation();
-              div.setAttribute('contenteditable', 'true');
-              div.style.cursor = 'text';
-              div.style.touchAction = 'auto';
-              div.style.outline = '2px solid #2563EB';
-              div.focus();
-            });
-            div.addEventListener('blur', () => {
-              if (div.getAttribute('contenteditable') !== 'true') return;
-              div.removeAttribute('contenteditable');
-              div.style.cursor = item.fromSlide ? 'move' : 'default';
-              div.style.touchAction = item.fromSlide ? 'none' : 'auto';
-              div.style.outline = '';
-              const lines = div.innerText.split('\n');
-              const baseRun = item.paragraphs?.[0]?.runs?.[0] || { size: 16, bold: false, italic: false, color: '#1e293b' };
-              const baseAlign = item.paragraphs?.[0]?.align || 'left';
-              item.paragraphs = lines.filter((l, i) => l.length > 0 || i === 0).map(ln => ({
-                align: baseAlign,
-                runs: [{ text: ln || ' ', size: baseRun.size, bold: baseRun.bold, italic: baseRun.italic, color: baseRun.color }]
-              }));
-              item._edited = true;
-              slide.origEdited = true;
-              pushHistory();
-              scheduleAutoSave();
+              enterEditMode();
             });
           }
         }
 
         if (interactive && item.fromSlide && item.type !== 'line') {
-          div.style.cursor = 'move';
-          div.style.touchAction = 'none';
+          div.style.cursor = 'pointer';
+          div.style.touchAction = 'auto';
           div.style.userSelect = 'none';
 
           const resizeHandle = document.createElement('div');
@@ -3056,51 +3262,89 @@
           resizeHandle.style.cssText = 'display:none;position:absolute;right:-6px;bottom:-6px;width:18px;height:18px;background:#2563EB;color:#fff;border-radius:4px;font-size:11px;line-height:18px;text-align:center;cursor:nwse-resize;z-index:20;box-shadow:0 1px 3px rgba(0,0,0,.3);';
           div.appendChild(resizeHandle);
 
+          if (selectedOrigLayerIdx === elIdx || selectedOrigElIdx === elIdx) {
+            div.classList.add('orig-el-selected');
+            div.style.outline = '1.5px dashed #2563EB';
+            div.style.cursor = 'move';
+            div.style.touchAction = 'none';
+            resizeHandle.style.display = 'block';
+          }
           const selectThis = () => {
             root.querySelectorAll('.orig-el-selected').forEach(el => {
               el.classList.remove('orig-el-selected');
-              if (el.getAttribute('contenteditable') !== 'true') el.style.outline = '';
+              el.style.outline = '';
+              el.style.cursor = 'pointer';
+              el.style.touchAction = 'auto';
               const h = el.querySelector('.orig-resize-handle');
               if (h) h.style.display = 'none';
             });
             div.classList.add('orig-el-selected');
             div.style.outline = '1.5px dashed #2563EB';
+            div.style.cursor = 'move';
+            div.style.touchAction = 'none';
             resizeHandle.style.display = 'block';
+            selectedOrigLayerIdx = elIdx;
+            selectedOrigElIdx = (item.type === 'text' || item.type === 'shape') ? elIdx : null;
+            if (item.type !== 'table') selectedTableCell = null;
+            selectedTBId = null;
+            selectedFPId = null;
+            editingFPCapId = null;
+            editingHeaderTitle = false;
+            document.querySelectorAll('.tb-box').forEach(el => el.classList.remove('tb-selected'));
+            document.querySelectorAll('.fp-box').forEach(el => el.classList.remove('fp-selected'));
+            syncTextBoxToolbarUI();
+            syncFreePhotoToolbarUI();
+            syncTableToolbarUI();
           };
 
+          let lastOrigTap = 0;
           div.addEventListener('pointerdown', (e) => {
-            if (div.getAttribute('contenteditable') === 'true') return;
             if (e.target === resizeHandle) return;
             if (e.button !== 0 && e.pointerType === 'mouse') return;
+            const wasSelected = div.classList.contains('orig-el-selected');
             e.stopPropagation();
-            selectThis();
 
             const startX = e.clientX, startY = e.clientY;
             const origX = item.x, origY = item.y;
             let moved = false;
 
             const onMove = (mv) => {
+              if (!wasSelected) return;
               const dx = mv.clientX - startX;
               const dy = mv.clientY - startY;
-              if (!moved && Math.hypot(dx, dy) < 3) return;
+              if (!moved && Math.hypot(dx, dy) < 8) return;
               moved = true;
               const rect = root.getBoundingClientRect();
-              const nx = Math.max(-5, Math.min(95, origX + (dx / rect.width) * 100));
-              const ny = Math.max(-5, Math.min(95, origY + (dy / rect.height) * 100));
-              item.x = nx;
-              item.y = ny;
-              div.style.left = nx + '%';
-              div.style.top = ny + '%';
+              const rawX = Math.max(-5, Math.min(95, origX + (dx / rect.width) * 100));
+              const rawY = Math.max(-5, Math.min(95, origY + (dy / rect.height) * 100));
+              const snapped = applySmartAlignSnap(root, { x: rawX, y: rawY, w: item.w, h: item.h }, getOtherSlideRectsPct(slide, { kind: 'orig', idx: elIdx }));
+              item.x = snapped.x;
+              item.y = snapped.y;
+              div.style.left = snapped.x + '%';
+              div.style.top = snapped.y + '%';
             };
-            const onUp = () => {
+            const onUp = (upEv) => {
+              clearAlignGuides();
               window.removeEventListener('pointermove', onMove);
               window.removeEventListener('pointerup', onUp);
               window.removeEventListener('pointercancel', onUp);
+              const travel = Math.hypot((upEv?.clientX ?? startX) - startX, (upEv?.clientY ?? startY) - startY);
               if (moved) {
                 item._moved = true;
                 slide.origEdited = true;
                 pushHistory();
                 scheduleAutoSave();
+              } else if (travel < 10) {
+                if (!wasSelected) selectThis();
+                if (div._enterEditMode) {
+                  const now = Date.now();
+                  if (now - lastOrigTap < 380) {
+                    lastOrigTap = 0;
+                    div._enterEditMode();
+                  } else {
+                    lastOrigTap = now;
+                  }
+                }
               }
             };
             window.addEventListener('pointermove', onMove);
@@ -3223,6 +3467,36 @@
         if (themeEntry) {
           const tFile = zip.file(resolveZipPath('ppt', themeEntry.target));
           if (tFile) themeColors = parseThemeColors(parseXml(await tFile.async('text')));
+        }
+        const tableStylesMap = {};
+        const tsFile = zip.file('ppt/tableStyles.xml');
+        if (tsFile) {
+          const tsDoc = parseXml(await tsFile.async('text'));
+          const parsePart = (pNode) => {
+            if (!pNode) return null;
+            const tcStyle = getDirectChild(pNode, 'tcStyle');
+            const fillNode = tcStyle ? getDirectChild(tcStyle, 'fill') : null;
+            let fill = fillNode ? resolveFill(fillNode, themeColors, null) : null;
+            if (!fill && tcStyle) {
+              const fillRef = getDirectChild(tcStyle, 'fillRef');
+              if (fillRef) fill = resolveColor(fillRef, themeColors, null);
+            }
+            const tcTxStyle = getDirectChild(pNode, 'tcTxStyle');
+            let txColor = tcTxStyle ? resolveColor(tcTxStyle, themeColors, null) : null;
+            const bold = tcTxStyle ? tcTxStyle.getAttribute('b') === 'on' : false;
+            return (fill || txColor || bold) ? { fill, txColor, bold } : null;
+          };
+          getElementsByLocalName(tsDoc, 'tblStyle').forEach(st => {
+            const sid = st.getAttribute('styleId');
+            if (!sid) return;
+            tableStylesMap[sid] = {
+              wholeTbl: parsePart(getDirectChild(st, 'wholeTbl')),
+              band1H: parsePart(getDirectChild(st, 'band1H')),
+              band2H: parsePart(getDirectChild(st, 'band2H')),
+              firstRow: parsePart(getDirectChild(st, 'firstRow')),
+              firstCol: parsePart(getDirectChild(st, 'firstCol'))
+            };
+          });
         }
         const layoutCache = {}, masterCache = {};
         const getMaster = async (mp) => {
@@ -3413,12 +3687,23 @@
       } else if (s.layout === 'table') {
         if (s.tableData && s.tableData.headers.length) {
           const td = s.tableData;
-          const ths = td.headers.map(h => `<th class="px-2 py-1.5 bg-[#181A1E] text-white font-semibold border border-[#D1D5DB] text-left truncate">${escapeHtml(h)}</th>`).join('');
+          const colBgs = td.colBgs || {};
+          const colTxs = td.colTxs || {};
+          const cellBgs = td.cellBgs || {};
+          const cellTxs = td.cellTxs || {};
+          const ths = td.headers.map((h, ci) => {
+            const bg = cellBgs[`h_${ci}`] || colBgs[ci] || '#181A1E';
+            const tx = cellTxs[`h_${ci}`] || colTxs[ci] || '#FFFFFF';
+            return `<th ${interactive ? `onclick="selectExcelTableCell(-1, ${ci}, event)"` : ''} style="background:${bg};color:${tx};" class="px-2 py-1.5 font-semibold border border-[#D1D5DB] text-left truncate ${interactive ? 'cursor-pointer' : ''}">${escapeHtml(h)}</th>`;
+          }).join('');
           const trs = td.rows.slice(0, 10).map((r, ri) => `
             <tr class="${ri % 2 === 1 ? 'bg-[#F3F4F6]' : 'bg-white'}">
-              ${r.map(c => {
+              ${r.map((c, ci) => {
                 const st = getPctStyle(c, td.colorPct);
-                return `<td class="px-2 py-1 border border-[#E5E7EB] truncate" ${st ? `style="background:${st.bg};color:${st.text};font-weight:700;"` : ''}>${escapeHtml(c)}</td>`;
+                const cBg = cellBgs[`${ri}_${ci}`] || colBgs[ci] || (st ? st.bg : '');
+                const cTx = cellTxs[`${ri}_${ci}`] || colTxs[ci] || (st ? st.text : '');
+                const stAttr = (cBg || cTx) ? `style="${cBg ? `background:${cBg};` : ''}${cTx ? `color:${cTx};` : ''}${st ? 'font-weight:700;' : ''}"` : '';
+                return `<td ${interactive ? `onclick="selectExcelTableCell(${ri}, ${ci}, event)"` : ''} class="px-2 py-1 border border-[#E5E7EB] truncate ${interactive ? 'cursor-pointer' : ''}" ${stAttr}>${escapeHtml(c)}</td>`;
               }).join('')}
             </tr>
           `).join('');
@@ -3541,6 +3826,138 @@
       `;
     }
 
+    let selectedOrigElIdx = null;
+    let selectedOrigLayerIdx = null;
+    let selectedTableCell = null; // { elIdx, rIdx, cIdx, isExcel }
+    let tableColorScope = 'col';
+    let slideZoom = 1;
+
+    function getOtherSlideRectsPct(s, exclude) {
+      const rects = [];
+      (s.origElements || []).forEach((el, idx) => {
+        if (el.type === 'line') return;
+        if (exclude && exclude.kind === 'orig' && exclude.idx === idx) return;
+        rects.push({ x: el.x, y: el.y, w: el.w, h: el.h });
+      });
+      (s.textBoxes || []).forEach(tb => {
+        if (exclude && exclude.kind === 'tb' && exclude.id === tb.id) return;
+        rects.push({ x: tb.xPct, y: tb.yPct, w: tb.wPct, h: tb.hPct });
+      });
+      (s.freePhotos || []).forEach(fp => {
+        if (exclude && exclude.kind === 'fp' && exclude.id === fp.id) return;
+        rects.push({ x: fp.xPct, y: fp.yPct, w: fp.wPct, h: fp.hPct });
+      });
+      return rects;
+    }
+
+    function clearAlignGuides(container) {
+      const root = container || document.getElementById('slide-canvas');
+      if (!root) return;
+      root.querySelectorAll('.align-guide-line').forEach(el => el.remove());
+    }
+
+    function applySmartAlignSnap(container, cur, others) {
+      const tol = 1.1;
+      const xTargets = [50];
+      const yTargets = [50];
+      others.forEach(o => {
+        xTargets.push(o.x, o.x + o.w / 2, o.x + o.w);
+        yTargets.push(o.y, o.y + o.h / 2, o.y + o.h);
+      });
+
+      let snapX = cur.x, bestDx = tol, guideX = null;
+      const myXs = [
+        { val: cur.x, offset: 0 },
+        { val: cur.x + cur.w / 2, offset: -cur.w / 2 },
+        { val: cur.x + cur.w, offset: -cur.w }
+      ];
+      for (const mx of myXs) {
+        for (const tx of xTargets) {
+          const d = Math.abs(mx.val - tx);
+          if (d < bestDx) {
+            bestDx = d;
+            snapX = tx + mx.offset;
+            guideX = tx;
+          }
+        }
+      }
+
+      let snapY = cur.y, bestDy = tol, guideY = null;
+      const myYs = [
+        { val: cur.y, offset: 0 },
+        { val: cur.y + cur.h / 2, offset: -cur.h / 2 },
+        { val: cur.y + cur.h, offset: -cur.h }
+      ];
+      for (const my of myYs) {
+        for (const ty of yTargets) {
+          const d = Math.abs(my.val - ty);
+          if (d < bestDy) {
+            bestDy = d;
+            snapY = ty + my.offset;
+            guideY = ty;
+          }
+        }
+      }
+
+      const host = document.getElementById('slide-canvas') || container;
+      clearAlignGuides(host);
+      if (host) {
+        if (guideX !== null) {
+          const vl = document.createElement('div');
+          vl.className = 'align-guide-line pointer-events-none';
+          vl.style.cssText = `position:absolute;top:0;bottom:0;left:${guideX.toFixed(3)}%;width:1px;border-left:1px dashed #0EA5E9;z-index:60;`;
+          host.appendChild(vl);
+        }
+        if (guideY !== null) {
+          const hl = document.createElement('div');
+          hl.className = 'align-guide-line pointer-events-none';
+          hl.style.cssText = `position:absolute;left:0;right:0;top:${guideY.toFixed(3)}%;height:1px;border-top:1px dashed #0EA5E9;z-index:60;`;
+          host.appendChild(hl);
+        }
+      }
+      return { x: snapX, y: snapY };
+    }
+    function setSlideZoom(z) {
+      slideZoom = Math.max(1, Math.min(3, Math.round(z * 100) / 100));
+      const zBox = document.getElementById('slide-canvas-zoom-box');
+      const lbl = document.getElementById('btn-zoom-reset');
+      if (zBox) zBox.style.width = (slideZoom * 100) + '%';
+      if (lbl) lbl.textContent = Math.round(slideZoom * 100) + '%';
+      renderSlideCanvas();
+    }
+    function adjustSlideZoom(delta) { setSlideZoom(slideZoom + delta); }
+
+    (function bindSlidePinchZoom() {
+      document.addEventListener('DOMContentLoaded', () => {
+        const scroller = document.getElementById('slide-canvas-scroll');
+        if (!scroller) return;
+        let startDist = 0, startZoom = 1;
+        scroller.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            startZoom = slideZoom;
+          }
+        }, { passive: true });
+        scroller.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 2 && startDist > 10) {
+            const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            const nextZ = Math.max(1, Math.min(3, startZoom * (dist / startDist)));
+            const zBox = document.getElementById('slide-canvas-zoom-box');
+            const lbl = document.getElementById('btn-zoom-reset');
+            slideZoom = Math.round(nextZ * 20) / 20;
+            if (zBox) zBox.style.width = (slideZoom * 100) + '%';
+            if (lbl) lbl.textContent = Math.round(slideZoom * 100) + '%';
+          }
+        }, { passive: true });
+        scroller.addEventListener('touchend', (e) => {
+          if (startDist > 0 && e.touches.length < 2) {
+            startDist = 0;
+            renderSlideCanvas();
+          }
+        }, { passive: true });
+      });
+    })();
+
     function renderSlideCanvas() {
       const s = slides[activeSlideIdx];
       ensureSlideIntegrity(s);
@@ -3554,6 +3971,7 @@
       syncTargetSlotSelects();
       syncTextBoxToolbarUI();
       syncFreePhotoToolbarUI();
+      if (typeof syncTableToolbarUI === 'function') syncTableToolbarUI();
       safeCreateIcons();
     }
 
@@ -3566,7 +3984,7 @@
       scheduleAutoSave();
     }
 
-    function selectSlide(idx) { activeSlideIdx = idx; selectedTBId = null; selectedFPId = null; editingFPCapId = null; editingHeaderTitle = false; renderAll(false); }
+    function selectSlide(idx) { activeSlideIdx = idx; selectedTBId = null; selectedFPId = null; editingFPCapId = null; editingHeaderTitle = false; selectedOrigElIdx = null; selectedOrigLayerIdx = null; selectedTableCell = null; renderAll(false); }
     function setActiveSlideLayout(lay) {
       const s = slides[activeSlideIdx];
       s.layout = lay;
@@ -3823,6 +4241,48 @@
           };
         }
       }
+      if (selectedOrigElIdx !== null && s.origElements && s.origElements[selectedOrigElIdx]) {
+        const origItem = s.origElements[selectedOrigElIdx];
+        if (origItem && (origItem.type === 'text' || origItem.type === 'shape')) {
+          const slideWidthPt = slideSize.cx / 12700;
+          const ptToPx = 960 / slideWidthPt;
+          const ensureParas = () => {
+            if (!origItem.paragraphs || !origItem.paragraphs.length) {
+              origItem.paragraphs = [{ align: 'left', marLPx: 0, runs: [{ text: '', size: 13 * ptToPx, bold: false, italic: false, color: '#14161A' }] }];
+            }
+            return origItem.paragraphs;
+          };
+          const firstRun = () => ensureParas()[0]?.runs?.[0] || { size: 13 * ptToPx, bold: false, italic: false, color: '#14161A' };
+          const markEdited = () => { origItem._edited = true; s.origEdited = true; };
+          return {
+            mode: 'orig',
+            obj: origItem,
+            getFont: () => Math.max(8, Math.round((firstRun().size || (13 * ptToPx)) / ptToPx)),
+            setFont: (v) => { ensureParas().forEach(p => (p.runs || []).forEach(r => { r.size = v * ptToPx; })); markEdited(); },
+            getBold: () => !!firstRun().bold,
+            setBold: (v) => { ensureParas().forEach(p => (p.runs || []).forEach(r => { r.bold = v; })); markEdited(); },
+            getItalic: () => !!firstRun().italic,
+            setItalic: (v) => { ensureParas().forEach(p => (p.runs || []).forEach(r => { r.italic = v; })); markEdited(); },
+            getAlign: () => ensureParas()[0]?.align || 'left',
+            setAlign: (v) => { ensureParas().forEach(p => { p.align = v; }); markEdited(); },
+            getColor: () => firstRun().color || '#14161A',
+            setColor: (v) => { ensureParas().forEach(p => (p.runs || []).forEach(r => { r.color = v; })); markEdited(); },
+            getBg: () => origItem.fill && origItem.fill !== 'transparent' ? origItem.fill : 'transparent',
+            setBg: (v) => { origItem.fill = v; markEdited(); },
+            getNoBorder: () => !origItem.border || origItem.border === 'none',
+            setNoBorder: (v) => { origItem.border = v ? 'none' : '1px solid #94a3b8'; markEdited(); },
+            getBullet: () => origItem._bullet || '',
+            setBullet: (v) => { origItem._bullet = v; markEdited(); },
+            getText: () => ensureParas().map(p => (p.runs || []).map(r => r.text).join('')).join('\n'),
+            setText: (v) => {
+              const ref = firstRun();
+              const al = ensureParas()[0]?.align || 'left';
+              origItem.paragraphs = v.split('\n').map(ln => ({ align: al, marLPx: 0, runs: [{ text: ln || ' ', size: ref.size, bold: ref.bold, italic: ref.italic, color: ref.color }] }));
+              markEdited();
+            }
+          };
+        }
+      }
       if (editingHeaderTitle) {
         return {
           mode: 'header',
@@ -3890,7 +4350,7 @@
       }
       bar.classList.remove('hidden');
       const isTB = tgt.mode === 'tb';
-      document.getElementById('tb-mode-label').textContent = isTB ? 'Text Box:' : (tgt.mode === 'header' ? 'Judul Header:' : 'Teks Foto:');
+      document.getElementById('tb-mode-label').textContent = isTB ? 'Text Box:' : (tgt.mode === 'header' ? 'Judul Header:' : (tgt.mode === 'orig' ? 'Teks Slide:' : 'Teks Foto:'));
       document.getElementById('tb-shape-select').classList.toggle('hidden', !isTB);
       document.getElementById('tb-box-actions').classList.toggle('hidden', !isTB);
 
@@ -4027,32 +4487,50 @@
       if (ta && document.activeElement === ta && e.target === ta) {
         return;
       }
-      e.preventDefault();
+      const wasSelected = (selectedTBId === id);
       e.stopPropagation();
-      selectTextBox(id, e);
+      if (wasSelected) e.preventDefault();
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      if (!wasSelected) {
+        const onSelUp = (upEv) => {
+          window.removeEventListener('pointerup', onSelUp);
+          window.removeEventListener('pointercancel', onSelUp);
+          if (Math.hypot((upEv?.clientX ?? startX) - startX, (upEv?.clientY ?? startY) - startY) < 10) {
+            selectTextBox(id, e);
+          }
+        };
+        window.addEventListener('pointerup', onSelUp);
+        window.addEventListener('pointercancel', onSelUp);
+        return;
+      }
+
       const container = box?.parentElement;
       const tb = getSelectedTB();
       if (!box || !container || !tb) return;
 
       try { box.setPointerCapture(e.pointerId); } catch (_) {}
       const rect = container.getBoundingClientRect();
-      const startX = e.clientX;
-      const startY = e.clientY;
       const origX = tb.xPct;
       const origY = tb.yPct;
       let moved = false;
 
       const onMove = (ev) => {
-        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
+        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
         moved = true;
         const dxPct = ((ev.clientX - startX) / rect.width) * 100;
         const dyPct = ((ev.clientY - startY) / rect.height) * 100;
-        tb.xPct = Math.max(0, Math.min(100 - tb.wPct, origX + dxPct));
-        tb.yPct = Math.max(-15, Math.min(100 - tb.hPct, origY + dyPct));
-        box.style.left = tb.xPct + '%';
-        box.style.top = tb.yPct + '%';
+        const rawX = Math.max(0, Math.min(100 - tb.wPct, origX + dxPct));
+        const rawY = Math.max(-15, Math.min(100 - tb.hPct, origY + dyPct));
+        const snapped = applySmartAlignSnap(container, { x: rawX, y: rawY, w: tb.wPct, h: tb.hPct }, getOtherSlideRectsPct(slides[activeSlideIdx], { kind: 'tb', id }));
+        tb.xPct = snapped.x;
+        tb.yPct = snapped.y;
+        box.style.left = snapped.x + '%';
+        box.style.top = snapped.y + '%';
       };
       const onUp = () => {
+        clearAlignGuides();
         try { box.releasePointerCapture(e.pointerId); } catch (_) {}
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
@@ -4290,14 +4768,24 @@
       }
       const bar = document.getElementById('photo-format-bar');
       const fp = getSelectedFP();
+      const origEl = (selectedOrigLayerIdx !== null && s.origElements) ? s.origElements[selectedOrigLayerIdx] : null;
       if (!bar) return;
-      if (!fp) {
+      if (!fp && !origEl) {
         bar.classList.add('hidden');
         return;
       }
       bar.classList.remove('hidden');
+      const isFP = !!fp;
+      const fpOnly1 = document.getElementById('fp-only-actions');
+      const fpOnly2 = document.getElementById('fp-only-actions-2');
+      if (fpOnly1) fpOnly1.classList.toggle('hidden', !isFP);
+      if (fpOnly2) fpOnly2.classList.toggle('hidden', !isFP);
       const lbl = document.getElementById('fp-bar-label');
-      if (lbl) lbl.textContent = selectedFPIds.length > 1 ? `${selectedFPIds.length} Foto Terpilih:` : 'Foto Bebas:';
+      if (lbl) {
+        if (isFP) lbl.textContent = selectedFPIds.length > 1 ? `${selectedFPIds.length} Foto Terpilih:` : 'Foto Bebas:';
+        else lbl.textContent = origEl.type === 'image' ? 'Foto Slide:' : (origEl.type === 'table' ? 'Tabel Slide:' : 'Elemen Slide:');
+      }
+      if (!isFP) return;
       const fitBtn = document.getElementById('fp-btn-fit');
       if (fitBtn) fitBtn.textContent = fp.fit === 'cover' ? 'Mode: Penuh' : 'Mode: Utuh';
       const hasCap = !!(fp.hasCaption || (fp.caption && fp.caption.trim()));
@@ -4359,40 +4847,237 @@
       renderAll(true);
     }
 
-    function bringSelectedFPFront() {
+    function bringSelectedLayerFront() {
       const s = slides[activeSlideIdx];
-      const idx = s.freePhotos.findIndex(p => p.id === selectedFPId);
-      if (idx < 0) return;
-      const [item] = s.freePhotos.splice(idx, 1);
-      s.freePhotos.push(item);
-      renderAll(true);
+      if (selectedFPId) {
+        const idx = s.freePhotos.findIndex(p => p.id === selectedFPId);
+        if (idx < 0) return;
+        const [item] = s.freePhotos.splice(idx, 1);
+        item.zIndex = 20;
+        s.freePhotos.push(item);
+        renderAll(true);
+        showToast('Dipindahkan ke paling depan.');
+        return;
+      }
+      if (selectedOrigLayerIdx !== null && s.origElements && s.origElements[selectedOrigLayerIdx]) {
+        const [item] = s.origElements.splice(selectedOrigLayerIdx, 1);
+        s.origElements.push(item);
+        selectedOrigLayerIdx = s.origElements.length - 1;
+        if (selectedOrigElIdx !== null) selectedOrigElIdx = selectedOrigLayerIdx;
+        s.origEdited = true;
+        renderAll(true);
+        showToast('Dipindahkan ke paling depan.');
+      }
     }
 
-    function duplicateSelectedFP() {
+    function sendSelectedLayerBack() {
+      const s = slides[activeSlideIdx];
+      if (selectedFPId) {
+        const idx = s.freePhotos.findIndex(p => p.id === selectedFPId);
+        if (idx < 0) return;
+        const [item] = s.freePhotos.splice(idx, 1);
+        item.zIndex = 2;
+        s.freePhotos.unshift(item);
+        renderAll(true);
+        showToast('Dipindahkan ke paling belakang.');
+        return;
+      }
+      if (selectedOrigLayerIdx !== null && s.origElements && s.origElements[selectedOrigLayerIdx]) {
+        const [item] = s.origElements.splice(selectedOrigLayerIdx, 1);
+        const firstSlideIdx = s.origElements.findIndex(el => el.fromSlide);
+        const insertAt = firstSlideIdx >= 0 ? firstSlideIdx : 0;
+        s.origElements.splice(insertAt, 0, item);
+        selectedOrigLayerIdx = insertAt;
+        if (selectedOrigElIdx !== null) selectedOrigElIdx = insertAt;
+        s.origEdited = true;
+        renderAll(true);
+        showToast('Dipindahkan ke paling belakang.');
+      }
+    }
+
+    function duplicateSelectedLayer() {
+      const s = slides[activeSlideIdx];
       const fp = getSelectedFP();
-      if (!fp) return;
-      const cp = JSON.parse(JSON.stringify(fp));
-      cp.id = 'fp_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-      cp.xPct = Math.min(70, cp.xPct + 4);
-      cp.yPct = Math.min(70, cp.yPct + 4);
-      slides[activeSlideIdx].freePhotos.push(cp);
-      selectedFPId = cp.id;
+      if (fp) {
+        const cp = JSON.parse(JSON.stringify(fp));
+        cp.id = 'fp_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        cp.xPct = Math.min(70, cp.xPct + 4);
+        cp.yPct = Math.min(70, cp.yPct + 4);
+        s.freePhotos.push(cp);
+        selectedFPId = cp.id;
+        renderAll(true);
+        return;
+      }
+      if (selectedOrigLayerIdx !== null && s.origElements && s.origElements[selectedOrigLayerIdx]) {
+        const cp = JSON.parse(JSON.stringify(s.origElements[selectedOrigLayerIdx]));
+        cp.x = Math.min(85, (cp.x || 0) + 3);
+        cp.y = Math.min(85, (cp.y || 0) + 3);
+        cp.fromSlide = true;
+        s.origElements.push(cp);
+        selectedOrigLayerIdx = s.origElements.length - 1;
+        s.origEdited = true;
+        renderAll(true);
+      }
+    }
+
+    function deleteSelectedLayer() {
+      const s = slides[activeSlideIdx];
+      if (selectedFPId) {
+        s.freePhotos = s.freePhotos.filter(p => p.id !== selectedFPId);
+        selectedFPId = null;
+        selectedFPIds = [];
+        renderAll(true);
+        showToast('Foto Bebas dihapus.', 'info');
+        return;
+      }
+      if (selectedOrigLayerIdx !== null && s.origElements && s.origElements[selectedOrigLayerIdx]) {
+        s.origElements.splice(selectedOrigLayerIdx, 1);
+        selectedOrigLayerIdx = null;
+        selectedOrigElIdx = null;
+        selectedTableCell = null;
+        s.origEdited = true;
+        renderAll(true);
+        showToast('Elemen slide dihapus.', 'info');
+      }
+    }
+
+    function selectExcelTableCell(rIdx, cIdx, ev) {
+      if (ev) ev.stopPropagation();
+      selectedTableCell = { elIdx: -1, rIdx, cIdx, isExcel: true };
+      syncTableToolbarUI();
+    }
+
+    function setTableColorScope(scope) {
+      tableColorScope = scope;
+      syncTableToolbarUI();
+      renderSlideCanvas();
+    }
+
+    function closeTableFormatBar() {
+      selectedTableCell = null;
+      syncTableToolbarUI();
+      renderSlideCanvas();
+    }
+
+    function syncTableToolbarUI() {
+      const bar = document.getElementById('table-format-bar');
+      if (!bar) return;
+      if (!selectedTableCell) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      ['cell', 'col', 'row'].forEach(sc => {
+        const b = document.getElementById('tbl-scope-' + sc);
+        if (!b) return;
+        const active = tableColorScope === sc;
+        b.classList.toggle('bg-[#F59E0B]', active);
+        b.classList.toggle('text-[#14161A]', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('text-sec', !active);
+      });
+    }
+
+    function applyTableColor(hex) {
+      if (!selectedTableCell) return;
+      const s = slides[activeSlideIdx];
+      const autoTxt = getColorLuminance(hex) < 0.35 ? '#FFFFFF' : '#000000';
+      if (selectedTableCell.isExcel && s.tableData) {
+        const td = s.tableData;
+        td.colBgs = td.colBgs || {};
+        td.colTxs = td.colTxs || {};
+        td.cellBgs = td.cellBgs || {};
+        td.cellTxs = td.cellTxs || {};
+        const { rIdx, cIdx } = selectedTableCell;
+        if (tableColorScope === 'col') {
+          td.colBgs[cIdx] = hex;
+          td.colTxs[cIdx] = autoTxt;
+        } else if (tableColorScope === 'row') {
+          const totalC = td.headers.length;
+          for (let ci = 0; ci < totalC; ci++) {
+            const k = rIdx < 0 ? `h_${ci}` : `${rIdx}_${ci}`;
+            td.cellBgs[k] = hex;
+            td.cellTxs[k] = autoTxt;
+          }
+        } else {
+          const k = rIdx < 0 ? `h_${cIdx}` : `${rIdx}_${cIdx}`;
+          td.cellBgs[k] = hex;
+          td.cellTxs[k] = autoTxt;
+        }
+        renderAll(true);
+        return;
+      }
+      const tblItem = s.origElements?.[selectedTableCell.elIdx];
+      if (!tblItem || tblItem.type !== 'table') return;
+      const { rIdx, cIdx } = selectedTableCell;
+      tblItem.rows.forEach((row, ri) => {
+        row.forEach((cell, ci) => {
+          const match = (tableColorScope === 'cell' && ri === rIdx && ci === cIdx)
+            || (tableColorScope === 'col' && ci === cIdx)
+            || (tableColorScope === 'row' && ri === rIdx);
+          if (match) {
+            cell.fill = hex;
+            cell.color = autoTxt;
+          }
+        });
+      });
+      tblItem._edited = true;
+      s.origEdited = true;
       renderAll(true);
     }
 
-    function deleteSelectedFP() {
-      if (!selectedFPId) return;
+    function applyTableTextColor(hex) {
+      if (!selectedTableCell) return;
       const s = slides[activeSlideIdx];
-      s.freePhotos = s.freePhotos.filter(p => p.id !== selectedFPId);
-      selectedFPId = null;
+      if (selectedTableCell.isExcel && s.tableData) {
+        const td = s.tableData;
+        td.colTxs = td.colTxs || {};
+        td.cellTxs = td.cellTxs || {};
+        const { rIdx, cIdx } = selectedTableCell;
+        if (tableColorScope === 'col') td.colTxs[cIdx] = hex;
+        else if (tableColorScope === 'row') {
+          for (let ci = 0; ci < td.headers.length; ci++) {
+            td.cellTxs[rIdx < 0 ? `h_${ci}` : `${rIdx}_${ci}`] = hex;
+          }
+        } else {
+          td.cellTxs[rIdx < 0 ? `h_${cIdx}` : `${rIdx}_${cIdx}`] = hex;
+        }
+        renderAll(true);
+        return;
+      }
+      const tblItem = s.origElements?.[selectedTableCell.elIdx];
+      if (!tblItem || tblItem.type !== 'table') return;
+      const { rIdx, cIdx } = selectedTableCell;
+      tblItem.rows.forEach((row, ri) => {
+        row.forEach((cell, ci) => {
+          const match = (tableColorScope === 'cell' && ri === rIdx && ci === cIdx)
+            || (tableColorScope === 'col' && ci === cIdx)
+            || (tableColorScope === 'row' && ri === rIdx);
+          if (match) cell.color = hex;
+        });
+      });
+      tblItem._edited = true;
+      s.origEdited = true;
       renderAll(true);
-      showToast('Foto Bebas dihapus.', 'info');
     }
 
     function startFPDrag(e, id) {
-      e.preventDefault();
+      const wasSelected = (selectedFPId === id || selectedFPIds.includes(id));
       e.stopPropagation();
-      selectFreePhoto(id, e);
+      if (wasSelected) e.preventDefault();
+      const startX = e.clientX, startY = e.clientY;
+      if (!wasSelected) {
+        const onSelUp = (upEv) => {
+          window.removeEventListener('pointerup', onSelUp);
+          window.removeEventListener('pointercancel', onSelUp);
+          if (Math.hypot((upEv?.clientX ?? startX) - startX, (upEv?.clientY ?? startY) - startY) < 10) {
+            selectFreePhoto(id, e);
+          }
+        };
+        window.addEventListener('pointerup', onSelUp);
+        window.addEventListener('pointercancel', onSelUp);
+        return;
+      }
       const s = slides[activeSlideIdx];
       const box = document.querySelector(`.fp-box[data-fp-id="${id}"]`);
       const container = box?.parentElement;
@@ -4406,26 +5091,42 @@
       })).filter(t => t.fp && t.el).map(t => ({ ...t, origX: t.fp.xPct, origY: t.fp.yPct }));
 
       const rect = container.getBoundingClientRect();
-      const startX = e.clientX, startY = e.clientY;
+      let moved = false;
 
       const onMove = (ev) => {
+        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
+        moved = true;
         const dxPct = ((ev.clientX - startX) / rect.width) * 100;
         const dyPct = ((ev.clientY - startY) / rect.height) * 100;
+        let snapDx = dxPct, snapDy = dyPct;
+        if (targets.length === 1) {
+          const lead = targets[0];
+          const rawX = Math.max(0, Math.min(100 - lead.fp.wPct, lead.origX + dxPct));
+          const rawY = Math.max(0, Math.min(100 - lead.fp.hPct, lead.origY + dyPct));
+          const snapped = applySmartAlignSnap(container, { x: rawX, y: rawY, w: lead.fp.wPct, h: lead.fp.hPct }, getOtherSlideRectsPct(s, { kind: 'fp', id }));
+          snapDx = snapped.x - lead.origX;
+          snapDy = snapped.y - lead.origY;
+        }
         targets.forEach(t => {
-          t.fp.xPct = Math.max(0, Math.min(100 - t.fp.wPct, t.origX + dxPct));
-          t.fp.yPct = Math.max(0, Math.min(100 - t.fp.hPct, t.origY + dyPct));
+          t.fp.xPct = Math.max(0, Math.min(100 - t.fp.wPct, t.origX + snapDx));
+          t.fp.yPct = Math.max(0, Math.min(100 - t.fp.hPct, t.origY + snapDy));
           t.el.style.left = t.fp.xPct + '%';
           t.el.style.top = t.fp.yPct + '%';
         });
       };
       const onUp = () => {
+        clearAlignGuides();
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
-        pushHistory();
-        scheduleAutoSave();
+        window.removeEventListener('pointercancel', onUp);
+        if (moved) {
+          pushHistory();
+          scheduleAutoSave();
+        }
       };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     }
 
     function startFPResize(e, id) {
@@ -4479,7 +5180,7 @@
         ${s.freePhotos.map(fp => {
           const isSel = interactive && fp.id === selectedFPId;
           const fitCls = fp.fit === 'cover' ? 'object-cover w-full h-full' : 'object-contain max-w-full max-h-full';
-          const styleStr = `left:${fp.xPct}%;top:${fp.yPct}%;width:${fp.wPct}%;height:${fp.hPct}%;`;
+          const styleStr = `left:${fp.xPct}%;top:${fp.yPct}%;width:${fp.wPct}%;height:${fp.hPct}%;z-index:${fp.zIndex || 10};`;
           const isChecked = interactive && selectedFPIds.includes(fp.id);
           const hasCap = !!(fp.hasCaption || (fp.caption && fp.caption.trim()));
           const capAlign = fp.captionAlign || 'center';
@@ -5817,10 +6518,7 @@
       const savedDark = localStorage.getItem('scandia_dark_mode');
       toggleDarkMode(savedDark !== '0');
 
-      const st = localStorage.getItem('scandia_store');
-      const au = localStorage.getItem('scandia_author');
-      if (st) document.getElementById('prof-store').value = st;
-      if (au) document.getElementById('prof-author').value = au;
+
 
       await syncAppIconsAndPWA();
       safeCreateIcons();
@@ -5959,7 +6657,7 @@
           try { history.pushState({ appGuard: 'active' }, ''); } catch (_) {}
           return;
         }
-        const modalIds = ['modal-crop', 'modal-collage-detail', 'modal-collage-list', 'modal-col-count', 'modal-excel', 'modal-template', 'modal-settings', 'modal-guide', 'modal-profile'];
+        const modalIds = ['modal-crop', 'modal-collage-detail', 'modal-collage-list', 'modal-col-count', 'modal-excel', 'modal-template', 'modal-settings'];
         const openModalEl = modalIds.map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
         if (openModalEl) {
           openModalEl.classList.add('hidden');
