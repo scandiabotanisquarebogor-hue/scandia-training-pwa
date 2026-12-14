@@ -187,6 +187,12 @@
       color: #D9B768;
     }
 
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .seg-group { display: inline-flex; align-items: center; background: #181A1E; border: 1px solid #2D323B; border-radius: 7px; overflow: hidden; flex-shrink: 0; }
+    .seg-group > button, .seg-group > select { border: none !important; border-radius: 0 !important; background: transparent; }
+    .seg-group > button:hover { background: #2A2E37; }
+    .seg-group > * + * { border-left: 1px solid #2D323B !important; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #343944; border-radius: 9999px; }
@@ -496,7 +502,7 @@
     </section>
 
     <!-- ==================== D. KOLOM 3 — AREA KERJA UTAMA ==================== -->
-    <main class="flex-1 min-w-0 bg-workspace px-2.5 sm:px-5 py-2 sm:py-3 flex flex-col items-center gap-2 sm:gap-3 overflow-y-auto">
+    <main class="flex-1 min-w-0 bg-workspace px-2 sm:px-4 py-2 sm:py-3 flex flex-col items-center gap-2 overflow-y-auto">
 
       <!-- Banner Update / Install Aplikasi Otomatis -->
       <div id="pwa-update-banner" class="hidden w-full max-w-[820px] bg-[#1E293B] border border-[#3B82F6]/60 rounded-[9px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 animate-fade">
@@ -514,10 +520,10 @@
         </div>
       </div>
 
-      <!-- Toolbar Terpadu (Rapi & Hemat Ruang di HP & Desktop) -->
-      <div class="w-full max-w-[820px] bg-card border border-card rounded-[9px] p-1.5 sm:px-2.5 sm:py-2 flex flex-wrap items-center justify-between gap-1.5">
+      <!-- Toolbar Terpadu (Ringkas, Elegan & Responsif) -->
+      <div class="w-full max-w-[820px] bg-card border border-card rounded-[10px] px-2 py-1.5 shadow-sm flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
         <!-- Grup Kiri: Sisipkan Konten + Layout Kolom -->
-        <div class="flex items-center gap-1.5 min-w-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <!-- Dropdown + Sisipkan -->
           <div class="relative" id="insert-menu-wrap">
             <button type="button" onclick="toggleInsertMenu(event)" class="btn-cta-white h-8 px-2.5 sm:px-3 rounded-[7px] text-[11.5px] font-semibold flex items-center gap-1.5 shrink-0">
@@ -599,21 +605,27 @@
         </div>
       </div>
 
-      <!-- Toolbar Editor Teks Terpadu (Untuk Text Box & Teks Bawah Foto) -->
-      <div id="textbox-format-bar" onmousedown="if(event.target.tagName!=='SELECT'&&event.target.tagName!=='INPUT')event.preventDefault()" class="hidden w-full max-w-[820px] bg-card border border-[#3B82F6]/60 rounded-[9px] px-2.5 py-2 flex flex-wrap items-center justify-between gap-1.5 animate-fade">
-        <div class="flex flex-wrap items-center gap-1">
-          <span id="tb-mode-label" class="text-[11px] font-bold text-main mr-0.5">Teks:</span>
-          <button type="button" onclick="adjustSelectedTBFont(-1)" class="btn-dark h-7 px-1.5 text-[11px] font-bold" title="Perkecil Font">A-</button>
-          <span id="tb-font-label" class="text-[11px] font-semibold text-main w-8 text-center">13pt</span>
-          <button type="button" onclick="adjustSelectedTBFont(1)" class="btn-dark h-7 px-1.5 text-[11px] font-bold" title="Perbesar Font">A+</button>
+      <!-- Toolbar Editor Teks Terpadu (Ringkas 1 Baris) -->
+      <div id="textbox-format-bar" onmousedown="if(event.target.tagName!=='SELECT'&&event.target.tagName!=='INPUT')event.preventDefault()" class="hidden w-full max-w-[820px] bg-card border border-card border-l-4 border-l-[#3B82F6] rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap animate-fade">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="tb-mode-label" class="text-[11px] font-bold text-[#60A5FA] mr-0.5 shrink-0">Teks:</span>
+          <div class="seg-group h-7">
+            <button type="button" onclick="adjustSelectedTBFont(-1)" class="h-full px-2 text-[11px] font-bold text-main" title="Perkecil Font">A-</button>
+            <span id="tb-font-label" class="px-2 text-[10.5px] font-semibold text-main">13pt</span>
+            <button type="button" onclick="adjustSelectedTBFont(1)" class="h-full px-2 text-[11px] font-bold text-main" title="Perbesar Font">A+</button>
+          </div>
 
-          <button type="button" id="tb-btn-bold" onclick="toggleSelectedTBProp('bold')" class="btn-dark h-7 px-2 text-[11px] font-extrabold" title="Tebal (Bold)">B</button>
-          <button type="button" id="tb-btn-italic" onclick="toggleSelectedTBProp('italic')" class="btn-dark h-7 px-2 text-[11px] italic font-serif" title="Miring (Italic)">I</button>
+          <div class="seg-group h-7">
+            <button type="button" id="tb-btn-bold" onclick="toggleSelectedTBProp('bold')" class="h-full px-2.5 text-[11px] font-extrabold text-main" title="Tebal (Bold)">B</button>
+            <button type="button" id="tb-btn-italic" onclick="toggleSelectedTBProp('italic')" class="h-full px-2.5 text-[11px] italic font-serif text-main" title="Miring (Italic)">I</button>
+          </div>
 
-          <button type="button" id="tb-btn-left" onclick="setSelectedTBAlign('left')" class="btn-dark h-7 px-1.5" title="Rata Kiri (Left)"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
-          <button type="button" id="tb-btn-center" onclick="setSelectedTBAlign('center')" class="btn-dark h-7 px-1.5" title="Rata Tengah (Center)"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
-          <button type="button" id="tb-btn-right" onclick="setSelectedTBAlign('right')" class="btn-dark h-7 px-1.5" title="Rata Kanan (Right)"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
-          <button type="button" id="tb-btn-justify" onclick="setSelectedTBAlign('justify')" class="btn-dark h-7 px-1.5" title="Rata Kiri-Kanan (Justify)"><i data-lucide="align-justify" class="w-3.5 h-3.5"></i></button>
+          <div class="seg-group h-7">
+            <button type="button" id="tb-btn-left" onclick="setSelectedTBAlign('left')" class="h-full px-2 text-main" title="Rata Kiri (Left)"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
+            <button type="button" id="tb-btn-center" onclick="setSelectedTBAlign('center')" class="h-full px-2 text-main" title="Rata Tengah (Center)"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
+            <button type="button" id="tb-btn-right" onclick="setSelectedTBAlign('right')" class="h-full px-2 text-main" title="Rata Kanan (Right)"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
+            <button type="button" id="tb-btn-justify" onclick="setSelectedTBAlign('justify')" class="h-full px-2 text-main" title="Rata Kiri-Kanan (Justify)"><i data-lucide="align-justify" class="w-3.5 h-3.5"></i></button>
+          </div>
 
           <select id="tb-bullet-select" onchange="applyTextBulletSymbol(this.value)" class="btn-dark h-7 px-1.5 text-[10.5px] font-medium outline-none cursor-pointer" title="Simbol / Bullet Otomatis di Depan Teks">
             <option value="">Simbol</option>
@@ -655,10 +667,10 @@
         </div>
       </div>
 
-      <!-- Toolbar Format Foto & Elemen Slide (Crop, Putar, Urutan Lapisan, Hapus) -->
-      <div id="photo-format-bar" class="hidden w-full max-w-[820px] bg-card border border-[#10B981]/60 rounded-[9px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 animate-fade">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span id="fp-bar-label" class="text-[11px] font-bold text-main mr-0.5">Foto Bebas:</span>
+      <!-- Toolbar Format Foto & Elemen Slide (Ringkas 1 Baris) -->
+      <div id="photo-format-bar" class="hidden w-full max-w-[820px] bg-card border border-card border-l-4 border-l-[#10B981] rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap animate-fade">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="fp-bar-label" class="text-[11px] font-bold text-[#34D399] mr-0.5 shrink-0">Foto Bebas:</span>
           <span id="fp-only-actions" class="contents">
             <button type="button" onclick="openCropForSelectedFP()" class="btn-dark h-7 px-2.5 text-[11px] font-semibold flex items-center gap-1">
               <i data-lucide="crop" class="w-3 h-3"></i><span>Crop</span>
@@ -690,10 +702,10 @@
         </div>
       </div>
 
-      <!-- Toolbar Warna Kolom & Sel Tabel -->
-      <div id="table-format-bar" class="hidden w-full max-w-[820px] bg-card border border-[#F59E0B]/60 rounded-[9px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 animate-fade">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-bold text-main mr-0.5">Warnai Tabel:</span>
+      <!-- Toolbar Warna Kolom & Sel Tabel (Ringkas 1 Baris) -->
+      <div id="table-format-bar" class="hidden w-full max-w-[820px] bg-card border border-card border-l-4 border-l-[#F59E0B] rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap animate-fade">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[11px] font-bold text-[#FBBF24] mr-0.5 shrink-0">Tabel:</span>
           <div class="inline-flex items-center bg-[#181A1E] border border-[#2D323B] rounded-md overflow-hidden">
             <button type="button" id="tbl-scope-cell" onclick="setTableColorScope('cell')" class="px-2 h-6 text-[10.5px] font-medium text-sec hover:text-main">Sel</button>
             <button type="button" id="tbl-scope-col" onclick="setTableColorScope('col')" class="px-2 h-6 text-[10.5px] font-semibold bg-[#F59E0B] text-[#14161A] border-x border-[#2D323B]">Kolom</button>
@@ -727,16 +739,16 @@
 
       <!-- DOCK PANEL BAWAH: STUDIO KOLASE FOTO (Maksimal 8 Foto) -->
             <!-- Bar Aksi Slide Cepat (Selalu Terlihat di Bawah Kanvas Slide) -->
-      <div id="slide-quick-bar" class="w-full max-w-[820px] bg-card border border-card rounded-[9px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-sec">
-        <div class="flex items-center gap-2">
+      <div id="slide-quick-bar" class="w-full max-w-[820px] bg-card border border-card rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap text-[11.5px] text-sec">
+        <div class="flex items-center gap-2 shrink-0">
           <span id="dock-slide-counter" class="font-semibold text-main px-1">Slide 1 / 11</span>
-          <div class="inline-flex items-center bg-[#181A1E] border border-[#2D323B] rounded-md overflow-hidden">
-            <button type="button" id="btn-zoom-out" onclick="adjustSlideZoom(-0.25)" class="px-2 h-6 text-[11px] font-bold hover:bg-[#2A2E37] text-sec hover:text-main" title="Perkecil Tampilan Slide">−</button>
-            <button type="button" id="btn-zoom-reset" onclick="setSlideZoom(1)" class="px-2 h-6 text-[10.5px] font-semibold hover:bg-[#2A2E37] text-main border-x border-[#2D323B]" title="Reset Zoom 100%">100%</button>
-            <button type="button" id="btn-zoom-in" onclick="adjustSlideZoom(0.25)" class="px-2 h-6 text-[11px] font-bold hover:bg-[#2A2E37] text-sec hover:text-main" title="Perbesar Tampilan Slide">+</button>
+          <div class="seg-group h-6">
+            <button type="button" id="btn-zoom-out" onclick="adjustSlideZoom(-0.25)" class="px-2 h-full text-[11px] font-bold text-sec hover:text-main" title="Perkecil Tampilan Slide">−</button>
+            <button type="button" id="btn-zoom-reset" onclick="setSlideZoom(1)" class="px-2 h-full text-[10.5px] font-semibold text-main" title="Reset Zoom 100%">100%</button>
+            <button type="button" id="btn-zoom-in" onclick="adjustSlideZoom(0.25)" class="px-2 h-full text-[11px] font-bold text-sec hover:text-main" title="Perbesar Tampilan Slide">+</button>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" onclick="duplicateActiveSlide()" class="btn-dark h-7 px-2.5 text-[11px] font-medium flex items-center gap-1.5">
             <i data-lucide="copy" class="w-3 h-3 text-sec"></i><span>Duplikat</span>
           </button>
