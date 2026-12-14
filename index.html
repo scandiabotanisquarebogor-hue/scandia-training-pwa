@@ -258,17 +258,34 @@
       border-radius: 6px;
       transition: box-shadow 0.12s ease;
     }
+    .fp-box {
+      cursor: move;
+      touch-action: none;
+    }
     .fp-box.fp-selected {
       outline: 2px solid #10B981;
       box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
       z-index: 32 !important;
     }
-    .fp-box .tb-drag-handle {
-      background: #10B981;
+    .fp-center-grip {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.88);
+      color: #FFFFFF;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
     }
-    .fp-box.fp-selected .tb-drag-handle,
-    .fp-box:hover .tb-drag-handle {
-      display: inline-flex;
+    .fp-box.fp-selected .fp-center-grip,
+    .fp-box:hover .fp-center-grip {
+      display: flex;
     }
     .fp-box .tb-resize-handle {
       background: #10B981;
@@ -447,8 +464,11 @@
 
     <!-- ==================== C. KOLOM 2 — DAFTAR SLIDE (248px) ==================== -->
     <section id="col-slide-list" class="hidden lg:flex lg:flex-col w-[248px] bg-slidelist border-r border-col shrink-0 h-[calc(100vh-58px)] sticky top-[58px]">
-      <div class="px-3.5 py-3 border-b border-col flex items-center justify-between">
+      <div class="px-3.5 py-3 border-b border-col flex items-center justify-between gap-2">
         <h2 class="text-[12px] font-bold uppercase tracking-wide text-main">DAFTAR SLIDE (<span class="js-slide-total">11</span>)</h2>
+        <button type="button" onclick="deleteAllSlidesToBlank()" class="px-2 py-1 rounded-[6px] bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white text-[10px] font-semibold transition shrink-0" title="Hapus semua slide & sisakan 1 slide putih polos">
+          Hapus Semua
+        </button>
       </div>
 
       <div id="desk-slide-list" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
@@ -462,66 +482,101 @@
     </section>
 
     <!-- Mobile Slide Strip (< 1024px) -->
-    <section class="lg:hidden bg-slidelist border-b border-col px-3 py-2 space-y-1.5">
-      <div class="flex items-center justify-between">
+    <section class="lg:hidden bg-slidelist border-b border-col px-2.5 py-1.5 space-y-1">
+      <div class="flex items-center justify-between gap-1.5">
         <span class="text-[11px] font-bold uppercase tracking-wide text-main">DAFTAR SLIDE (<span class="js-slide-total">11</span>)</span>
-        <button type="button" onclick="addNewSlide()" class="btn-dark px-2.5 py-1 text-[11px] font-semibold flex items-center gap-1">
-          <i data-lucide="plus" class="w-3 h-3"></i><span>Clone Slide</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="deleteAllSlidesToBlank()" class="px-2 py-1 rounded-[6px] bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white text-[10.5px] font-semibold transition">
+            Hapus Semua
+          </button>
+          <button type="button" onclick="addNewSlide()" class="btn-dark px-2.5 py-1 text-[11px] font-semibold flex items-center gap-1">
+            <i data-lucide="plus" class="w-3 h-3"></i><span>Clone Slide</span>
+          </button>
+        </div>
       </div>
       <div id="mob-slide-strip" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
     </section>
 
     <!-- ==================== D. KOLOM 3 — AREA KERJA UTAMA ==================== -->
-    <main class="flex-1 min-w-0 bg-workspace px-3 sm:px-5 py-3.5 flex flex-col items-center gap-3.5 overflow-y-auto">
+    <main class="flex-1 min-w-0 bg-workspace px-2.5 sm:px-5 py-2 sm:py-3 flex flex-col items-center gap-2 sm:gap-3 overflow-y-auto">
 
-      <!-- Toolbar Atas -->
-      <div class="flex flex-wrap items-center justify-center gap-2 w-full max-w-[820px]">
-        <button type="button" onclick="openDockAndFocusCollage()" class="btn-dark h-9 px-3 text-xs font-medium flex items-center gap-1.5">
-          <i data-lucide="camera" class="w-3.5 h-3.5 text-sec"></i>
-          <span>Buat Kolase (Maks. 8 Foto)</span>
-        </button>
-        <button type="button" onclick="document.getElementById('input-multi-photos').click()" class="btn-dark h-9 px-3 text-xs font-medium flex items-center gap-1.5">
-          <i data-lucide="upload" class="w-3.5 h-3.5 text-sec"></i>
-          <span>Upload Foto Dokumentasi</span>
-        </button>
-        <button type="button" onclick="openModal('modal-excel')" class="btn-dark h-9 px-3 text-xs font-medium flex items-center gap-1.5">
-          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-sec"></i>
-          <span>Impor Excel ke Slide</span>
-        </button>
-        <button type="button" onclick="document.getElementById('input-free-photo').click()" class="btn-dark h-9 px-3 text-xs font-semibold flex items-center gap-1.5">
-          <i data-lucide="image-plus" class="w-3.5 h-3.5 text-sec"></i>
-          <span>+ Foto Bebas</span>
-        </button>
-        <button type="button" onclick="addTextBoxToSlide()" class="btn-dark h-9 px-3 text-xs font-semibold flex items-center gap-1.5">
-          <i data-lucide="type" class="w-3.5 h-3.5 text-sec"></i>
-          <span>+ Text Box</span>
-        </button>
-        <button type="button" onclick="openFullscreenPreview()" class="btn-dark h-9 px-3 text-xs font-medium flex items-center gap-1.5">
-          <i data-lucide="eye" class="w-3.5 h-3.5 text-sec"></i>
-          <span>Preview Slide</span>
-        </button>
-      </div>
+      <!-- Toolbar Terpadu (Rapi & Hemat Ruang di HP & Desktop) -->
+      <div class="w-full max-w-[820px] bg-card border border-card rounded-[9px] p-1.5 sm:px-2.5 sm:py-2 flex items-center justify-between gap-1.5">
+        <!-- Grup Kiri: Sisipkan Konten + Layout Kolom -->
+        <div class="flex items-center gap-1.5 min-w-0">
+          <!-- Dropdown + Sisipkan -->
+          <div class="relative" id="insert-menu-wrap">
+            <button type="button" onclick="toggleInsertMenu(event)" class="btn-cta-white h-8 px-2.5 sm:px-3 rounded-[7px] text-[11.5px] font-semibold flex items-center gap-1.5 shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Sisipkan</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 opacity-75"></i>
+            </button>
+            <div id="insert-dropdown" class="hidden absolute left-0 top-[38px] w-56 bg-card border border-card rounded-[10px] shadow-2xl py-1.5 z-50 animate-fade">
+              <button type="button" onclick="closeInsertMenu(); document.getElementById('input-multi-photos').click();" class="w-full px-3 py-2 text-left text-xs text-main hover:bg-[#2A2E37] flex items-center gap-2">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-sec"></i>
+                <span>Upload Foto Dokumentasi</span>
+              </button>
+              <button type="button" onclick="closeInsertMenu(); document.getElementById('input-free-photo').click();" class="w-full px-3 py-2 text-left text-xs text-main hover:bg-[#2A2E37] flex items-center gap-2">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5 text-sec"></i>
+                <span>+ Foto Bebas</span>
+              </button>
+              <button type="button" onclick="closeInsertMenu(); addTextBoxToSlide();" class="w-full px-3 py-2 text-left text-xs text-main hover:bg-[#2A2E37] flex items-center gap-2">
+                <i data-lucide="type" class="w-3.5 h-3.5 text-sec"></i>
+                <span>+ Text Box</span>
+              </button>
+              <div class="my-1 border-t border-col"></div>
+              <button type="button" onclick="closeInsertMenu(); openDockAndFocusCollage();" class="w-full px-3 py-2 text-left text-xs text-main hover:bg-[#2A2E37] flex items-center gap-2">
+                <i data-lucide="camera" class="w-3.5 h-3.5 text-sec"></i>
+                <span>Buat Kolase (Maks. 8 Foto)</span>
+              </button>
+              <button type="button" onclick="closeInsertMenu(); openModal('modal-excel');" class="w-full px-3 py-2 text-left text-xs text-main hover:bg-[#2A2E37] flex items-center gap-2">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-sec"></i>
+                <span>Impor Excel ke Slide</span>
+              </button>
+            </div>
+          </div>
 
-      <!-- Baris Pengaturan Kolom Slide & Format Text Box -->
-      <div class="w-full max-w-[820px] flex flex-wrap items-center justify-between gap-2 bg-card border border-card rounded-[9px] px-3 py-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-semibold text-sec mr-1 flex items-center gap-1">
-            <i data-lucide="columns-3" class="w-3.5 h-3.5"></i>
-            <span>Jumlah Kolom Slide:</span>
-          </span>
-          <div id="slide-col-pills" class="flex flex-wrap items-center gap-1">
-            <button type="button" data-col="1" onclick="setActiveSlideLayout('1')" class="btn-dark h-7 px-2.5 text-[11px] font-medium">1</button>
-            <button type="button" data-col="2" onclick="setActiveSlideLayout('2')" class="btn-dark h-7 px-2.5 text-[11px] font-medium">2</button>
-            <button type="button" data-col="3" onclick="setActiveSlideLayout('3')" class="btn-dark h-7 px-2.5 text-[11px] font-medium">3</button>
-            <button type="button" data-col="4" onclick="setActiveSlideLayout('4')" class="btn-dark h-7 px-2.5 text-[11px] font-medium">4</button>
-            <button type="button" data-col="5" onclick="setActiveSlideLayout('5')" class="btn-dark h-7 px-2.5 text-[11px] font-medium">5</button>
-            <button type="button" data-col="6" onclick="setActiveSlideLayout('6')" class="btn-dark h-7 px-2.5 text-[11px] font-medium">6</button>
-            <button type="button" data-col="free" onclick="setActiveSlideLayout('free')" class="btn-dark h-7 px-2.5 text-[11px] font-medium" title="Kanvas Bebas tanpa kolom tetap">Bebas</button>
-            <button type="button" data-col="table" onclick="setActiveSlideLayout('table')" class="btn-dark h-7 px-2.5 text-[11px] font-medium">Tabel</button>
+
+
+          <!-- Pemilih Jumlah Kolom (Compact Select di HP, Pills di Desktop) -->
+          <div class="flex items-center gap-1">
+            <select id="slide-col-select" onchange="setActiveSlideLayout(this.value)" aria-label="Jumlah Kolom Slide" class="lg:hidden btn-dark h-8 px-2 text-[11.5px] font-semibold outline-none cursor-pointer">
+              <option value="1">1 Kolom</option>
+              <option value="2">2 Kolom</option>
+              <option value="3" selected>3 Kolom</option>
+              <option value="4">4 Kolom</option>
+              <option value="5">5 Kolom</option>
+              <option value="6">6 Kolom</option>
+              <option value="free">Posisi Bebas</option>
+              <option value="table">Tabel Excel</option>
+            </select>
+            <div id="slide-col-pills" class="hidden lg:flex items-center gap-0.5 bg-workspace border border-col rounded-[7px] p-0.5">
+              <span class="text-[10px] font-semibold text-mut px-1.5">Kolom:</span>
+              <button type="button" data-col="1" onclick="setActiveSlideLayout('1')" class="btn-dark border-0 h-6 px-2 text-[11px] font-medium">1</button>
+              <button type="button" data-col="2" onclick="setActiveSlideLayout('2')" class="btn-dark border-0 h-6 px-2 text-[11px] font-medium">2</button>
+              <button type="button" data-col="3" onclick="setActiveSlideLayout('3')" class="btn-dark border-0 h-6 px-2 text-[11px] font-medium">3</button>
+              <button type="button" data-col="4" onclick="setActiveSlideLayout('4')" class="btn-dark border-0 h-6 px-2 text-[11px] font-medium">4</button>
+              <button type="button" data-col="5" onclick="setActiveSlideLayout('5')" class="btn-dark border-0 h-6 px-2 text-[11px] font-medium">5</button>
+              <button type="button" data-col="6" onclick="setActiveSlideLayout('6')" class="btn-dark border-0 h-6 px-2 text-[11px] font-medium">6</button>
+              <button type="button" data-col="free" onclick="setActiveSlideLayout('free')" class="btn-dark border-0 h-6 px-2 text-[11px] font-medium">Bebas</button>
+              <button type="button" data-col="table" onclick="setActiveSlideLayout('table')" class="btn-dark border-0 h-6 px-2 text-[11px] font-medium">Tabel</button>
+            </div>
+            <select id="slide-row-select" onchange="setActiveSlideRows(this.value)" aria-label="Jumlah Baris Slide" class="btn-dark h-8 lg:h-7 px-1.5 text-[11px] font-semibold outline-none cursor-pointer" title="Atur jumlah baris kolom">
+              <option value="1" selected>1 Baris</option>
+              <option value="2">2 Baris</option>
+              <option value="3">3 Baris</option>
+            </select>
           </div>
         </div>
-        <div id="tb-count-badge" class="text-[11px] text-mut flex items-center gap-1.5"></div>
+
+        <!-- Grup Kanan: Badge + Preview -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="tb-count-badge" class="hidden sm:flex text-[10.5px] text-mut items-center"></div>
+          <button type="button" onclick="openFullscreenPreview()" class="btn-dark h-8 px-2.5 text-[11.5px] font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <i data-lucide="eye" class="w-3.5 h-3.5 text-sec"></i>
+            <span>Preview Slide</span>
+          </button>
+        </div>
       </div>
 
       <!-- Toolbar Format Text Box (Muncul saat Text Box dipilih) -->
@@ -541,6 +596,15 @@
           <button type="button" id="tb-btn-center" onclick="setSelectedTBAlign('center')" class="btn-dark h-7 px-2" title="Rata Tengah"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
           <button type="button" id="tb-btn-right" onclick="setSelectedTBAlign('right')" class="btn-dark h-7 px-2" title="Rata Kanan"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
 
+          <span class="text-[#343944] mx-0.5">|</span>
+          <select id="tb-shape-select" onchange="setSelectedTBShape(this.value)" class="btn-dark h-7 px-1.5 text-[10.5px] font-medium outline-none cursor-pointer" title="Bentuk (Shape) Text Box">
+            <option value="rect">Kotak</option>
+            <option value="roundRect">Tumpul</option>
+            <option value="pill">Kapsul</option>
+            <option value="ellipse">Oval</option>
+            <option value="arrow">Panah</option>
+            <option value="callout">Callout</option>
+          </select>
           <span class="text-[#343944] mx-0.5">|</span>
           <label class="flex items-center gap-1 text-[10.5px] text-sec cursor-pointer" title="Warna Teks">
             <span>Teks</span>
@@ -563,21 +627,28 @@
         </div>
       </div>
 
-      <!-- Toolbar Format Foto Bebas (Muncul saat Foto Bebas dipilih) -->
+      <!-- Toolbar Format Foto Bebas (Crop, Putar, Perkecil/Perbesar Bersamaan) -->
       <div id="photo-format-bar" class="hidden w-full max-w-[820px] bg-card border border-[#10B981]/60 rounded-[9px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 animate-fade">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-bold text-main mr-1">Foto Bebas:</span>
-          <button type="button" onclick="rotateSelectedFP()" class="btn-dark h-7 px-2.5 text-[11px] font-medium flex items-center gap-1">
+          <span id="fp-bar-label" class="text-[11px] font-bold text-main mr-0.5">Foto Bebas:</span>
+          <button type="button" onclick="openCropForSelectedFP()" class="btn-dark h-7 px-2.5 text-[11px] font-semibold flex items-center gap-1">
+            <i data-lucide="crop" class="w-3 h-3"></i><span>Crop</span>
+          </button>
+          <button type="button" onclick="rotateSelectedFP()" class="btn-dark h-7 px-2 text-[11px] font-medium flex items-center gap-1" title="Putar 90°">
             <i data-lucide="rotate-cw" class="w-3 h-3"></i><span>Putar 90°</span>
           </button>
-          <button type="button" onclick="toggleSelectedFPFit()" id="fp-btn-fit" class="btn-dark h-7 px-2.5 text-[11px] font-medium">Mode: Utuh</button>
-          <button type="button" onclick="bringSelectedFPFront()" class="btn-dark h-7 px-2.5 text-[11px] font-medium">Ke Depan</button>
+          <button type="button" onclick="toggleSelectedFPFit()" id="fp-btn-fit" class="btn-dark h-7 px-2 text-[11px] font-medium">Mode: Utuh</button>
+          <button type="button" onclick="bringSelectedFPFront()" class="btn-dark h-7 px-2 text-[11px] font-medium">Ke Depan</button>
+          <span class="text-[#343944] mx-0.5">|</span>
+          <button type="button" onclick="scaleSelectedFPs(0.85)" class="btn-dark h-7 px-2 text-[11px] font-semibold" title="Perkecil foto terpilih bersamaan">-15%</button>
+          <button type="button" onclick="scaleSelectedFPs(1.15)" class="btn-dark h-7 px-2 text-[11px] font-semibold" title="Perbesar foto terpilih bersamaan">+15%</button>
+          <button type="button" onclick="selectAllFreePhotos()" id="fp-btn-selall" class="btn-dark h-7 px-2 text-[10.5px] font-medium" title="Pilih semua foto di slide untuk diperkecil/diperbesar bersamaan">Pilih Semua</button>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="duplicateSelectedFP()" class="btn-dark h-7 px-2.5 text-[11px] font-medium flex items-center gap-1">
+          <button type="button" onclick="duplicateSelectedFP()" class="btn-dark h-7 px-2 text-[11px] font-medium flex items-center gap-1">
             <i data-lucide="copy" class="w-3 h-3"></i><span>Duplikat</span>
           </button>
-          <button type="button" onclick="deleteSelectedFP()" class="btn-dark h-7 px-2.5 text-[11px] font-medium text-red-400 hover:text-red-300 flex items-center gap-1">
+          <button type="button" onclick="deleteSelectedFP()" class="btn-dark h-7 px-2 text-[11px] font-medium text-red-400 hover:text-red-300 flex items-center gap-1">
             <i data-lucide="trash-2" class="w-3 h-3"></i><span>Hapus</span>
           </button>
         </div>
@@ -585,7 +656,7 @@
 
       <!-- Kanvas Slide Putih (#FFFFFF, rounded 4px) -->
       <div class="w-full max-w-[820px] flex justify-center">
-        <div id="slide-canvas" class="w-full bg-white text-[#14161A] rounded-[4px] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden relative" style="aspect-ratio: 16 / 9;">
+        <div id="slide-canvas" class="w-full bg-white text-[#14161A] rounded-[4px] shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden relative" style="aspect-ratio: 16 / 9; container-type: inline-size;">
           <!-- Dirender dinamis oleh renderSlideCanvas() -->
         </div>
       </div>
@@ -673,9 +744,14 @@
             <p class="js-modal-lock-title text-xs font-bold text-main">Belum Terpasang</p>
             <p class="js-modal-lock-sub text-[11px] text-mut truncate">Unggah file .pptx perusahaan Anda</p>
           </div>
-          <button id="btn-clear-template" type="button" onclick="clearLockedTemplate()" class="hidden px-3 py-1.5 rounded-[7px] bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white text-xs font-semibold transition shrink-0">
-            Hapus Kunci
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-clear-template" type="button" onclick="clearLockedTemplate()" class="hidden px-3 py-1.5 rounded-[7px] bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white text-xs font-semibold transition">
+              Hapus Kunci
+            </button>
+            <button id="btn-relock-default" type="button" onclick="relockDefaultTemplate()" class="hidden px-3 py-1.5 rounded-[7px] bg-[#143326] hover:bg-[#1F513B] text-[#4ADE80] text-xs font-semibold transition">
+              Kunci Default
+            </button>
+          </div>
         </div>
         <div class="border border-dashed border-[#3C424F] hover:border-white rounded-[10px] p-6 text-center bg-workspace space-y-2.5 transition">
           <i data-lucide="upload-cloud" class="w-7 h-7 text-sec mx-auto"></i>
@@ -884,6 +960,13 @@
           </div>
           <button type="button" onclick="resetDraftSlides()" class="px-3 py-1.5 rounded-[7px] bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white font-semibold transition">Reset</button>
         </div>
+        <div class="p-3 rounded-[8px] bg-workspace border border-col flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-main">Hapus Semua Slide (1 Putih Polos)</p>
+            <p class="text-[10.5px] text-mut">Hapus semua slide &amp; lepas kunci template menjadi 1 slide putih polos.</p>
+          </div>
+          <button type="button" onclick="deleteAllSlidesToBlank(); closeModal('modal-settings');" class="px-3 py-1.5 rounded-[7px] bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white font-semibold transition shrink-0">Hapus Semua</button>
+        </div>
       </div>
     </div>
   </div>
@@ -952,8 +1035,46 @@
     </div>
     <div class="flex-1 min-h-0 flex items-center justify-center">
       <button type="button" onclick="stepFullscreen(-1)" class="btn-dark p-2.5 mr-2 sm:mr-4 shrink-0"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
-      <div id="fs-canvas-wrapper" class="w-full max-w-4xl bg-white text-[#14161A] rounded-[4px] shadow-2xl overflow-hidden" style="aspect-ratio: 16 / 9;"></div>
+      <div id="fs-canvas-wrapper" class="w-full max-w-4xl bg-white text-[#14161A] rounded-[4px] shadow-2xl overflow-hidden relative" style="aspect-ratio: 16 / 9; container-type: inline-size;"></div>
       <button type="button" onclick="stepFullscreen(1)" class="btn-dark p-2.5 ml-2 sm:ml-4 shrink-0"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: CROP FOTO ==================== -->
+  <div id="modal-crop" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-card border border-card rounded-[10px] w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+      <div class="px-4 py-3 bg-header border-b border-header flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="crop" class="w-4 h-4 text-main"></i>
+          <h3 class="font-bold text-sm text-main">Crop Foto</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-crop')" class="p-1.5 btn-dark"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-sec font-semibold mr-1">Rasio:</span>
+            <button type="button" onclick="setCropAspect(0)" class="btn-dark h-7 px-2.5 font-medium">Bebas</button>
+            <button type="button" onclick="setCropAspect(1)" class="btn-dark h-7 px-2.5 font-medium">1:1</button>
+            <button type="button" onclick="setCropAspect(4/3)" class="btn-dark h-7 px-2.5 font-medium">4:3</button>
+            <button type="button" onclick="setCropAspect(16/9)" class="btn-dark h-7 px-2.5 font-medium">16:9</button>
+            <button type="button" onclick="setCropAspect(3/4)" class="btn-dark h-7 px-2.5 font-medium">3:4</button>
+          </div>
+          <button type="button" onclick="resetCropBox()" class="btn-dark h-7 px-2.5 text-[11px] font-medium">Reset Area</button>
+        </div>
+
+        <div id="crop-stage" class="relative w-full bg-[#0D0F12] border border-col rounded-[8px] flex items-center justify-center overflow-hidden select-none" style="height: 320px;">
+          <img id="crop-source-img" class="max-w-full max-h-full pointer-events-none select-none" alt="Preview Crop" />
+          <div id="crop-rect" onpointerdown="startCropDrag(event)" class="absolute border-2 border-[#10B981] bg-[#10B981]/15 cursor-move" style="touch-action:none;">
+            <div onpointerdown="startCropResize(event)" class="absolute -right-1.5 -bottom-1.5 w-4 h-4 bg-[#10B981] border-2 border-white rounded-xs cursor-nwse-resize" style="touch-action:none;"></div>
+          </div>
+        </div>
+        <p class="text-[11px] text-mut text-center">Seret kotak hijau untuk memindahkan area potong, tarik sudut kanan bawah untuk mengubah ukuran.</p>
+      </div>
+      <div class="px-4 py-3 bg-header border-t border-header flex justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeModal('modal-crop')" class="btn-dark h-8 px-3.5 text-xs font-medium">Batal</button>
+        <button type="button" onclick="applyCropResult()" class="btn-cta-white h-8 px-4 rounded-[7px] text-xs font-semibold">Terapkan Crop</button>
+      </div>
     </div>
   </div>
 
@@ -1277,9 +1398,22 @@
       document.getElementById('export-dropdown').classList.add('hidden');
     }
 
+    function toggleInsertMenu(e) {
+      e.stopPropagation();
+      document.getElementById('insert-dropdown').classList.toggle('hidden');
+      safeCreateIcons();
+    }
+
+    function closeInsertMenu() {
+      const el = document.getElementById('insert-dropdown');
+      if (el) el.classList.add('hidden');
+    }
+
     document.addEventListener('click', (e) => {
       const wrap = document.getElementById('export-split-wrap');
       if (wrap && !wrap.contains(e.target)) closeExportDropdown();
+      const ins = document.getElementById('insert-menu-wrap');
+      if (ins && !ins.contains(e.target)) closeInsertMenu();
     });
 
     function toggleCollageDock(show) {
@@ -1489,6 +1623,8 @@
         el.textContent = locked ? `${templateFilename} (${ratioStr})` : 'Unggah file .pptx perusahaan Anda';
       });
       document.getElementById('btn-clear-template').classList.toggle('hidden', !locked);
+      const relockBtn = document.getElementById('btn-relock-default');
+      if (relockBtn) relockBtn.classList.toggle('hidden', locked);
 
       document.getElementById('slide-canvas').style.aspectRatio = `${slideSize.cx} / ${slideSize.cy}`;
       document.getElementById('fs-canvas-wrapper').style.aspectRatio = `${slideSize.cx} / ${slideSize.cy}`;
@@ -1549,6 +1685,7 @@
     }
 
     async function loadLockedTemplate(buffer, filename, persist = false, replaceSlides = false) {
+      localStorage.removeItem('scandia_template_unlocked');
       const zip = await JSZip.loadAsync(buffer);
       const parser = new DOMParser();
       const presDoc = parser.parseFromString(await zip.file('ppt/presentation.xml').async('string'), 'application/xml');
@@ -1624,24 +1761,162 @@
 
           const titleObj = nonEmpty[0] || { idx: -1, text: 'TRAINING PROJECT' };
           const subObj = nonEmpty[1] || { idx: -1, text: DEFAULT_SLIDE_TITLES[i] || `Slide ${i + 1}` };
-          const contentPics = extractPicsFromXml(sDoc, sRels, mediaMap, slideSize.cx, slideSize.cy, false).filter(p => p.topPct > 20).sort((a, b) => a.leftPct - b.leftPct);
+          const contentPics = extractPicsFromXml(sDoc, sRels, mediaMap, slideSize.cx, slideSize.cy, false).filter(p => p.topPct > 20);
 
+          const origElements = [];
+          contentPics.forEach(p => {
+            origElements.push({
+              kind: 'pic',
+              xPct: p.leftPct,
+              yPct: p.topPct,
+              wPct: p.widthPct,
+              hPct: p.heightPct,
+              dataUrl: p.dataUrl
+            });
+          });
+
+          const getClr = (node) => {
+            if (!node) return '';
+            const srgb = node.getElementsByTagName('a:srgbClr')[0];
+            if (srgb?.getAttribute('val')) return '#' + srgb.getAttribute('val');
+            return '';
+          };
+
+          Array.from(sDoc.getElementsByTagName('p:sp')).forEach(sp => {
+            const spPr = sp.getElementsByTagName('p:spPr')[0];
+            const xfrm = spPr?.getElementsByTagName('a:xfrm')[0] || sp.getElementsByTagName('a:xfrm')[0];
+            const off = xfrm?.getElementsByTagName('a:off')[0];
+            const ext = xfrm?.getElementsByTagName('a:ext')[0];
+            if (!off || !ext) return;
+            const x = parseInt(off.getAttribute('x'), 10) || 0;
+            const y = parseInt(off.getAttribute('y'), 10) || 0;
+            const cx = parseInt(ext.getAttribute('cx'), 10) || 0;
+            const cy = parseInt(ext.getAttribute('cy'), 10) || 0;
+            if (cx <= 0 || cy <= 0) return;
+
+            const directFill = spPr ? Array.from(spPr.children).find(c => c.tagName === 'a:solidFill') : null;
+            const bgColor = getClr(directFill) || '';
+            const lnNode = spPr ? Array.from(spPr.children).find(c => c.tagName === 'a:ln') : null;
+            const borderColor = getClr(lnNode) || '';
+
+            const parasHtml = Array.from(sp.getElementsByTagName('a:p')).map(p => {
+              const pPr = p.getElementsByTagName('a:pPr')[0];
+              const algn = pPr?.getAttribute('algn') === 'ctr' ? 'center' : (pPr?.getAttribute('algn') === 'r' ? 'right' : 'left');
+              const runs = Array.from(p.getElementsByTagName('a:r')).map(r => {
+                const t = r.getElementsByTagName('a:t')[0]?.textContent || '';
+                if (!t) return '';
+                const rPr = r.getElementsByTagName('a:rPr')[0];
+                const szRaw = parseInt(rPr?.getAttribute('sz'), 10);
+                const szPt = szRaw ? Math.max(6, Math.min(36, szRaw / 100)) : 12;
+                const b = rPr?.getAttribute('b') === '1';
+                const c = getClr(rPr?.getElementsByTagName('a:solidFill')[0]) || '#14161A';
+                return { t, szPt, b, c };
+              }).filter(Boolean);
+              if (!runs.length) return null;
+              return { algn, runs };
+            }).filter(Boolean);
+
+            if (!parasHtml.length && !bgColor) return;
+
+            origElements.push({
+              kind: 'richText',
+              xPct: (x / slideSize.cx) * 100,
+              yPct: (y / slideSize.cy) * 100,
+              wPct: (cx / slideSize.cx) * 100,
+              hPct: (cy / slideSize.cy) * 100,
+              bgColor,
+              borderColor,
+              paras: parasHtml
+            });
+          });
+
+          // Ekstrak Tabel & Grafik Asli PowerPoint (p:graphicFrame)
+          for (const gf of Array.from(sDoc.getElementsByTagName('p:graphicFrame'))) {
+            const xfrm = gf.getElementsByTagName('p:xfrm')[0] || gf.getElementsByTagName('a:xfrm')[0];
+            const off = xfrm?.getElementsByTagName('a:off')[0];
+            const ext = xfrm?.getElementsByTagName('a:ext')[0];
+            if (!off || !ext) continue;
+            const x = parseInt(off.getAttribute('x'), 10) || 0;
+            const y = parseInt(off.getAttribute('y'), 10) || 0;
+            const cx = parseInt(ext.getAttribute('cx'), 10) || 0;
+            const cy = parseInt(ext.getAttribute('cy'), 10) || 0;
+            if (cx <= 0 || cy <= 0) continue;
+
+            const tbl = gf.getElementsByTagName('a:tbl')[0];
+            if (tbl) {
+              const rowsData = Array.from(tbl.getElementsByTagName('a:tr')).map(tr => {
+                return Array.from(tr.getElementsByTagName('a:tc')).map(tc => {
+                  const text = Array.from(tc.getElementsByTagName('a:t')).map(t => t.textContent || '').join(' ').trim();
+                  const tcPr = tc.getElementsByTagName('a:tcPr')[0];
+                  const fill = getClr(tcPr?.getElementsByTagName('a:solidFill')[0]) || '';
+                  const rPr = tc.getElementsByTagName('a:rPr')[0];
+                  const tcColor = getClr(rPr?.getElementsByTagName('a:solidFill')[0]) || '#14161A';
+                  const bold = rPr?.getAttribute('b') === '1';
+                  return { text, fill, tcColor, bold };
+                });
+              });
+              if (rowsData.length) {
+                origElements.push({
+                  kind: 'table',
+                  xPct: (x / slideSize.cx) * 100,
+                  yPct: (y / slideSize.cy) * 100,
+                  wPct: (cx / slideSize.cx) * 100,
+                  hPct: (cy / slideSize.cy) * 100,
+                  rowsData
+                });
+              }
+              continue;
+            }
+
+            const chartEl = gf.getElementsByTagName('c:chart')[0];
+            const cRid = chartEl?.getAttribute('r:id') || chartEl?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+            if (cRid && sRels[cRid] && zip.file(sRels[cRid])) {
+              try {
+                const cDoc = parser.parseFromString(await zip.file(sRels[cRid]).async('string'), 'application/xml');
+                const cTitle = Array.from(cDoc.getElementsByTagName('c:title')).map(el =>
+                  Array.from(el.getElementsByTagName('a:t')).map(t => t.textContent || '').join('')
+                ).join(' ').trim();
+                const seriesList = Array.from(cDoc.getElementsByTagName('c:ser')).map(ser => {
+                  const name = Array.from(ser.getElementsByTagName('c:tx')).map(el =>
+                    Array.from(el.getElementsByTagName('a:v')).concat(Array.from(el.getElementsByTagName('a:t'))).map(v => v.textContent || '').join('')
+                  ).join('').trim();
+                  const cats = Array.from(ser.getElementsByTagName('c:cat')).flatMap(el =>
+                    Array.from(el.getElementsByTagName('c:v')).map(v => v.textContent || '')
+                  );
+                  const vals = Array.from(ser.getElementsByTagName('c:val')).flatMap(el =>
+                    Array.from(el.getElementsByTagName('c:v')).map(v => parseFloat(v.textContent) || 0)
+                  );
+                  const clr = getClr(ser.getElementsByTagName('c:spPr')[0]) || '';
+                  return { name, cats, vals, clr };
+                });
+                origElements.push({
+                  kind: 'chart',
+                  xPct: (x / slideSize.cx) * 100,
+                  yPct: (y / slideSize.cy) * 100,
+                  wPct: (cx / slideSize.cx) * 100,
+                  hPct: (cy / slideSize.cy) * 100,
+                  title: cTitle,
+                  seriesList
+                });
+              } catch (_) {}
+            }
+          }
+
+          const hasExistingContent = origElements.length > 0;
           parsed.push({
             uid: 'orig_' + Date.now() + '_' + i,
             sourceSlideNum: sNum,
             isCloned: false,
             title: titleObj.text,
-            subtitle: subObj.text,
+            subtitle: hasExistingContent ? (nonEmpty[0]?.text || `Slide ${i + 1}`) : subObj.text,
             origSubNodeIdx: subObj.idx,
             origSubText: subObj.text,
-            layout: '3',
-            slots: [0, 1, 2].map(k => ({
-              img: contentPics[k] ? contentPics[k].dataUrl : null,
-              isOriginalContent: !!contentPics[k],
-              caption: '',
-              rotation: 0
-            })),
+            layout: hasExistingContent ? 'free' : '3',
+            rows: 1,
+            slots: [0, 1, 2].map(() => ({ img: null, isOriginalContent: false, caption: '', rotation: 0 })),
+            origElements,
             textBoxes: [],
+            freePhotos: [],
             tableData: null
           });
         }
@@ -1662,8 +1937,22 @@
     async function clearLockedTemplate() {
       await dbDelete('template_buffer');
       await dbDelete('template_filename');
+      localStorage.setItem('scandia_template_unlocked', '1');
+      templateBuffer = null;
+      templateFilename = '';
+      headerAssets = [];
+      extractedOTLogoUrl = '';
+      extractedTWAMLogoUrl = '';
+      slides.forEach(s => { s.layout = 'free'; s.origElements = []; });
+      renderAll(true);
+      showToast('Kunci template dilepas! Slide kini tampil putih polos.', 'info');
+    }
+
+    async function relockDefaultTemplate() {
+      localStorage.removeItem('scandia_template_unlocked');
       await loadLockedTemplate(b64ToArrayBuffer(DEFAULT_LOCKED_TEMPLATE_B64), DEFAULT_TEMPLATE_FILENAME, false, false);
-      showToast('Dikembalikan ke Template Default Perusahaan (Terkunci).', 'info');
+      closeModal('modal-template');
+      showToast('Template default perusahaan dikunci kembali.');
     }
 
     // =========================================================================
@@ -1711,21 +2000,14 @@
     }
 
     function buildSlideCanvasHTML(s, interactive = true) {
-      const leftBrand = `<img src="${extractedOTLogoUrl || DEFAULT_OT_LOGO_URL}" class="h-8 sm:h-11 w-auto object-contain" alt="Logo OT" />`;
-      const rightBrand = `<img src="${extractedTWAMLogoUrl || DEFAULT_TWAM_LOGO_URL}" class="h-8 sm:h-11 w-auto object-contain" alt="Logo TWAM" />`;
+      const isLockedView = !!(templateBuffer || extractedOTLogoUrl);
+      const leftBrand = isLockedView ? `<img src="${extractedOTLogoUrl || DEFAULT_OT_LOGO_URL}" class="h-8 sm:h-11 w-auto object-contain" alt="Logo OT" />` : '';
+      const rightBrand = isLockedView ? `<img src="${extractedTWAMLogoUrl || DEFAULT_TWAM_LOGO_URL}" class="h-8 sm:h-11 w-auto object-contain" alt="Logo TWAM" />` : '';
 
       let contentHtml = '';
       if (s.layout === 'free') {
-        const hasFree = Array.isArray(s.freePhotos) && s.freePhotos.length > 0;
         contentHtml = `
-          <div ${interactive ? 'ondragover="handleCanvasDragOver(event)" ondragleave="handleCanvasDragLeave(event)" ondrop="handleCanvasDrop(event)"' : ''} class="w-full h-full rounded-[10px] ${interactive ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/70' : 'bg-white'} flex flex-col items-center justify-center text-center p-4">
-            ${(!hasFree && interactive) ? `
-              <i data-lucide="move" class="w-7 h-7 text-[#64748B] mb-2"></i>
-              <p class="text-xs font-bold text-[#1F2937]">Mode Posisi Bebas</p>
-              <p class="text-[10.5px] text-[#64748B] mt-0.5">Klik <strong>+ Foto Bebas</strong> atau tarik foto ke sini untuk meletakkan &amp; menggeser foto di mana saja.</p>
-              <button type="button" onclick="document.getElementById('input-free-photo').click()" class="mt-2.5 px-3 py-1.5 rounded-[7px] bg-[#14161A] text-white text-[11px] font-semibold">+ Unggah Foto Bebas</button>
-            ` : ''}
-          </div>
+          <div ${interactive ? 'ondragover="handleCanvasDragOver(event)" ondragleave="handleCanvasDragLeave(event)" ondrop="handleCanvasDrop(event)"' : ''} class="w-full h-full bg-white"></div>
         `;
       } else if (s.layout === 'table') {
         if (s.tableData && s.tableData.headers.length) {
@@ -1752,11 +2034,15 @@
       } else {
         ensureSlideIntegrity(s);
         const count = getSlotCount(s.layout);
+        const rows = Math.max(1, Math.min(3, parseInt(s.rows || 1, 10)));
+        const colsPerRow = Math.max(1, Math.ceil(count / rows));
         const gridColsMap = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4', 5: 'grid-cols-5', 6: 'grid-cols-6' };
-        const gridCols = gridColsMap[count] || 'grid-cols-3';
-        const gapCls = count >= 5 ? 'gap-1.5 sm:gap-2' : 'gap-2.5 sm:gap-3.5';
+        const gridRowsMap = { 1: 'grid-rows-1', 2: 'grid-rows-2', 3: 'grid-rows-3' };
+        const gridCols = gridColsMap[colsPerRow] || 'grid-cols-3';
+        const gridRows = gridRowsMap[rows] || 'grid-rows-1';
+        const gapCls = (colsPerRow >= 4 || rows >= 2) ? 'gap-1.5 sm:gap-2' : 'gap-2.5 sm:gap-3.5';
         contentHtml = `
-          <div class="w-full h-full grid ${gridCols} ${gapCls}">
+          <div class="w-full h-full grid ${gridCols} ${gridRows} ${gapCls}">
             ${Array.from({ length: count }).map((_, idx) => {
               const sl = s.slots[idx] || { img: null, caption: '', rotation: 0 };
               const dndAttrs = interactive
@@ -1776,6 +2062,7 @@
                       <div class="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 flex items-center gap-1 transition">
                         <button type="button" onclick="triggerSlotUpload(${idx})" class="px-1.5 py-0.5 rounded bg-[#14161A]/85 text-white text-[9px] font-semibold">Ganti</button>
                         <button type="button" onclick="openCollageDetailModal(${idx})" class="px-1.5 py-0.5 rounded bg-[#14161A]/85 text-white text-[9px] font-semibold">Kolase</button>
+                        <button type="button" onclick="openCropForSlot(${idx})" class="px-1.5 py-0.5 rounded bg-[#14161A]/85 text-white text-[9px] font-semibold" title="Crop Foto">Crop</button>
                         <button type="button" onclick="rotateSlotPhoto(${idx})" class="px-1.5 py-0.5 rounded bg-[#14161A]/85 text-white text-[9px] font-semibold" title="Putar 90°">↻</button>
                         <button type="button" onclick="clearSlotPhoto(${idx})" class="px-1.5 py-0.5 rounded bg-red-600/90 text-white text-[9px] font-semibold">×</button>
                       </div>
@@ -1806,26 +2093,72 @@
         `;
       }
 
-      return `
-        <div class="w-full h-full flex flex-col bg-white text-[#14161A] px-3 sm:px-5 py-2.5 sm:py-3.5">
-          <!-- Header Korporat -->
-          <div class="flex items-center justify-between gap-2 pb-1.5 border-b-[3px] border-[#336699] shrink-0">
-            <div class="shrink-0">${leftBrand}</div>
-            ${interactive
-              ? `<input type="text" value="${escapeHtml(s.title || 'TRAINING PROJECT')}" oninput="updateActiveTitle(this.value)" class="w-full min-w-0 bg-transparent text-sm sm:text-[22px] font-extrabold tracking-wide text-[#E27A2E] text-center outline-none focus:bg-[#F3F4F6] rounded px-1" />`
-              : `<p class="text-sm sm:text-[22px] font-extrabold tracking-wide text-[#E27A2E] text-center truncate">${escapeHtml(s.title || 'TRAINING PROJECT')}</p>`
-            }
-            <div class="shrink-0">${rightBrand}</div>
-          </div>
+      const slideWidthPt = Math.max(400, slideSize.cx / 12700);
+      const ptToCqw = 100 / slideWidthPt;
+      const origLayerHtml = (Array.isArray(s.origElements) && s.origElements.length && !s.isCloned)
+        ? `<div class="absolute inset-0 pointer-events-none z-[5]">
+            ${s.origElements.map(el => {
+              const boxSt = `left:${el.xPct}%;top:${el.yPct}%;width:${el.wPct}%;height:${el.hPct}%;`;
+              if (el.kind === 'pic') {
+                return `<div class="absolute flex items-center justify-center" style="${boxSt}"><img src="${el.dataUrl}" class="w-full h-full object-contain" alt="" /></div>`;
+              }
+              if (el.kind === 'table' && Array.isArray(el.rowsData)) {
+                const tblRows = el.rowsData.map(row => `<tr>${row.map(c =>
+                  `<td style="background:${c.fill || 'transparent'};color:${c.tcColor || '#14161A'};font-weight:${c.bold ? '700' : '400'};border:1px solid #CBD5E1;padding:0.25cqw 0.4cqw;font-size:${(7.5 * ptToCqw).toFixed(3)}cqw;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.text)}</td>`
+                ).join('')}</tr>`).join('');
+                return `<div class="absolute overflow-hidden" style="${boxSt}"><table style="width:100%;height:100%;border-collapse:collapse;table-layout:fixed;">${tblRows}</table></div>`;
+              }
+              if (el.kind === 'chart' && Array.isArray(el.seriesList)) {
+                const allVals = el.seriesList.flatMap(sr => sr.vals);
+                const maxV = Math.max(1, ...allVals);
+                const minV = Math.min(0, ...allVals);
+                const span = Math.max(1, maxV - minV);
+                const palette = ['#2563EB', '#DC2626', '#16A34A', '#D97706'];
+                const svgLines = el.seriesList.map((sr, si) => {
+                  const clr = sr.clr || palette[si % palette.length];
+                  const n = Math.max(1, sr.vals.length);
+                  const pts = sr.vals.map((v, vi) => {
+                    const px = n === 1 ? 150 : 18 + (vi / (n - 1)) * 264;
+                    const py = 115 - ((v - minV) / span) * 90;
+                    return `${px.toFixed(1)},${py.toFixed(1)}`;
+                  }).join(' ');
+                  const dots = sr.vals.map((v, vi) => {
+                    const px = n === 1 ? 150 : 18 + (vi / (n - 1)) * 264;
+                    const py = 115 - ((v - minV) / span) * 90;
+                    return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="${clr}"/>`;
+                  }).join('');
+                  return `<polyline fill="none" stroke="${clr}" stroke-width="2" points="${pts}"/>${dots}`;
+                }).join('');
+                return `<div class="absolute flex flex-col overflow-hidden bg-white/90" style="${boxSt}">
+                  ${el.title ? `<p style="font-size:${(11 * ptToCqw).toFixed(3)}cqw;font-weight:700;text-align:center;color:#14161A;line-height:1.1;">${escapeHtml(el.title)}</p>` : ''}
+                  <svg viewBox="0 0 300 130" class="w-full flex-1 min-h-0" preserveAspectRatio="none">${svgLines}</svg>
+                </div>`;
+              }
+              if (el.kind === 'richText') {
+                const bgSt = el.bgColor ? `background:${el.bgColor};` : '';
+                const bdrSt = el.borderColor ? `border:1px solid ${el.borderColor};` : '';
+                const pHtml = (el.paras || []).map(p =>
+                  `<div style="text-align:${p.algn};line-height:1.18;">${p.runs.map(r =>
+                    `<span style="font-size:${(r.szPt * ptToCqw).toFixed(3)}cqw;font-weight:${r.b ? '700' : '400'};color:${r.c};">${escapeHtml(r.t)}</span>`
+                  ).join('')}</div>`
+                ).join('');
+                return `<div class="absolute overflow-hidden px-[0.5cqw] py-[0.3cqw]" style="${boxSt}${bgSt}${bdrSt}">${pHtml}</div>`;
+              }
+              return '';
+            }).join('')}
+          </div>`
+        : '';
 
-          <!-- Baris Subjudul Area -->
-          <div class="flex items-center gap-1.5 py-1.5 sm:py-2 shrink-0">
-            <span class="text-[#D92B4B] text-[10px] sm:text-xs shrink-0">▶</span>
-            ${interactive
-              ? `<input type="text" value="${escapeHtml(s.subtitle)}" oninput="updateActiveSubtitle(this.value)" class="w-full bg-transparent text-[11px] sm:text-[14px] font-bold text-[#14161A] outline-none focus:bg-[#F3F4F6] rounded px-1" />`
-              : `<p class="text-[11px] sm:text-[14px] font-bold text-[#14161A] truncate">${escapeHtml(s.subtitle)}</p>`
-            }
-          </div>
+      return `
+        <div class="w-full h-full flex flex-col bg-white text-[#14161A] px-3 sm:px-5 py-2.5 sm:py-3.5 relative">
+          ${origLayerHtml}
+          ${isLockedView ? `
+            <!-- Header Template Terkunci (Hanya Logo OT, Logo TWAM & Garis Biru — Tanpa Teks) -->
+            <div class="flex items-center justify-between gap-2 pb-1.5 mb-2 border-b-[3px] border-[#4A7DBA] shrink-0">
+              <div class="shrink-0">${leftBrand}</div>
+              <div class="shrink-0">${rightBrand}</div>
+            </div>
+          ` : ''}
 
           <!-- Area Kolom & Slot Foto + Text Box Overlay -->
           <div class="flex-1 min-h-0 relative">
@@ -1924,16 +2257,59 @@
       showToast('Draft direset ke 11 slide standar.', 'info');
     }
 
+    async function deleteAllSlidesToBlank() {
+      await dbDelete('template_buffer');
+      await dbDelete('template_filename');
+      localStorage.setItem('scandia_template_unlocked', '1');
+      templateBuffer = null;
+      templateFilename = '';
+      headerAssets = [];
+      extractedOTLogoUrl = '';
+      extractedTWAMLogoUrl = '';
+      slides = [{
+        uid: 'blank_' + Date.now(),
+        sourceSlideNum: 1,
+        isCloned: false,
+        title: '',
+        subtitle: 'Slide 1',
+        origSubNodeIdx: -1,
+        origSubText: '',
+        layout: 'free',
+        rows: 1,
+        slots: [0, 1, 2].map(() => ({ img: null, caption: '', rotation: 0, isOriginalContent: false })),
+        textBoxes: [],
+        freePhotos: [],
+        tableData: null
+      }];
+      activeSlideIdx = 0;
+      selectedTBId = null;
+      selectedFPId = null;
+      selectedFPIds = [];
+      renderAll(true);
+      showToast('Semua slide dihapus! Tersisa 1 slide putih polos.', 'info');
+    }
+
     // =========================================================================
     // 7B. FITUR JUMLAH KOLOM DINAMIS & TEXT BOX INTERAKTIF
     // =========================================================================
     let selectedTBId = null;
 
     function syncColumnPillsUI() {
-      const lay = slides[activeSlideIdx]?.layout || '3';
+      const s = slides[activeSlideIdx];
+      const lay = s?.layout || '3';
       document.querySelectorAll('#slide-col-pills button[data-col]').forEach(btn => {
         btn.classList.toggle('col-pill-active', btn.getAttribute('data-col') === lay);
       });
+      const sel = document.getElementById('slide-col-select');
+      if (sel) sel.value = lay;
+      const rSel = document.getElementById('slide-row-select');
+      if (rSel) rSel.value = String(s?.rows || 1);
+    }
+
+    function setActiveSlideRows(val) {
+      const s = slides[activeSlideIdx];
+      s.rows = Math.max(1, Math.min(3, parseInt(val, 10) || 1));
+      renderAll(true);
     }
 
     function syncTargetSlotSelects() {
@@ -2024,6 +2400,8 @@
         const b = document.getElementById('tb-btn-' + a);
         if (b) b.classList.toggle('col-pill-active', (tb.align || 'left') === a);
       });
+      const shSel = document.getElementById('tb-shape-select');
+      if (shSel) shSel.value = tb.shape || 'rect';
       document.getElementById('tb-color-input').value = tb.color && tb.color.startsWith('#') ? tb.color : '#14161A';
       document.getElementById('tb-bg-input').value = tb.bgColor && tb.bgColor.startsWith('#') ? tb.bgColor : '#FFFFFF';
     }
@@ -2053,6 +2431,27 @@
       if (!tb) return;
       tb.align = align;
       renderAll(true);
+    }
+
+    function setSelectedTBShape(shape) {
+      const tb = getSelectedTB();
+      if (!tb) return;
+      tb.shape = shape;
+      if (shape !== 'rect' && (!tb.bgColor || tb.bgColor === 'transparent')) {
+        tb.bgColor = '#EFF6FF';
+        tb.borderColor = '#336699';
+      }
+      renderAll(true);
+    }
+
+    function getTBShapeStyle(tb) {
+      const sh = tb.shape || 'rect';
+      if (sh === 'roundRect') return 'border-radius:14px;';
+      if (sh === 'pill') return 'border-radius:9999px;padding-left:14px;padding-right:14px;';
+      if (sh === 'ellipse') return 'border-radius:50%;padding:12px;';
+      if (sh === 'arrow') return 'clip-path:polygon(0% 0%,86% 0%,100% 50%,86% 100%,0% 100%);padding-right:16%;border-radius:0;';
+      if (sh === 'callout') return 'border-radius:12px;border-left:5px solid #2563EB !important;';
+      return 'border-radius:6px;';
     }
 
     function setSelectedTBColor(color) {
@@ -2166,7 +2565,7 @@
           const isSel = interactive && tb.id === selectedTBId;
           const bg = tb.bgColor === 'transparent' ? 'transparent' : (tb.bgColor || '#FFFFFF');
           const bdr = tb.bgColor === 'transparent' ? '1px dashed rgba(59,130,246,0.45)' : `1px solid ${tb.borderColor || '#94A3B8'}`;
-          const styleStr = `left:${tb.xPct}%;top:${tb.yPct}%;width:${tb.wPct}%;height:${tb.hPct}%;background:${bg};border:${interactive ? bdr : (tb.bgColor === 'transparent' ? 'none' : bdr)};`;
+          const styleStr = `left:${tb.xPct}%;top:${tb.yPct}%;width:${tb.wPct}%;height:${tb.hPct}%;background:${bg};border:${interactive ? bdr : (tb.bgColor === 'transparent' ? 'none' : bdr)};${getTBShapeStyle(tb)}`;
           const textStyle = `font-size:${Math.max(8, Math.round((tb.fontSize || 13) * 0.85))}px;font-weight:${tb.bold ? '700' : '400'};font-style:${tb.italic ? 'italic' : 'normal'};text-align:${tb.align || 'left'};color:${tb.color || '#14161A'};`;
           if (interactive) {
             return `
@@ -2190,6 +2589,7 @@
     // 7C. FITUR GESER POSISI KOLOM & FOTO BEBAS (DRAG & RESIZE)
     // =========================================================================
     let selectedFPId = null;
+    let selectedFPIds = [];
 
     function moveColumnSlot(idx, dir) {
       const s = slides[activeSlideIdx];
@@ -2239,13 +2639,75 @@
     function selectFreePhoto(id, e) {
       if (e) e.stopPropagation();
       selectedTBId = null;
-      selectedFPId = id;
+      if (e && (e.shiftKey || e.ctrlKey || e.metaKey)) {
+        if (selectedFPIds.includes(id)) {
+          selectedFPIds = selectedFPIds.filter(x => x !== id);
+          selectedFPId = selectedFPIds[selectedFPIds.length - 1] || null;
+        } else {
+          selectedFPIds.push(id);
+          selectedFPId = id;
+        }
+      } else {
+        if (!selectedFPIds.includes(id) || selectedFPIds.length <= 1) {
+          selectedFPIds = [id];
+        }
+        selectedFPId = id;
+      }
       document.querySelectorAll('.tb-box').forEach(el => el.classList.remove('tb-selected'));
       document.querySelectorAll('.fp-box').forEach(el => {
-        el.classList.toggle('fp-selected', el.getAttribute('data-fp-id') === id);
+        el.classList.toggle('fp-selected', selectedFPIds.includes(el.getAttribute('data-fp-id')));
       });
       syncTextBoxToolbarUI();
       syncFreePhotoToolbarUI();
+    }
+
+    function toggleFPCheck(id, e) {
+      if (e) e.stopPropagation();
+      selectedTBId = null;
+      if (selectedFPIds.includes(id)) {
+        selectedFPIds = selectedFPIds.filter(x => x !== id);
+        if (selectedFPId === id) selectedFPId = selectedFPIds[0] || null;
+      } else {
+        selectedFPIds.push(id);
+        selectedFPId = id;
+      }
+      document.querySelectorAll('.fp-box').forEach(el => {
+        el.classList.toggle('fp-selected', selectedFPIds.includes(el.getAttribute('data-fp-id')));
+      });
+      syncFreePhotoToolbarUI();
+    }
+
+    function selectAllFreePhotos() {
+      const s = slides[activeSlideIdx];
+      ensureSlideIntegrity(s);
+      if (!s.freePhotos.length) return;
+      if (selectedFPIds.length === s.freePhotos.length) {
+        selectedFPIds = selectedFPId ? [selectedFPId] : [s.freePhotos[0].id];
+      } else {
+        selectedFPIds = s.freePhotos.map(p => p.id);
+        selectedFPId = selectedFPIds[0];
+      }
+      document.querySelectorAll('.fp-box').forEach(el => {
+        el.classList.toggle('fp-selected', selectedFPIds.includes(el.getAttribute('data-fp-id')));
+      });
+      syncFreePhotoToolbarUI();
+    }
+
+    function scaleSelectedFPs(factor) {
+      const s = slides[activeSlideIdx];
+      ensureSlideIntegrity(s);
+      const ids = selectedFPIds.length ? selectedFPIds : (selectedFPId ? [selectedFPId] : []);
+      if (!ids.length) return;
+      s.freePhotos.forEach(fp => {
+        if (!ids.includes(fp.id)) return;
+        const cx = fp.xPct + fp.wPct / 2;
+        const cy = fp.yPct + fp.hPct / 2;
+        fp.wPct = Math.max(8, Math.min(100, fp.wPct * factor));
+        fp.hPct = Math.max(8, Math.min(100, fp.hPct * factor));
+        fp.xPct = Math.max(0, Math.min(100 - fp.wPct, cx - fp.wPct / 2));
+        fp.yPct = Math.max(0, Math.min(100 - fp.hPct, cy - fp.hPct / 2));
+      });
+      renderAll(true);
     }
 
     function syncFreePhotoToolbarUI() {
@@ -2258,7 +2720,7 @@
         if (s.textBoxes.length) parts.push(`${s.textBoxes.length} Text Box`);
         badge.innerHTML = parts.length
           ? `<span class="px-2 py-0.5 rounded-full bg-[#252932] text-main font-semibold">${parts.join(' • ')}</span>`
-          : `<span>Siap edit bebas</span>`;
+          : ``;
       }
       const bar = document.getElementById('photo-format-bar');
       const fp = getSelectedFP();
@@ -2268,6 +2730,8 @@
         return;
       }
       bar.classList.remove('hidden');
+      const lbl = document.getElementById('fp-bar-label');
+      if (lbl) lbl.textContent = selectedFPIds.length > 1 ? `${selectedFPIds.length} Foto Terpilih:` : 'Foto Bebas:';
       const fitBtn = document.getElementById('fp-btn-fit');
       if (fitBtn) fitBtn.textContent = fp.fit === 'cover' ? 'Mode: Penuh' : 'Mode: Utuh';
     }
@@ -2385,12 +2849,12 @@
           const isSel = interactive && fp.id === selectedFPId;
           const fitCls = fp.fit === 'cover' ? 'object-cover w-full h-full' : 'object-contain max-w-full max-h-full';
           const styleStr = `left:${fp.xPct}%;top:${fp.yPct}%;width:${fp.wPct}%;height:${fp.hPct}%;`;
+          const isChecked = interactive && selectedFPIds.includes(fp.id);
           if (interactive) {
             return `
-              <div data-fp-id="${fp.id}" onclick="selectFreePhoto('${fp.id}', event)" class="fp-box pointer-events-auto flex items-center justify-center bg-white/85 border border-[#CBD5E1] p-0.5 ${isSel ? 'fp-selected' : ''}" style="${styleStr}">
-                <div onpointerdown="startFPDrag(event, '${fp.id}')" class="tb-drag-handle">
-                  <span>⋮⋮ Geser Foto</span>
-                </div>
+              <div data-fp-id="${fp.id}" onpointerdown="startFPDrag(event, '${fp.id}')" onclick="selectFreePhoto('${fp.id}', event)" class="fp-box pointer-events-auto flex items-center justify-center bg-white/85 border border-[#CBD5E1] p-0.5 ${isChecked ? 'fp-selected' : ''}" style="${styleStr}">
+                <button type="button" onpointerdown="event.stopPropagation()" onclick="toggleFPCheck('${fp.id}', event)" class="absolute top-1 left-1 w-4 h-4 rounded-xs text-[9px] font-bold flex items-center justify-center border ${isChecked ? 'bg-[#10B981] border-[#10B981] text-white' : 'bg-white/90 border-[#94A3B8] text-transparent hover:border-[#10B981]'}" title="Pilih / Multi-pilih foto">✓</button>
+                <div class="fp-center-grip"><i data-lucide="move" class="w-3.5 h-3.5"></i></div>
                 <img src="${fp.img}" class="${fitCls} pointer-events-none select-none" style="transform:rotate(${fp.rotation || 0}deg);" alt="Foto Bebas" />
                 <div onpointerdown="startFPResize(event, '${fp.id}')" class="tb-resize-handle" title="Ubah Ukuran"></div>
               </div>
@@ -2403,6 +2867,135 @@
           `;
         }).join('')}
       </div>`;
+    }
+
+    // =========================================================================
+    // 7D. FITUR CROP FOTO INTERAKTIF
+    // =========================================================================
+    let cropTarget = null; // { type: 'slot', idx } | { type: 'free', id }
+    let cropImgNatural = { w: 1, h: 1 };
+    let cropBox = { x: 10, y: 10, w: 80, h: 80 }; // % of displayed image
+    let cropAspect = 0;
+
+    function openCropForSlot(idx) {
+      const sl = slides[activeSlideIdx]?.slots?.[idx];
+      if (!sl || !sl.img) return;
+      cropTarget = { type: 'slot', idx };
+      openCropModalWithSrc(sl.img);
+    }
+
+    function openCropForSelectedFP() {
+      const fp = getSelectedFP();
+      if (!fp) return;
+      cropTarget = { type: 'free', id: fp.id };
+      openCropModalWithSrc(fp.img);
+    }
+
+    function openCropModalWithSrc(src) {
+      cropAspect = 0;
+      cropBox = { x: 10, y: 10, w: 80, h: 80 };
+      const imgEl = document.getElementById('crop-source-img');
+      imgEl.onload = () => {
+        cropImgNatural = { w: imgEl.naturalWidth || 1, h: imgEl.naturalHeight || 1 };
+        updateCropRectUI();
+      };
+      imgEl.src = src;
+      openModal('modal-crop');
+    }
+
+    function resetCropBox() {
+      cropBox = { x: 0, y: 0, w: 100, h: 100 };
+      updateCropRectUI();
+    }
+
+    function setCropAspect(ratio) {
+      cropAspect = ratio;
+      if (ratio > 0) {
+        const imgEl = document.getElementById('crop-source-img');
+        const rw = imgEl.clientWidth || 1, rh = imgEl.clientHeight || 1;
+        const targetH = (cropBox.w / 100 * rw / ratio) / rh * 100;
+        if (cropBox.y + targetH <= 100) {
+          cropBox.h = Math.max(15, targetH);
+        } else {
+          cropBox.h = 100 - cropBox.y;
+          cropBox.w = Math.min(100 - cropBox.x, (cropBox.h / 100 * rh * ratio) / rw * 100);
+        }
+        updateCropRectUI();
+      }
+    }
+
+    function updateCropRectUI() {
+      const imgEl = document.getElementById('crop-source-img');
+      const rectEl = document.getElementById('crop-rect');
+      if (!imgEl || !rectEl) return;
+      const offL = imgEl.offsetLeft, offT = imgEl.offsetTop;
+      const iw = imgEl.clientWidth || 1, ih = imgEl.clientHeight || 1;
+      rectEl.style.left = (offL + (cropBox.x / 100) * iw) + 'px';
+      rectEl.style.top = (offT + (cropBox.y / 100) * ih) + 'px';
+      rectEl.style.width = ((cropBox.w / 100) * iw) + 'px';
+      rectEl.style.height = ((cropBox.h / 100) * ih) + 'px';
+    }
+
+    function startCropDrag(e) {
+      e.preventDefault();
+      const imgEl = document.getElementById('crop-source-img');
+      const iw = imgEl.clientWidth || 1, ih = imgEl.clientHeight || 1;
+      const sx = e.clientX, sy = e.clientY;
+      const ox = cropBox.x, oy = cropBox.y;
+      const onMove = (ev) => {
+        cropBox.x = Math.max(0, Math.min(100 - cropBox.w, ox + ((ev.clientX - sx) / iw) * 100));
+        cropBox.y = Math.max(0, Math.min(100 - cropBox.h, oy + ((ev.clientY - sy) / ih) * 100));
+        updateCropRectUI();
+      };
+      const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    }
+
+    function startCropResize(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const imgEl = document.getElementById('crop-source-img');
+      const iw = imgEl.clientWidth || 1, ih = imgEl.clientHeight || 1;
+      const sx = e.clientX, sy = e.clientY;
+      const ow = cropBox.w, oh = cropBox.h;
+      const onMove = (ev) => {
+        let nw = Math.max(10, Math.min(100 - cropBox.x, ow + ((ev.clientX - sx) / iw) * 100));
+        let nh = Math.max(10, Math.min(100 - cropBox.y, oh + ((ev.clientY - sy) / ih) * 100));
+        if (cropAspect > 0) {
+          nh = Math.min(100 - cropBox.y, ((nw / 100 * iw) / cropAspect) / ih * 100);
+        }
+        cropBox.w = nw;
+        cropBox.h = nh;
+        updateCropRectUI();
+      };
+      const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    }
+
+    function applyCropResult() {
+      const imgEl = document.getElementById('crop-source-img');
+      if (!imgEl || !cropTarget) return;
+      const sx = Math.round((cropBox.x / 100) * cropImgNatural.w);
+      const sy = Math.round((cropBox.y / 100) * cropImgNatural.h);
+      const sw = Math.max(10, Math.round((cropBox.w / 100) * cropImgNatural.w));
+      const sh = Math.max(10, Math.round((cropBox.h / 100) * cropImgNatural.h));
+      const c = document.createElement('canvas');
+      c.width = sw; c.height = sh;
+      c.getContext('2d').drawImage(imgEl, sx, sy, sw, sh, 0, 0, sw, sh);
+      const croppedUrl = c.toDataURL('image/png', 0.95);
+      const s = slides[activeSlideIdx];
+      if (cropTarget.type === 'slot') {
+        s.slots[cropTarget.idx].img = croppedUrl;
+        s.slots[cropTarget.idx].isOriginalContent = false;
+      } else {
+        const fp = s.freePhotos.find(p => p.id === cropTarget.id);
+        if (fp) fp.img = croppedUrl;
+      }
+      closeModal('modal-crop');
+      renderAll(true);
+      showToast('Foto berhasil di-crop!');
     }
 
     function handleCanvasDragOver(e) {
@@ -3141,16 +3734,7 @@
             if (s.origSubNodeIdx >= 0 && tNodes[s.origSubNodeIdx] && s.subtitle !== s.origSubText) {
               tNodes[s.origSubNodeIdx].textContent = s.subtitle;
             }
-          } else {
-            // Template background bersih (seperti TRAINING PROJECT STORE BOTANIbbb.pptx): sisipkan Judul & Subjudul
-            const hdrX = Math.round(W * 0.20), hdrY = Math.round(H * 0.025), hdrW = Math.round(W * 0.56), hdrH = Math.round(H * 0.08);
-            const hdrXml = `<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="${61000 + i}" name="Header_Title"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${hdrX}" y="${hdrY}"/><a:ext cx="${hdrW}" cy="${hdrH}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr anchor="ctr" wrap="square"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="id-ID" sz="2000" b="1"><a:solidFill><a:srgbClr val="E27A2E"/></a:solidFill></a:rPr><a:t>${escapeXml(s.title || 'TRAINING PROJECT')}</a:t></a:r></a:p></p:txBody></p:sp>`;
-            spTree.appendChild(slideDoc.importNode(parser.parseFromString(hdrXml, 'application/xml').documentElement, true));
-
-            const subX = Math.round(W * 0.04), subY = Math.round(H * 0.132), subW = Math.round(W * 0.92), subH = Math.round(H * 0.055);
-            const subXml = `<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="${62000 + i}" name="Sub_Title"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${subX}" y="${subY}"/><a:ext cx="${subW}" cy="${subH}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr anchor="ctr" wrap="square"/><a:lstStyle/><a:p><a:r><a:rPr lang="id-ID" sz="1300" b="1"><a:solidFill><a:srgbClr val="D92B4B"/></a:solidFill></a:rPr><a:t>▶ </a:t></a:r><a:r><a:rPr lang="id-ID" sz="1300" b="1"><a:solidFill><a:srgbClr val="14161A"/></a:solidFill></a:rPr><a:t>${escapeXml(s.subtitle || '')}</a:t></a:r></a:p></p:txBody></p:sp>`;
-            spTree.appendChild(slideDoc.importNode(parser.parseFromString(subXml, 'application/xml').documentElement, true));
-          }
+          } // Template bersih terkunci: hanya logo & garis dari master/layout tanpa teks tambahan
 
           const marginX = Math.round(W * 0.04);
           const topY = Math.round(H * 0.205);
@@ -3172,15 +3756,22 @@
             spTree.appendChild(slideDoc.importNode(parser.parseFromString(tblXml, 'application/xml').documentElement, true));
           } else {
             const count = getSlotCount(s.layout);
-            const cellW = Math.round((areaW - gapX * (count - 1)) / count);
+            const rows = Math.max(1, Math.min(3, parseInt(s.rows || 1, 10)));
+            const colsPerRow = Math.max(1, Math.ceil(count / rows));
+            const cellW = Math.round((areaW - gapX * (colsPerRow - 1)) / colsPerRow);
+            const gapY = Math.round(H * 0.02);
+            const cellH = Math.round((areaH - gapY * (rows - 1)) / rows);
             for (let k = 0; k < count; k++) {
               const sl = s.slots[k];
               if (!sl || (!sl.img && !sl.caption)) continue;
               if (sl.isOriginalContent && !s.isCloned && !sl.caption) continue;
-              const cx = marginX + k * (cellW + gapX);
+              const colIdx = k % colsPerRow;
+              const rowIdx = Math.floor(k / colsPerRow);
+              const cx = marginX + colIdx * (cellW + gapX);
+              const cyBase = topY + rowIdx * (cellH + gapY);
               const shapeId = 72000 + i * 30 + k * 2;
               const hasCap = !!(sl.caption && sl.caption.trim());
-              const maxImgH = hasCap ? Math.round(areaH * 0.78) : areaH;
+              const maxImgH = hasCap ? Math.round(cellH * 0.78) : cellH;
 
               if (sl.img && (!sl.isOriginalContent || s.isCloned)) {
                 const rotUrl = await rotatePngDataURL(sl.img, sl.rotation || 0);
@@ -3197,15 +3788,15 @@
                 const sc = Math.min(cellW / dims.w, maxImgH / dims.h);
                 const fw = Math.round(dims.w * sc), fh = Math.round(dims.h * sc);
                 const ox = cx + Math.round((cellW - fw) / 2);
-                const oy = topY + Math.round((maxImgH - fh) / 2);
+                const oy = cyBase + Math.round((maxImgH - fh) / 2);
 
                 const picXml = `<p:pic xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:nvPicPr><p:cNvPr id="${shapeId}" name="${escapeXml(mName)}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${ox}" y="${oy}"/><a:ext cx="${fw}" cy="${fh}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
                 spTree.appendChild(slideDoc.importNode(parser.parseFromString(picXml, 'application/xml').documentElement, true));
               }
 
               if (hasCap) {
-                const capY = topY + maxImgH + Math.round(H * 0.015);
-                const capH = Math.max(220000, areaH - maxImgH - Math.round(H * 0.015));
+                const capY = cyBase + maxImgH + Math.round(H * 0.01);
+                const capH = Math.max(180000, cellH - maxImgH - Math.round(H * 0.01));
                 const capXml = `<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="${shapeId + 1}" name="Cap_${k + 1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${cx}" y="${capY}"/><a:ext cx="${cellW}" cy="${capH}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="30000" tIns="20000" rIns="30000" bIns="20000"/><a:lstStyle/><a:p><a:r><a:rPr lang="id-ID" sz="1000"><a:solidFill><a:srgbClr val="1F2937"/></a:solidFill></a:rPr><a:t>${escapeXml(sl.caption.trim())}</a:t></a:r></a:p></p:txBody></p:sp>`;
                 spTree.appendChild(slideDoc.importNode(parser.parseFromString(capXml, 'application/xml').documentElement, true));
               }
@@ -3259,7 +3850,7 @@
               ).join('');
               const fillXml = hasBg ? `<a:solidFill><a:srgbClr val="${hexBg}"/></a:solidFill>` : `<a:noFill/>`;
               const lnXml = (hasBg && hexBdr) ? `<a:ln w="12700"><a:solidFill><a:srgbClr val="${hexBdr}"/></a:solidFill></a:ln>` : `<a:ln><a:noFill/></a:ln>`;
-              const tbXml = `<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="${tbId}" name="TextBox_${tbi + 1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${tbX}" y="${tbY}"/><a:ext cx="${tbW}" cy="${tbH}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${fillXml}${lnXml}</p:spPr><p:txBody><a:bodyPr wrap="square" lIns="50000" tIns="40000" rIns="50000" bIns="40000"/><a:lstStyle/>${paras}</p:txBody></p:sp>`;
+              const tbXml = `<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="${tbId}" name="TextBox_${tbi + 1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${tbX}" y="${tbY}"/><a:ext cx="${tbW}" cy="${tbH}"/></a:xfrm><a:prstGeom prst="${({rect:'rect',roundRect:'roundRect',pill:'roundRect',ellipse:'ellipse',arrow:'rightArrow',callout:'wedgeRoundRectCallout'}[tb.shape||'rect']||'rect')}"><a:avLst/></a:prstGeom>${fillXml}${lnXml}</p:spPr><p:txBody><a:bodyPr wrap="square" lIns="50000" tIns="40000" rIns="50000" bIns="40000"/><a:lstStyle/>${paras}</p:txBody></p:sp>`;
               spTree.appendChild(slideDoc.importNode(parser.parseFromString(tbXml, 'application/xml').documentElement, true));
             }
           }
@@ -3315,11 +3906,7 @@
           const slide = pptx.addSlide();
           slide.background = { color: 'FFFFFF' };
 
-          // Header TRAINING PROJECT + garis biru
-          slide.addText(s.title || 'TRAINING PROJECT', { x: 2.0, y: 0.18, w: 9.33, h: 0.55, align: 'center', fontFace: 'Arial', fontSize: 22, bold: true, color: 'E27A2E' });
-          slide.addText('TOGETHER\nwe achieve more', { x: 11.1, y: 0.15, w: 1.9, h: 0.6, align: 'right', fontFace: 'Arial', fontSize: 10, bold: true, color: 'B91C1C' });
-          slide.addShape(pptx.ShapeType.rect, { x: 0.4, y: 0.85, w: 12.53, h: 0.04, fill: { color: '336699' } });
-          slide.addText(`▶  ${s.subtitle}`, { x: 0.4, y: 0.98, w: 12.53, h: 0.4, fontFace: 'Arial', fontSize: 14, bold: true, color: '14161A' });
+          // Mode Putih Polos (Kunci Template Dilepas): tanpa logo, garis, atau teks header
 
           if (s.layout === 'table' && s.tableData?.headers?.length) {
             const td = s.tableData;
@@ -3409,6 +3996,11 @@
       const savedName = await dbGet('template_filename');
       if (savedBuf && savedName) {
         try { await loadLockedTemplate(savedBuf, savedName, false, false); } catch (_) {}
+      } else if (localStorage.getItem('scandia_template_unlocked') === '1') {
+        templateBuffer = null;
+        templateFilename = '';
+        extractedOTLogoUrl = '';
+        extractedTWAMLogoUrl = '';
       } else {
         try {
           await loadLockedTemplate(b64ToArrayBuffer(DEFAULT_LOCKED_TEMPLATE_B64), DEFAULT_TEMPLATE_FILENAME, false, false);
