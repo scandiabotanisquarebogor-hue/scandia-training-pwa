@@ -207,16 +207,14 @@
       position: absolute;
       box-sizing: border-box;
       border-radius: 6px;
+      cursor: move;
+      touch-action: none;
       transition: box-shadow 0.12s ease;
     }
     .tb-box.tb-selected {
       outline: 2px solid #2563EB;
       box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
       z-index: 30 !important;
-    }
-    .tb-box {
-      cursor: move;
-      touch-action: none;
     }
     .tb-resize-handle {
       position: absolute;
@@ -3515,6 +3513,13 @@
               ${renderCroppedHeaderImg(twamSrc, 'Logo TWAM', 'left:77.57%;top:0.23%;width:19.31%;height:10.35%;', extractedTWAMLogoUrl ? extractedTWAMLogoRect : null)}
               <div style="position:absolute;left:0.83%;top:11.62%;width:97.50%;height:0;border-top:clamp(2px, 0.42cqw, 4px) solid #4A7DBA;"></div>
             </div>
+            ${interactive ? `
+              <div class="absolute z-[15] pointer-events-auto flex items-center justify-center" style="left:14.5%;top:1.4%;width:62%;height:9.2%;">
+                <input type="text" value="${escapeHtml(s.headerTitle || '')}" oninput="updateSlideHeaderTitle(this.value)" placeholder="Ketuk untuk Judul Header..." class="w-full h-full bg-transparent text-center font-bold text-[#E67E22] placeholder:text-[#94A3B8]/70 placeholder:font-medium outline-none border border-transparent hover:border-[#93C5FD]/70 focus:border-[#2563EB] focus:bg-white/90 rounded px-1.5" style="font-size:clamp(10px,2.2cqw,18px);" />
+              </div>
+            ` : (s.headerTitle ? `
+              <div class="absolute z-[15] flex items-center justify-center text-center font-bold text-[#E67E22] truncate px-1.5" style="left:14.5%;top:1.4%;width:62%;height:9.2%;font-size:clamp(10px,2.2cqw,18px);">${escapeHtml(s.headerTitle)}</div>
+            ` : '')}
           ` : ''}
 
           <!-- Area Kolom & Slot Foto + Text Box Overlay -->
@@ -3559,8 +3564,12 @@
       ensureSlideIntegrity(s);
       renderAll(true);
     }
-    function updateActiveTitle(val) { slides[activeSlideIdx].title = val; scheduleAutoSave(); }
-    function updateActiveSubtitle(val) { slides[activeSlideIdx].subtitle = val; renderSlideLists(); scheduleAutoSave(); }
+    function updateSlideHeaderTitle(val) {
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      s.headerTitle = val;
+      scheduleAutoSave();
+    }
     function setSlotCaptionAlign(idx, align) {
       const sl = slides[activeSlideIdx]?.slots?.[idx];
       if (!sl) return;
@@ -3968,7 +3977,7 @@
       const box = document.querySelector(`.tb-box[data-tb-id="${id}"]`);
       const ta = box?.querySelector('textarea');
       if (ta && document.activeElement === ta && e.target === ta) {
-        return; // Biarkan ketik / seleksi teks saat sedang mengetik di dalam textarea
+        return;
       }
       e.preventDefault();
       e.stopPropagation();
@@ -3977,6 +3986,7 @@
       const tb = getSelectedTB();
       if (!box || !container || !tb) return;
 
+      try { box.setPointerCapture(e.pointerId); } catch (_) {}
       const rect = container.getBoundingClientRect();
       const startX = e.clientX;
       const startY = e.clientY;
@@ -3985,60 +3995,31 @@
       let moved = false;
 
       const onMove = (ev) => {
-        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
+        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
         moved = true;
         const dxPct = ((ev.clientX - startX) / rect.width) * 100;
         const dyPct = ((ev.clientY - startY) / rect.height) * 100;
         tb.xPct = Math.max(0, Math.min(100 - tb.wPct, origX + dxPct));
-        tb.yPct = Math.max(0, Math.min(100 - tb.hPct, origY + dyPct));
+        tb.yPct = Math.max(-15, Math.min(100 - tb.hPct, origY + dyPct));
         box.style.left = tb.xPct + '%';
         box.style.top = tb.yPct + '%';
       };
       const onUp = () => {
+        try { box.releasePointerCapture(e.pointerId); } catch (_) {}
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
         if (moved) {
           pushHistory();
           scheduleAutoSave();
         } else if (ta) {
+          ta.style.pointerEvents = 'auto';
           ta.focus();
         }
       };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
-    }
-
-    function startTBDrag(e, id) {
-      e.preventDefault();
-      e.stopPropagation();
-      selectTextBox(id, e);
-      const box = document.querySelector(`.tb-box[data-tb-id="${id}"]`);
-      const container = box?.parentElement;
-      const tb = getSelectedTB();
-      if (!box || !container || !tb) return;
-
-      const rect = container.getBoundingClientRect();
-      const startX = e.clientX;
-      const startY = e.clientY;
-      const origX = tb.xPct;
-      const origY = tb.yPct;
-
-      const onMove = (ev) => {
-        const dxPct = ((ev.clientX - startX) / rect.width) * 100;
-        const dyPct = ((ev.clientY - startY) / rect.height) * 100;
-        tb.xPct = Math.max(0, Math.min(100 - tb.wPct, origX + dxPct));
-        tb.yPct = Math.max(0, Math.min(100 - tb.hPct, origY + dyPct));
-        box.style.left = tb.xPct + '%';
-        box.style.top = tb.yPct + '%';
-      };
-      const onUp = () => {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-        pushHistory();
-        scheduleAutoSave();
-      };
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     }
 
     function startTBResize(e, id) {
@@ -4097,8 +4078,8 @@
           const textStyle = `font-size:${Math.max(8, Math.round((tb.fontSize || 13) * 0.85))}px;font-weight:${tb.bold ? '700' : '400'};font-style:${tb.italic ? 'italic' : 'normal'};text-align:${tb.align || 'left'};color:${tb.color || '#14161A'};`;
           if (interactive) {
             return `
-              <div data-tb-id="${tb.id}" onpointerdown="handleTBPointerDown(event, '${tb.id}')" onclick="selectTextBox('${tb.id}', event)" class="tb-box pointer-events-auto p-1.5 flex flex-col ${isSel ? 'tb-selected' : ''}" style="${styleStr}">
-                <textarea onkeydown="handleBulletEnter(event, 'tb', '${tb.id}')" oninput="updateTBText('${tb.id}', this.value)" onfocus="selectTextBox('${tb.id}', event)" class="w-full h-full bg-transparent resize-none outline-none leading-snug" style="${textStyle}">${escapeHtml(tb.text)}</textarea>
+              <div data-tb-id="${tb.id}" onpointerdown="handleTBPointerDown(event, '${tb.id}')" class="tb-box pointer-events-auto p-1.5 flex flex-col ${isSel ? 'tb-selected' : ''}" style="${styleStr}">
+                <textarea onkeydown="handleBulletEnter(event, 'tb', '${tb.id}')" oninput="updateTBText('${tb.id}', this.value)" onfocus="selectTextBox('${tb.id}', event)" onblur="this.style.pointerEvents='none'" class="w-full h-full bg-transparent resize-none outline-none leading-snug" style="pointer-events:none;touch-action:none;${textStyle}">${escapeHtml(tb.text)}</textarea>
                 <div onpointerdown="startTBResize(event, '${tb.id}')" class="tb-resize-handle" title="Ubah Ukuran"></div>
               </div>
             `;
@@ -4303,18 +4284,6 @@
           if (ta) ta.focus();
         });
       }
-    }
-
-    function setSelectedFPCaptionAlign(align) {
-      const s = slides[activeSlideIdx];
-      const fp = getSelectedFP();
-      if (!s || !fp) return;
-      const targetIds = selectedFPIds.length ? selectedFPIds : [fp.id];
-      targetIds.forEach(tid => {
-        const p = s.freePhotos.find(x => x.id === tid);
-        if (p) p.captionAlign = align;
-      });
-      renderAll(true);
     }
 
     function updateFPCaption(id, val) {
@@ -5607,6 +5576,11 @@
               spTree.appendChild(slideDoc.importNode(parser.parseFromString(picXml, 'application/xml').documentElement, true));
             }
           }
+          if (s.headerTitle && s.headerTitle.trim()) {
+            const hx = Math.round(W * 0.145), hy = Math.round(H * 0.014), hw = Math.round(W * 0.62), hh = Math.round(H * 0.092);
+            const hXml = `<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="${90500 + i}" name="HeaderTitle_${i + 1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${hx}" y="${hy}"/><a:ext cx="${hw}" cy="${hh}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr anchor="ctr" wrap="square" lIns="20000" tIns="10000" rIns="20000" bIns="10000"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="id-ID" sz="1800" b="1"><a:solidFill><a:srgbClr val="E67E22"/></a:solidFill></a:rPr><a:t>${escapeXml(s.headerTitle.trim())}</a:t></a:r></a:p></p:txBody></p:sp>`;
+            spTree.appendChild(slideDoc.importNode(parser.parseFromString(hXml, 'application/xml').documentElement, true));
+          }
           if (Array.isArray(s.textBoxes) && s.textBoxes.length) {
             for (let tbi = 0; tbi < s.textBoxes.length; tbi++) {
               const tb = s.textBoxes[tbi];
@@ -5731,6 +5705,13 @@
                 });
               }
             }
+          }
+          if (s.headerTitle && s.headerTitle.trim()) {
+            slide.addText(s.headerTitle.trim(), {
+              x: 1.93, y: 0.10, w: 8.26, h: 0.69,
+              fontFace: 'Arial', fontSize: 18, bold: true,
+              color: 'E67E22', align: 'center', valign: 'middle'
+            });
           }
           if (Array.isArray(s.textBoxes) && s.textBoxes.length) {
             for (const tb of s.textBoxes) {
