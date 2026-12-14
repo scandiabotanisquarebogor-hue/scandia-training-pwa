@@ -3513,13 +3513,22 @@
               ${renderCroppedHeaderImg(twamSrc, 'Logo TWAM', 'left:77.57%;top:0.23%;width:19.31%;height:10.35%;', extractedTWAMLogoUrl ? extractedTWAMLogoRect : null)}
               <div style="position:absolute;left:0.83%;top:11.62%;width:97.50%;height:0;border-top:clamp(2px, 0.42cqw, 4px) solid #4A7DBA;"></div>
             </div>
-            ${interactive ? `
-              <div class="absolute z-[15] pointer-events-auto flex items-center justify-center" style="left:14.5%;top:1.4%;width:62%;height:9.2%;">
-                <input type="text" value="${escapeHtml(s.headerTitle || '')}" oninput="updateSlideHeaderTitle(this.value)" placeholder="Ketuk untuk Judul Header..." class="w-full h-full bg-transparent text-center font-bold text-[#E67E22] placeholder:text-[#94A3B8]/70 placeholder:font-medium outline-none border border-transparent hover:border-[#93C5FD]/70 focus:border-[#2563EB] focus:bg-white/90 rounded px-1.5" style="font-size:clamp(10px,2.2cqw,18px);" />
-              </div>
-            ` : (s.headerTitle ? `
-              <div class="absolute z-[15] flex items-center justify-center text-center font-bold text-[#E67E22] truncate px-1.5" style="left:14.5%;top:1.4%;width:62%;height:9.2%;font-size:clamp(10px,2.2cqw,18px);">${escapeHtml(s.headerTitle)}</div>
-            ` : '')}
+            ${(() => {
+              const hFs = s.headerFontSize || 18;
+              const hBold = s.headerBold !== false;
+              const hItal = !!s.headerItalic;
+              const hAlign = s.headerAlign || 'center';
+              const hCol = s.headerColor || '#E67E22';
+              const hBg = s.headerBg || 'transparent';
+              const hNoBdr = s.headerBorderTransparent !== false;
+              const hStyle = `font-size:clamp(9px,${(hFs * 0.12).toFixed(2)}cqw,${hFs}px);font-weight:${hBold ? '700' : '400'};font-style:${hItal ? 'italic' : 'normal'};text-align:${hAlign};color:${hCol};background:${hBg};${hNoBdr ? 'border:1px solid transparent;' : 'border:1px solid #94A3B8;'}`;
+              if (interactive) {
+                return `<div class="absolute z-[15] pointer-events-auto flex items-center justify-center" style="left:14.5%;top:1.4%;width:62%;height:9.2%;">
+                  <input type="text" value="${escapeHtml(s.headerTitle || '')}" onfocus="focusHeaderTitle(event)" onclick="focusHeaderTitle(event)" oninput="updateSlideHeaderTitle(this.value)" placeholder="Ketuk untuk Judul Header..." class="w-full h-full placeholder:text-[#94A3B8]/70 placeholder:font-medium outline-none hover:border-[#93C5FD]/70 focus:border-[#2563EB] rounded px-1.5" style="${hStyle}" />
+                </div>`;
+              }
+              return s.headerTitle ? `<div class="absolute z-[15] flex items-center justify-center truncate rounded px-1.5" style="left:14.5%;top:1.4%;width:62%;height:9.2%;${hStyle}">${escapeHtml(s.headerTitle)}</div>` : '';
+            })()}
           ` : ''}
 
           <!-- Area Kolom & Slot Foto + Text Box Overlay -->
@@ -3557,7 +3566,7 @@
       scheduleAutoSave();
     }
 
-    function selectSlide(idx) { activeSlideIdx = idx; selectedTBId = null; selectedFPId = null; renderAll(false); }
+    function selectSlide(idx) { activeSlideIdx = idx; selectedTBId = null; selectedFPId = null; editingFPCapId = null; editingHeaderTitle = false; renderAll(false); }
     function setActiveSlideLayout(lay) {
       const s = slides[activeSlideIdx];
       s.layout = lay;
@@ -3742,6 +3751,7 @@
 
     function selectTextBox(id, e) {
       editingFPCapId = null;
+      editingHeaderTitle = false;
       if (e) e.stopPropagation();
       selectedFPId = null;
       document.querySelectorAll('.fp-box').forEach(el => el.classList.remove('fp-selected'));
@@ -3756,6 +3766,7 @@
     }
 
     let editingFPCapId = null;
+    let editingHeaderTitle = false;
 
     function getActiveTextTarget() {
       const s = slides[activeSlideIdx];
@@ -3812,12 +3823,49 @@
           };
         }
       }
+      if (editingHeaderTitle) {
+        return {
+          mode: 'header',
+          obj: s,
+          getFont: () => s.headerFontSize || 18,
+          setFont: (v) => { s.headerFontSize = v; },
+          getBold: () => s.headerBold !== false,
+          setBold: (v) => { s.headerBold = v; },
+          getItalic: () => !!s.headerItalic,
+          setItalic: (v) => { s.headerItalic = v; },
+          getAlign: () => s.headerAlign || 'center',
+          setAlign: (v) => { s.headerAlign = v; },
+          getColor: () => s.headerColor || '#E67E22',
+          setColor: (v) => { s.headerColor = v; },
+          getBg: () => s.headerBg || 'transparent',
+          setBg: (v) => { s.headerBg = v; },
+          getNoBorder: () => s.headerBorderTransparent !== false,
+          setNoBorder: (v) => { s.headerBorderTransparent = v; },
+          getBullet: () => s.headerBullet || '',
+          setBullet: (v) => { s.headerBullet = v; },
+          getText: () => s.headerTitle || '',
+          setText: (v) => { s.headerTitle = v; }
+        };
+      }
       return null;
+    }
+
+    function focusHeaderTitle(e) {
+      if (e) e.stopPropagation();
+      selectedTBId = null;
+      editingFPCapId = null;
+      selectedFPId = null;
+      editingHeaderTitle = true;
+      document.querySelectorAll('.tb-box').forEach(el => el.classList.remove('tb-selected'));
+      document.querySelectorAll('.fp-box').forEach(el => el.classList.remove('fp-selected'));
+      syncTextBoxToolbarUI();
+      syncFreePhotoToolbarUI();
     }
 
     function focusFPCaption(id, e) {
       if (e) e.stopPropagation();
       selectedTBId = null;
+      editingHeaderTitle = false;
       editingFPCapId = id;
       selectedFPId = id;
       if (!selectedFPIds.includes(id)) selectedFPIds = [id];
@@ -3842,7 +3890,7 @@
       }
       bar.classList.remove('hidden');
       const isTB = tgt.mode === 'tb';
-      document.getElementById('tb-mode-label').textContent = isTB ? 'Text Box:' : 'Teks Foto:';
+      document.getElementById('tb-mode-label').textContent = isTB ? 'Text Box:' : (tgt.mode === 'header' ? 'Judul Header:' : 'Teks Foto:');
       document.getElementById('tb-shape-select').classList.toggle('hidden', !isTB);
       document.getElementById('tb-box-actions').classList.toggle('hidden', !isTB);
 
@@ -4145,6 +4193,7 @@
     function selectFreePhoto(id, e) {
       if (e) e.stopPropagation();
       selectedTBId = null;
+      editingHeaderTitle = false;
       if (e && (e.shiftKey || e.ctrlKey || e.metaKey)) {
         if (selectedFPIds.includes(id)) {
           selectedFPIds = selectedFPIds.filter(x => x !== id);
@@ -5578,7 +5627,14 @@
           }
           if (s.headerTitle && s.headerTitle.trim()) {
             const hx = Math.round(W * 0.145), hy = Math.round(H * 0.014), hw = Math.round(W * 0.62), hh = Math.round(H * 0.092);
-            const hXml = `<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="${90500 + i}" name="HeaderTitle_${i + 1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${hx}" y="${hy}"/><a:ext cx="${hw}" cy="${hh}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr anchor="ctr" wrap="square" lIns="20000" tIns="10000" rIns="20000" bIns="10000"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="id-ID" sz="1800" b="1"><a:solidFill><a:srgbClr val="E67E22"/></a:solidFill></a:rPr><a:t>${escapeXml(s.headerTitle.trim())}</a:t></a:r></a:p></p:txBody></p:sp>`;
+            const hCol = (s.headerColor || '#E67E22').replace('#', '').toUpperCase();
+            const hSz = Math.round((s.headerFontSize || 18) * 100);
+            const hBold = s.headerBold !== false ? ' b="1"' : '';
+            const hItal = s.headerItalic ? ' i="1"' : '';
+            const hAlgn = ({ left: 'l', center: 'ctr', right: 'r', justify: 'just' }[s.headerAlign || 'center'] || 'ctr');
+            const hFill = (s.headerBg && s.headerBg !== 'transparent') ? `<a:solidFill><a:srgbClr val="${s.headerBg.replace('#','').toUpperCase()}"/></a:solidFill>` : '<a:noFill/>';
+            const hLn = (s.headerBorderTransparent === false) ? '<a:ln w="12700"><a:solidFill><a:srgbClr val="94A3B8"/></a:solidFill></a:ln>' : '<a:ln><a:noFill/></a:ln>';
+            const hXml = `<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="${90500 + i}" name="HeaderTitle_${i + 1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${hx}" y="${hy}"/><a:ext cx="${hw}" cy="${hh}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${hFill}${hLn}</p:spPr><p:txBody><a:bodyPr anchor="ctr" wrap="square" lIns="20000" tIns="10000" rIns="20000" bIns="10000"/><a:lstStyle/><a:p><a:pPr algn="${hAlgn}"/><a:r><a:rPr lang="id-ID" sz="${hSz}"${hBold}${hItal}><a:solidFill><a:srgbClr val="${hCol}"/></a:solidFill></a:rPr><a:t>${escapeXml(s.headerTitle.trim())}</a:t></a:r></a:p></p:txBody></p:sp>`;
             spTree.appendChild(slideDoc.importNode(parser.parseFromString(hXml, 'application/xml').documentElement, true));
           }
           if (Array.isArray(s.textBoxes) && s.textBoxes.length) {
@@ -5707,11 +5763,19 @@
             }
           }
           if (s.headerTitle && s.headerTitle.trim()) {
-            slide.addText(s.headerTitle.trim(), {
+            const hOpts = {
               x: 1.93, y: 0.10, w: 8.26, h: 0.69,
-              fontFace: 'Arial', fontSize: 18, bold: true,
-              color: 'E67E22', align: 'center', valign: 'middle'
-            });
+              fontFace: 'Arial',
+              fontSize: s.headerFontSize || 18,
+              bold: s.headerBold !== false,
+              italic: !!s.headerItalic,
+              color: (s.headerColor || '#E67E22').replace('#', ''),
+              align: s.headerAlign || 'center',
+              valign: 'middle'
+            };
+            if (s.headerBg && s.headerBg !== 'transparent') hOpts.fill = { color: s.headerBg.replace('#', '') };
+            if (s.headerBorderTransparent === false) hOpts.line = { color: '94A3B8', pt: 1 };
+            slide.addText(s.headerTitle.trim(), hOpts);
           }
           if (Array.isArray(s.textBoxes) && s.textBoxes.length) {
             for (const tb of s.textBoxes) {
