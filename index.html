@@ -326,7 +326,7 @@
           <h1 class="font-bold text-[15px] text-main tracking-tight truncate">SlideOps</h1>
           <span class="hidden sm:inline-flex items-center px-2 py-[2px] rounded-full pill-amber text-[10px] font-semibold shrink-0">PWA Corporate</span>
         </div>
-        <p id="header-app-subtitle" class="text-[11px] text-[#8E96A4] truncate leading-tight">TRAINING PROJECT — Pembuat Laporan Slide (TRAINING PROJECT)</p>
+        <p id="header-app-subtitle" class="text-[11px] text-[#8E96A4] truncate leading-tight">Pembuat Laporan Slide</p>
       </div>
     </div>
 
@@ -383,12 +383,6 @@
         </div>
       </div>
 
-      <!-- Install / Update PWA Otomatis -->
-      <button id="btn-pwa-install" type="button" onclick="triggerPWAInstallOrUpdate()" class="hidden h-9 px-2.5 sm:px-3 rounded-[7px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition shrink-0" title="Install atau Perbarui Aplikasi (PWA)">
-        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-        <span id="btn-pwa-install-text">Install App</span>
-      </button>
-
 
     </div>
   </header>
@@ -410,7 +404,7 @@
             <div id="drawer-app-icon" class="w-8 h-8 shrink-0"></div>
             <div>
               <p class="text-xs font-bold text-main">SlideOps</p>
-              <p class="text-[10px] text-mut">TRAINING PROJECT</p>
+              <p id="drawer-app-subtitle" class="text-[10px] text-mut">Pembuat Laporan Slide</p>
             </div>
           </div>
           <button type="button" onclick="toggleMobileDrawer(false)" class="p-1.5 btn-dark"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
@@ -442,7 +436,7 @@
             <div id="sidebar-app-icon" class="w-9 h-9 shrink-0 mt-0.5"></div>
             <div class="min-w-0">
               <p class="text-[13px] font-bold text-main leading-tight truncate">SlideOps</p>
-              <p class="text-[10px] text-mut leading-snug mt-0.5">TRAINING PROJECT • Store Operational Report</p>
+              <p id="sidebar-app-subtitle" class="text-[10px] text-mut leading-snug mt-0.5">Pembuat Laporan Slide</p>
             </div>
           </div>
           <div class="w-full py-1 px-2.5 rounded-full bg-[#252932] text-[#9CA3AF] text-[10.5px] font-medium text-center truncate">
@@ -509,22 +503,6 @@
 
     <!-- ==================== D. KOLOM 3 — AREA KERJA UTAMA ==================== -->
     <main class="flex-1 min-w-0 bg-workspace px-2 sm:px-4 py-2 sm:py-3 flex flex-col items-center gap-2 overflow-y-auto">
-
-      <!-- Banner Update / Install Aplikasi Otomatis -->
-      <div id="pwa-update-banner" class="hidden w-full max-w-[820px] bg-[#1E293B] border border-[#3B82F6]/60 rounded-[9px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 animate-fade">
-        <div class="flex items-center gap-2 min-w-0">
-          <i data-lucide="sparkles" class="w-4 h-4 text-[#60A5FA] shrink-0"></i>
-          <p id="pwa-update-msg" class="text-[11.5px] text-main leading-snug">Pembaruan aplikasi (ikon/judul/fitur baru) tersedia. Install ulang agar perubahan tampil di layar utama.</p>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="triggerPWAInstallOrUpdate()" class="h-7 px-2.5 rounded-[6px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-semibold flex items-center gap-1 transition">
-            <i data-lucide="download" class="w-3 h-3"></i><span>Install / Update</span>
-          </button>
-          <button type="button" onclick="dismissPWAUpdateBanner()" class="p-1 rounded hover:bg-[#334155] text-sec hover:text-main" title="Tutup">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      </div>
 
       <!-- Toolbar Terpadu (Ringkas, Elegan & Responsif) -->
       <div class="w-full max-w-[820px] bg-card border border-card rounded-[10px] px-2 py-1.5 shadow-sm flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
@@ -1630,22 +1608,30 @@
     // =========================================================================
     // 5. RENDER SIDEBAR NAVIGASI & STATUS KUNCI TEMPLATE
     // =========================================================================
+    function applyAppSubtitleUI(val) {
+      ['header-app-subtitle', 'drawer-app-subtitle', 'sidebar-app-subtitle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = val;
+        el.classList.toggle('hidden', !val);
+      });
+    }
+
     function saveAppSubtitle() {
       const inp = document.getElementById('input-app-subtitle');
-      const sub = document.getElementById('header-app-subtitle');
-      if (!inp || !sub) return;
+      if (!inp) return;
       const val = inp.value.trim();
-      sub.textContent = val;
+      applyAppSubtitleUI(val);
       localStorage.setItem('slideops_app_subtitle', val);
-      showToast('Subjudul aplikasi diperbarui.');
+      showToast(val ? 'Subjudul aplikasi diperbarui.' : 'Subjudul aplikasi disembunyikan.');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       const savedSub = localStorage.getItem('slideops_app_subtitle');
-      const subEl = document.getElementById('header-app-subtitle');
       const inpEl = document.getElementById('input-app-subtitle');
+      const subEl = document.getElementById('header-app-subtitle');
       if (savedSub !== null) {
-        if (subEl) subEl.textContent = savedSub;
+        applyAppSubtitleUI(savedSub);
         if (inpEl) inpEl.value = savedSub;
       } else if (subEl && inpEl) {
         inpEl.value = subEl.textContent;
@@ -1703,7 +1689,7 @@
       document.querySelectorAll('.js-sidebar-lock-footer').forEach(el => {
         el.innerHTML = `
           <i data-lucide="check" class="w-3.5 h-3.5 text-[#4ADE80] shrink-0 mt-0.5"></i>
-          <span>Template ${ratioStr} TRAINING PROJECT ${locked ? 'Terkunci' : 'Standar'}</span>
+          <span>Template ${ratioStr} ${locked ? 'Terkunci' : 'Standar'}</span>
         `;
       });
 
@@ -6574,31 +6560,13 @@
       return `${APP_BUILD_VERSION}|SlideOps|${iconTag}`;
     }
 
-    function showPWAInstallPromptUI(isUpdate, customMsg) {
-      const btn = document.getElementById('btn-pwa-install');
-      const btnTxt = document.getElementById('btn-pwa-install-text');
-      const banner = document.getElementById('pwa-update-banner');
-      const msg = document.getElementById('pwa-update-msg');
-      if (btn) btn.classList.remove('hidden');
-      if (btnTxt) btnTxt.textContent = isUpdate ? 'Update App' : 'Install App';
-      if (banner) banner.classList.remove('hidden');
-      if (msg && customMsg) msg.textContent = customMsg;
-      safeCreateIcons();
-    }
-
-    function dismissPWAUpdateBanner() {
-      const banner = document.getElementById('pwa-update-banner');
-      if (banner) banner.classList.add('hidden');
-      localStorage.setItem('slideops_app_signature', getAppIdentitySignature());
-    }
-
     function initPWAInstallAndUpdate() {
       const currentSig = getAppIdentitySignature();
       const prevSig = localStorage.getItem('slideops_app_signature');
-      const wasInstalled = localStorage.getItem('slideops_app_installed') === '1';
 
       if (prevSig && prevSig !== currentSig) {
-        showPWAInstallPromptUI(true, 'Aplikasi SlideOps diperbarui (ikon/judul/fitur baru). Klik Install / Update agar perubahan diterapkan.');
+        localStorage.setItem('slideops_app_signature', currentSig);
+        showToast('Pembaruan aplikasi tersedia. Buka Pengaturan → Install / Update untuk menerapkan.', 'info');
       } else if (!prevSig) {
         localStorage.setItem('slideops_app_signature', currentSig);
       }
@@ -6606,23 +6574,12 @@
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        const isUpd = wasInstalled || (prevSig && prevSig !== currentSig);
-        showPWAInstallPromptUI(
-          isUpd,
-          isUpd
-            ? 'Pembaruan aplikasi siap dipasang. Klik Install / Update untuk memperbarui aplikasi di perangkat.'
-            : 'Pasang SlideOps ke layar utama agar lebih cepat diakses dan mendukung mode layar penuh.'
-        );
       });
 
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
         localStorage.setItem('slideops_app_installed', '1');
         localStorage.setItem('slideops_app_signature', getAppIdentitySignature());
-        const btn = document.getElementById('btn-pwa-install');
-        const banner = document.getElementById('pwa-update-banner');
-        if (btn) btn.classList.add('hidden');
-        if (banner) banner.classList.add('hidden');
         showToast('SlideOps berhasil diinstal / diperbarui!', 'info');
       });
     }
@@ -6642,17 +6599,11 @@
           deferredInstallPrompt = null;
           localStorage.setItem('slideops_app_installed', '1');
           localStorage.setItem('slideops_app_signature', getAppIdentitySignature());
-          const btn = document.getElementById('btn-pwa-install');
-          const banner = document.getElementById('pwa-update-banner');
-          if (btn) btn.classList.add('hidden');
-          if (banner) banner.classList.add('hidden');
         }
         return;
       }
       localStorage.setItem('slideops_app_signature', getAppIdentitySignature());
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      const banner = document.getElementById('pwa-update-banner');
-      if (banner) banner.classList.add('hidden');
       if (isStandalone) {
         showToast('Versi terbaru disinkronkan! Untuk memperbarui ikon/judul di layar utama, buka lewat Chrome (⋮ → Buka di Chrome) lalu ketuk Install / Tambahkan ke Layar Utama.', 'info');
       } else {
