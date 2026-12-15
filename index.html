@@ -1726,7 +1726,7 @@
         showToast('Template .PPTX asli terkunci! Mode 100% Pure Clone aktif.');
       } catch (err) {
         console.error(err);
-        showToast('Gagal membaca file .pptx.', 'danger');
+        showToast('Gagal membaca file .pptx: ' + (err?.message || 'format tidak didukung'), 'danger');
       } finally {
         setLoading(false);
       }
@@ -2082,7 +2082,9 @@
         chY: chOff ? parseInt(chOff.getAttribute('y') || '0', 10) : 0,
         chW: chExt ? parseInt(chExt.getAttribute('cx') || '0', 10) : 0,
         chH: chExt ? parseInt(chExt.getAttribute('cy') || '0', 10) : 0,
-        rot: rotAttr ? Math.round(parseInt(rotAttr, 10) / 60000) : 0
+        rot: rotAttr ? Math.round(parseInt(rotAttr, 10) / 60000) : 0,
+        flipH: xfrm.getAttribute('flipH') === '1',
+        flipV: xfrm.getAttribute('flipV') === '1'
       };
     }
 
@@ -2092,6 +2094,9 @@
       let absY = raw.y;
       let absW = raw.w;
       let absH = raw.h;
+      let rot = raw.rot || 0;
+      let flipH = !!raw.flipH;
+      let flipV = !!raw.flipV;
       if (parentCtx) {
         const sx = parentCtx.chW ? (parentCtx.w / parentCtx.chW) : 1;
         const sy = parentCtx.chH ? (parentCtx.h / parentCtx.chH) : 1;
@@ -2099,14 +2104,319 @@
         absY = parentCtx.y + (raw.y - parentCtx.chY) * sy;
         absW = raw.w * sx;
         absH = raw.h * sy;
+        if (parentCtx.flipH) {
+          absX = (parentCtx.x + parentCtx.w) - (absX - parentCtx.x + absW);
+          flipH = !flipH;
+          rot = -rot;
+        }
+        if (parentCtx.flipV) {
+          absY = (parentCtx.y + parentCtx.h) - (absY - parentCtx.y + absH);
+          flipV = !flipV;
+          rot = -rot;
+        }
+        if (parentCtx.rot) {
+          const gcx = parentCtx.x + parentCtx.w / 2;
+          const gcy = parentCtx.y + parentCtx.h / 2;
+          const ccx = absX + absW / 2;
+          const ccy = absY + absH / 2;
+          const rad = (parentCtx.rot * Math.PI) / 180;
+          const dx = ccx - gcx;
+          const dy = ccy - gcy;
+          const ncx = gcx + dx * Math.cos(rad) - dy * Math.sin(rad);
+          const ncy = gcy + dx * Math.sin(rad) + dy * Math.cos(rad);
+          absX = ncx - absW / 2;
+          absY = ncy - absH / 2;
+          rot = ((rot + parentCtx.rot) % 360 + 360) % 360;
+        }
       }
       return {
         x: (absX / slideCx) * 100,
         y: (absY / slideCy) * 100,
         w: (absW / slideCx) * 100,
         h: (absH / slideCy) * 100,
-        rot: raw.rot || 0
+        rot,
+        flipH,
+        flipV
       };
+    }
+
+    function parseCustGeomPaths(custGeomNode, fallbackW, fallbackH) {
+      if (!custGeomNode) return null;
+      const pathLst = getDirectChild(custGeomNode, 'pathLst');
+      if (!pathLst) return null;
+      const pathNodes = getElementsByLocalName(pathLst, 'path');
+      if (!pathNodes.length) return null;
+      const out = [];
+      for (const pNode of pathNodes) {
+        const pw = parseInt(pNode.getAttribute('w') || '0', 10) || fallbackW || 100000;
+        const ph = parseInt(pNode.getAttribute('h') || '0', 10) || fallbackH || 100000;
+        const fillMode = pNode.getAttribute('fill') || 'norm';
+        const noStroke = pNode.getAttribute('stroke') === '0';
+        const cmds = [];
+        let curX = 0, curY = 0;
+        const resolveCoord = (val, dim) => {
+          if (val == null) return 0;
+          const n = Number(val);
+          if (!Number.isNaN(n)) return n;
+          if (val === 'w' || val === 'r') return pw;
+          if (val === 'h' || val === 'b') return ph;
+          if (val === 'wd2' || val === 'hc') return pw / 2;
+          if (val === 'hd2' || val === 'vc') return ph / 2;
+          if (val === 'l' || val === 't') return 0;
+          return dim / 2;
+        };
+        for (let i = 0; i < pNode.childNodes.length; i++) {
+          const cmd = pNode.childNodes[i];
+          if (cmd.nodeType !== 1) continue;
+          const ln = cmd.localName;
+          if (ln === 'moveTo') {
+            const pt = getDirectChild(cmd, 'pt');
+            if (pt) {
+              curX = resolveCoord(pt.getAttribute('x'), pw);
+              curY = resolveCoord(pt.getAttribute('y'), ph);
+              cmds.push(`M ${curX} ${curY}`);
+            }
+          } else if (ln === 'lnTo') {
+            const pt = getDirectChild(cmd, 'pt');
+            if (pt) {
+              curX = resolveCoord(pt.getAttribute('x'), pw);
+              curY = resolveCoord(pt.getAttribute('y'), ph);
+              cmds.push(`L ${curX} ${curY}`);
+            }
+          } else if (ln === 'cubicBezTo') {
+            const pts = getElementsByLocalName(cmd, 'pt');
+            if (pts.length >= 3) {
+              const x1 = resolveCoord(pts[0].getAttribute('x'), pw), y1 = resolveCoord(pts[0].getAttribute('y'), ph);
+              const x2 = resolveCoord(pts[1].getAttribute('x'), pw), y2 = resolveCoord(pts[1].getAttribute('y'), ph);
+              curX = resolveCoord(pts[2].getAttribute('x'), pw);
+              curY = resolveCoord(pts[2].getAttribute('y'), ph);
+              cmds.push(`C ${x1} ${y1} ${x2} ${y2} ${curX} ${curY}`);
+            }
+          } else if (ln === 'quadBezTo') {
+            const pts = getElementsByLocalName(cmd, 'pt');
+            if (pts.length >= 2) {
+              const x1 = resolveCoord(pts[0].getAttribute('x'), pw), y1 = resolveCoord(pts[0].getAttribute('y'), ph);
+              curX = resolveCoord(pts[1].getAttribute('x'), pw);
+              curY = resolveCoord(pts[1].getAttribute('y'), ph);
+              cmds.push(`Q ${x1} ${y1} ${curX} ${curY}`);
+            }
+          } else if (ln === 'arcTo') {
+            const wR = resolveCoord(cmd.getAttribute('wR'), pw);
+            const hR = resolveCoord(cmd.getAttribute('hR'), ph);
+            const stAng = (parseFloat(cmd.getAttribute('stAng') || '0') / 60000) * (Math.PI / 180);
+            const swAng = (parseFloat(cmd.getAttribute('swAng') || '0') / 60000) * (Math.PI / 180);
+            if (wR > 0 && hR > 0 && swAng !== 0) {
+              const cx = curX - wR * Math.cos(stAng);
+              const cy = curY - hR * Math.sin(stAng);
+              const endAng = stAng + swAng;
+              const endX = cx + wR * Math.cos(endAng);
+              const endY = cy + hR * Math.sin(endAng);
+              const largeArc = Math.abs(swAng) > Math.PI ? 1 : 0;
+              const sweep = swAng >= 0 ? 1 : 0;
+              cmds.push(`A ${wR} ${hR} 0 ${largeArc} ${sweep} ${endX.toFixed(2)} ${endY.toFixed(2)}`);
+              curX = endX;
+              curY = endY;
+            }
+          } else if (ln === 'close') {
+            cmds.push('Z');
+          }
+        }
+        if (cmds.length > 0) {
+          out.push({ w: pw, h: ph, d: cmds.join(' '), fillMode, noStroke });
+        }
+      }
+      return out.length > 0 ? out : null;
+    }
+
+    function parseLineProps(lnNode, themeColors, clrMap, ptToPx, styleNode = null) {
+      if (lnNode && getDirectChild(lnNode, 'noFill')) return null;
+      let lnColor = lnNode ? resolveFill(lnNode, themeColors, clrMap) : null;
+      if ((!lnColor || lnColor === 'transparent') && styleNode) {
+        const lnRef = getDirectChild(styleNode, 'lnRef');
+        if (lnRef && lnRef.getAttribute('idx') !== '0') {
+          lnColor = resolveColor(lnRef, themeColors, clrMap);
+        }
+      }
+      if (!lnNode && !lnColor) return null;
+      if (!lnColor || lnColor === 'transparent') {
+        if (!lnNode) return null;
+        lnColor = themeColors.dk1 || '#0f172a';
+      }
+      const wEmu = lnNode && lnNode.getAttribute('w') ? parseInt(lnNode.getAttribute('w'), 10) : 12700;
+      const wPx = Math.max(1, Math.round((wEmu / 12700) * ptToPx));
+      const dashNode = lnNode ? getDirectChild(lnNode, 'prstDash') : null;
+      const dashVal = dashNode ? dashNode.getAttribute('val') : null;
+      const headEnd = lnNode ? getDirectChild(lnNode, 'headEnd') : null;
+      const tailEnd = lnNode ? getDirectChild(lnNode, 'tailEnd') : null;
+      return {
+        color: lnColor,
+        widthPx: wPx,
+        dash: dashVal && dashVal !== 'solid' ? dashVal : null,
+        headArrow: headEnd && headEnd.getAttribute('type') && headEnd.getAttribute('type') !== 'none' ? headEnd.getAttribute('type') : null,
+        tailArrow: tailEnd && tailEnd.getAttribute('type') && tailEnd.getAttribute('type') !== 'none' ? tailEnd.getAttribute('type') : null
+      };
+    }
+
+    function parseAvLst(prstGeomNode) {
+      const av = {};
+      if (!prstGeomNode) return av;
+      const avLst = getDirectChild(prstGeomNode, 'avLst');
+      if (!avLst) return av;
+      const gds = getElementsByLocalName(avLst, 'gd');
+      for (const gd of gds) {
+        const name = gd.getAttribute('name');
+        const fmla = gd.getAttribute('fmla') || '';
+        const m = fmla.match(/val\s+(-?\d+)/i);
+        if (name && m) av[name] = parseInt(m[1], 10);
+      }
+      return av;
+    }
+
+    function buildDynamicPrstSvgPath(geomType, av, boxW = 100, boxH = 100) {
+      const W = 100;
+      const H = (boxW > 0 && boxH > 0) ? Math.max(0.5, Math.min(2000, 100 * (boxH / boxW))) : 100;
+      const minDim = Math.min(W, H);
+      const a = av || {};
+      const degToPt = (deg, rx, ry) => {
+        const rad = (deg * Math.PI) / 180;
+        return [50 + rx * Math.cos(rad), 50 + ry * Math.sin(rad)];
+      };
+      if (geomType === 'blockArc') {
+        const stDeg = (a.adj1 !== undefined ? a.adj1 : 10800000) / 60000;
+        const endDeg = (a.adj2 !== undefined ? a.adj2 : 0) / 60000;
+        const thickRatio = Math.max(0.02, Math.min(0.49, (a.adj3 !== undefined ? a.adj3 : 25000) / 100000));
+        const rIn = Math.max(1, 50 - 100 * thickRatio);
+        let sw = ((endDeg - stDeg) % 360 + 360) % 360;
+        if (sw === 0) sw = 360;
+        if (sw >= 359.9) {
+          return `M 50 0 A 50 50 0 1 0 50 100 A 50 50 0 1 0 50 0 Z M 50 ${50 - rIn} A ${rIn} ${rIn} 0 1 1 50 ${50 + rIn} A ${rIn} ${rIn} 0 1 1 50 ${50 - rIn} Z`;
+        }
+        const [ox1, oy1] = degToPt(stDeg, 50, 50);
+        const [ox2, oy2] = degToPt(endDeg, 50, 50);
+        const [ix2, iy2] = degToPt(endDeg, rIn, rIn);
+        const [ix1, iy1] = degToPt(stDeg, rIn, rIn);
+        const lg = sw > 180 ? 1 : 0;
+        return `M ${ox1.toFixed(2)} ${oy1.toFixed(2)} A 50 50 0 ${lg} 1 ${ox2.toFixed(2)} ${oy2.toFixed(2)} L ${ix2.toFixed(2)} ${iy2.toFixed(2)} A ${rIn.toFixed(2)} ${rIn.toFixed(2)} 0 ${lg} 0 ${ix1.toFixed(2)} ${iy1.toFixed(2)} Z`;
+      }
+      if (geomType === 'arc') {
+        const stDeg = (a.adj1 !== undefined ? a.adj1 : 16200000) / 60000;
+        const endDeg = (a.adj2 !== undefined ? a.adj2 : 0) / 60000;
+        let sw = ((endDeg - stDeg) % 360 + 360) % 360;
+        if (sw === 0) sw = 270;
+        const [x1, y1] = degToPt(stDeg, 50, 50);
+        const [x2, y2] = degToPt(endDeg, 50, 50);
+        const lg = sw > 180 ? 1 : 0;
+        return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A 50 50 0 ${lg} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+      }
+      if (geomType === 'pie') {
+        const stDeg = (a.adj1 !== undefined ? a.adj1 : 0) / 60000;
+        const endDeg = (a.adj2 !== undefined ? a.adj2 : 16200000) / 60000;
+        let sw = ((endDeg - stDeg) % 360 + 360) % 360;
+        if (sw === 0) sw = 270;
+        const [x1, y1] = degToPt(stDeg, 50, 50);
+        const [x2, y2] = degToPt(endDeg, 50, 50);
+        const lg = sw > 180 ? 1 : 0;
+        return `M 50 50 L ${x1.toFixed(2)} ${y1.toFixed(2)} A 50 50 0 ${lg} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+      }
+      if (geomType === 'chord') {
+        const stDeg = (a.adj1 !== undefined ? a.adj1 : 2700000) / 60000;
+        const endDeg = (a.adj2 !== undefined ? a.adj2 : 16200000) / 60000;
+        let sw = ((endDeg - stDeg) % 360 + 360) % 360;
+        if (sw === 0) sw = 225;
+        const [x1, y1] = degToPt(stDeg, 50, 50);
+        const [x2, y2] = degToPt(endDeg, 50, 50);
+        const lg = sw > 180 ? 1 : 0;
+        return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A 50 50 0 ${lg} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+      }
+      if (geomType === 'donut') {
+        const thick = Math.max(2, Math.min(48, ((a.adj !== undefined ? a.adj : 25000) / 100000) * 100));
+        const rIn = 50 - thick;
+        return `M 50 0 A 50 50 0 1 0 50 100 A 50 50 0 1 0 50 0 Z M 50 ${50 - rIn} A ${rIn} ${rIn} 0 1 1 50 ${50 + rIn} A ${rIn} ${rIn} 0 1 1 50 ${50 - rIn} Z`;
+      }
+      if (geomType === 'frame') {
+        const t = Math.max(2, Math.min(45, ((a.adj1 !== undefined ? a.adj1 : 12500) / 100000) * 100));
+        return `M 0 0 H 100 V 100 H 0 Z M ${t} ${t} V ${100 - t} H ${100 - t} V ${t} Z`;
+      }
+      if (geomType === 'halfFrame') {
+        const t = Math.max(5, Math.min(45, ((a.adj1 !== undefined ? a.adj1 : 33333) / 100000) * 100));
+        return `M 0 0 H 100 L ${100 - t} ${t} H ${t} V ${100 - t} L 0 100 Z`;
+      }
+      if (geomType === 'corner') {
+        const t = Math.max(5, Math.min(45, ((a.adj1 !== undefined ? a.adj1 : 20000) / 100000) * 100));
+        return `M 0 0 H ${t} V ${100 - t} H 100 V 100 H 0 Z`;
+      }
+      if (geomType === 'rightArrow' || geomType === 'leftArrow') {
+        const shaftH = Math.max(0.3, Math.min(H * 0.9, H * ((a.adj1 !== undefined ? a.adj1 : 50000) / 100000)));
+        const rawHead = minDim * ((a.adj2 !== undefined ? a.adj2 : 50000) / 100000);
+        const headLen = Math.max(a.adj2 !== undefined ? rawHead : H * 1.15, Math.min(W * 0.9, rawHead));
+        const y1 = (H - shaftH) / 2;
+        const y2 = y1 + shaftH;
+        if (geomType === 'rightArrow') {
+          const bx = Math.max(0, W - headLen);
+          return {
+            vb: `0 0 ${W} ${H.toFixed(2)}`,
+            d: `M 0 ${y1.toFixed(2)} H ${bx.toFixed(2)} V 0 L ${W} ${(H / 2).toFixed(2)} L ${bx.toFixed(2)} ${H.toFixed(2)} V ${y2.toFixed(2)} H 0 Z`
+          };
+        } else {
+          const bx = Math.min(W, headLen);
+          return {
+            vb: `0 0 ${W} ${H.toFixed(2)}`,
+            d: `M ${W} ${y1.toFixed(2)} H ${bx.toFixed(2)} V 0 L 0 ${(H / 2).toFixed(2)} L ${bx.toFixed(2)} ${H.toFixed(2)} V ${y2.toFixed(2)} H ${W} Z`
+          };
+        }
+      }
+      if (geomType === 'upArrow' || geomType === 'downArrow') {
+        const shaftW = Math.max(0.3, Math.min(W * 0.9, W * ((a.adj1 !== undefined ? a.adj1 : 50000) / 100000)));
+        const headLen = Math.max(1, Math.min(H * 0.9, minDim * ((a.adj2 !== undefined ? a.adj2 : 50000) / 100000)));
+        const x1 = (W - shaftW) / 2;
+        const x2 = x1 + shaftW;
+        if (geomType === 'upArrow') {
+          const by = Math.min(H, headLen);
+          return {
+            vb: `0 0 ${W} ${H.toFixed(2)}`,
+            d: `M ${x1.toFixed(2)} ${H.toFixed(2)} V ${by.toFixed(2)} H 0 L ${(W / 2).toFixed(2)} 0 L ${W} ${by.toFixed(2)} H ${x2.toFixed(2)} V ${H.toFixed(2)} Z`
+          };
+        } else {
+          const by = Math.max(0, H - headLen);
+          return {
+            vb: `0 0 ${W} ${H.toFixed(2)}`,
+            d: `M ${x1.toFixed(2)} 0 V ${by.toFixed(2)} H 0 L ${(W / 2).toFixed(2)} ${H.toFixed(2)} L ${W} ${by.toFixed(2)} H ${x2.toFixed(2)} V 0 Z`
+          };
+        }
+      }
+      if (geomType === 'bentArrow') {
+        const stem = Math.max(2, Math.min(minDim * 0.4, minDim * ((a.adj1 !== undefined ? a.adj1 : 25000) / 100000)));
+        const headW = Math.max(stem * 2.6, Math.min(H * 0.95, minDim * ((a.adj2 !== undefined ? a.adj2 : 55000) / 100000)));
+        const headH = Math.max(stem * 1.3, Math.min(W * 0.4, minDim * ((a.adj3 !== undefined ? a.adj3 : 32000) / 100000)));
+        const bendR = Math.max(stem * 1.5, Math.min(minDim * 0.6, minDim * ((a.adj4 !== undefined ? a.adj4 : 43750) / 100000)));
+        const cy = headW / 2;
+        const topY = Math.max(0, cy - stem / 2);
+        const botY = Math.min(H, cy + stem / 2);
+        const tipX = W;
+        const baseX = Math.max(stem + 1, W - headH);
+        const rOut = Math.min(bendR, baseX, H - topY);
+        const rIn = Math.max(0, Math.min(rOut - stem, baseX - stem, H - botY));
+        return {
+          vb: `0 0 ${W} ${H.toFixed(2)}`,
+          d: `M 0 ${H.toFixed(2)} L 0 ${(topY + rOut).toFixed(2)} Q 0 ${topY.toFixed(2)} ${rOut.toFixed(2)} ${topY.toFixed(2)} L ${baseX.toFixed(2)} ${topY.toFixed(2)} L ${baseX.toFixed(2)} 0 L ${tipX} ${cy.toFixed(2)} L ${baseX.toFixed(2)} ${headW.toFixed(2)} L ${baseX.toFixed(2)} ${botY.toFixed(2)} L ${(stem + rIn).toFixed(2)} ${botY.toFixed(2)} Q ${stem.toFixed(2)} ${botY.toFixed(2)} ${stem.toFixed(2)} ${(botY + rIn).toFixed(2)} L ${stem.toFixed(2)} ${H.toFixed(2)} Z`
+        };
+      }
+      if (geomType === 'bentUpArrow') {
+        const stem = Math.max(2, Math.min(minDim * 0.4, minDim * ((a.adj1 !== undefined ? a.adj1 : 25000) / 100000)));
+        const headW = Math.max(stem * 2.6, Math.min(W * 0.95, minDim * ((a.adj2 !== undefined ? a.adj2 : 55000) / 100000)));
+        const headH = Math.max(stem * 1.3, Math.min(H * 0.4, minDim * ((a.adj3 !== undefined ? a.adj3 : 32000) / 100000)));
+        const cx = W - headW / 2;
+        const leftX = Math.max(0, cx - stem / 2);
+        const rightX = Math.min(W, cx + stem / 2);
+        const baseY = Math.max(stem + 1, headH);
+        const rOut = Math.min(stem * 2.0, rightX, H - baseY);
+        const rIn = Math.max(0, Math.min(rOut - stem, leftX, H - stem - baseY));
+        return {
+          vb: `0 0 ${W} ${H.toFixed(2)}`,
+          d: `M 0 ${(H - stem).toFixed(2)} L ${(leftX - rIn).toFixed(2)} ${(H - stem).toFixed(2)} Q ${leftX.toFixed(2)} ${(H - stem).toFixed(2)} ${leftX.toFixed(2)} ${(H - stem - rIn).toFixed(2)} L ${leftX.toFixed(2)} ${baseY.toFixed(2)} L ${(W - headW).toFixed(2)} ${baseY.toFixed(2)} L ${cx.toFixed(2)} 0 L ${W} ${baseY.toFixed(2)} L ${rightX.toFixed(2)} ${baseY.toFixed(2)} L ${rightX.toFixed(2)} ${(H - rOut).toFixed(2)} Q ${rightX.toFixed(2)} ${H.toFixed(2)} ${(rightX - rOut).toFixed(2)} ${H.toFixed(2)} L 0 ${H.toFixed(2)} Z`
+        };
+      }
+      return null;
     }
 
     function extractLevelStyle(lstStyleNode, lvl, themeColors, clrMap) {
@@ -2342,10 +2652,11 @@
       const barCharts = getElementsByLocalName(chartDoc, 'barChart');
       const lineCharts = getElementsByLocalName(chartDoc, 'lineChart');
       const pieCharts = getElementsByLocalName(chartDoc, 'pieChart');
-      const chartNodes = lineCharts.length ? lineCharts : (barCharts.length ? barCharts : pieCharts);
+      const doughnutCharts = getElementsByLocalName(chartDoc, 'doughnutChart');
+      const chartNodes = lineCharts.length ? lineCharts : (barCharts.length ? barCharts : (doughnutCharts.length ? doughnutCharts : pieCharts));
       if (!chartNodes.length) return null;
 
-      let kind = lineCharts.length ? 'line' : (barCharts.length ? 'bar' : 'pie');
+      let kind = lineCharts.length ? 'line' : (barCharts.length ? 'bar' : (doughnutCharts.length ? 'doughnut' : 'pie'));
       if (kind === 'bar') {
         const barDir = getFirstByLocalName(barCharts[0], 'barDir');
         if (barDir && barDir.getAttribute('val') === 'bar') kind = 'hbar';
@@ -2543,21 +2854,43 @@
           }
         } else if (node.localName === 'grpSp') {
           const rawGrp = extractRawXfrm(node);
+          const grpSpPr = getDirectChild(node, 'grpSpPr');
+          const ownGrpFill = grpSpPr ? resolveFill(grpSpPr, themeColors, clrMap) : null;
+          const inheritedGrpFill = (ownGrpFill && ownGrpFill !== 'transparent') ? ownGrpFill : (parentCtx?.grpFill || null);
           let nextParentCtx = parentCtx;
           if (rawGrp) {
             if (parentCtx) {
               const sx = parentCtx.chW ? (parentCtx.w / parentCtx.chW) : 1;
               const sy = parentCtx.chH ? (parentCtx.h / parentCtx.chH) : 1;
+              let gx = parentCtx.x + (rawGrp.x - parentCtx.chX) * sx;
+              let gy = parentCtx.y + (rawGrp.y - parentCtx.chY) * sy;
+              const gw = rawGrp.w * sx;
+              const gh = rawGrp.h * sy;
+              let gRot = rawGrp.rot || 0;
+              let gFH = !!rawGrp.flipH;
+              let gFV = !!rawGrp.flipV;
+              if (parentCtx.flipH) { gx = (parentCtx.x + parentCtx.w) - (gx - parentCtx.x + gw); gFH = !gFH; gRot = -gRot; }
+              if (parentCtx.flipV) { gy = (parentCtx.y + parentCtx.h) - (gy - parentCtx.y + gh); gFV = !gFV; gRot = -gRot; }
+              if (parentCtx.rot) {
+                const pgx = parentCtx.x + parentCtx.w / 2, pgy = parentCtx.y + parentCtx.h / 2;
+                const cgx = gx + gw / 2, cgy = gy + gh / 2;
+                const rad = (parentCtx.rot * Math.PI) / 180;
+                const ncx = pgx + (cgx - pgx) * Math.cos(rad) - (cgy - pgy) * Math.sin(rad);
+                const ncy = pgy + (cgx - pgx) * Math.sin(rad) + (cgy - pgy) * Math.cos(rad);
+                gx = ncx - gw / 2;
+                gy = ncy - gh / 2;
+                gRot = ((gRot + parentCtx.rot) % 360 + 360) % 360;
+              }
               nextParentCtx = {
-                x: parentCtx.x + (rawGrp.x - parentCtx.chX) * sx,
-                y: parentCtx.y + (rawGrp.y - parentCtx.chY) * sy,
-                w: rawGrp.w * sx,
-                h: rawGrp.h * sy,
-                chX: rawGrp.chX, chY: rawGrp.chY, chW: rawGrp.chW, chH: rawGrp.chH
+                x: gx, y: gy, w: gw, h: gh,
+                chX: rawGrp.chX, chY: rawGrp.chY, chW: rawGrp.chW, chH: rawGrp.chH,
+                rot: gRot, flipH: gFH, flipV: gFV, grpFill: inheritedGrpFill
               };
             } else {
-              nextParentCtx = rawGrp;
+              nextParentCtx = { ...rawGrp, grpFill: inheritedGrpFill };
             }
+          } else if (inheritedGrpFill) {
+            nextParentCtx = parentCtx ? { ...parentCtx, grpFill: inheritedGrpFill } : { x: 0, y: 0, w: slideCx, h: slideCy, chX: 0, chY: 0, chW: slideCx, chH: slideCy, grpFill: inheritedGrpFill };
           }
           const sub = await parseShapeTree(node, nextParentCtx, ctx);
           elements.push(...sub.elements);
@@ -2568,20 +2901,24 @@
           if (!box) continue;
           const spPr = getDirectChild(node, 'spPr');
           const lnNode = spPr ? getDirectChild(spPr, 'ln') : null;
-          let lnColor = themeColors.accent1 || '#2563eb';
-          let wPx = 2;
-          if (lnNode) {
-            const c = resolveFill(lnNode, themeColors, clrMap);
-            if (c && c !== 'transparent') lnColor = c;
-            if (lnNode.getAttribute('w')) wPx = Math.max(1, Math.round((parseInt(lnNode.getAttribute('w'), 10) / 12700) * ptToPx));
+          const styleNodeCxn = getDirectChild(node, 'style');
+          let lineProps = parseLineProps(lnNode, themeColors, clrMap, ptToPx, styleNodeCxn);
+          if (!lineProps) {
+            lineProps = { color: themeColors.dk1 || '#0f172a', widthPx: 2, dash: null, headArrow: null, tailArrow: null };
           }
+          const prstGeom = spPr ? getFirstByLocalName(spPr, 'prstGeom') : null;
+          const geomType = prstGeom ? prstGeom.getAttribute('prst') : 'straightConnector1';
           const isHoriz = box.w >= box.h;
           elements.push({
             type: 'line',
             ...box,
             isHoriz,
-            lineColor: lnColor,
-            lineWidth: wPx
+            geomType,
+            lineColor: lineProps.color,
+            lineWidth: lineProps.widthPx,
+            lineDash: lineProps.dash,
+            headArrow: lineProps.headArrow,
+            tailArrow: lineProps.tailArrow
           });
         } else if (node.localName === 'sp') {
           const phInfo = getPlaceholderInfo(node);
@@ -2600,11 +2937,14 @@
           const masterSpPr = masterSp ? getDirectChild(masterSp, 'spPr') : null;
 
           let fill = resolveFill(spPr, themeColors, clrMap);
-          if (fill === null && layoutSpPr) fill = resolveFill(layoutSpPr, themeColors, clrMap);
-          if (fill === null && masterSpPr) fill = resolveFill(masterSpPr, themeColors, clrMap);
+          if (fill === null && spPr && getDirectChild(spPr, 'grpFill') && parentCtx?.grpFill) {
+            fill = parentCtx.grpFill;
+          }
+          if (fill === null && layoutSpPr && !phInfo) fill = resolveFill(layoutSpPr, themeColors, clrMap);
+          if (fill === null && masterSpPr && !phInfo) fill = resolveFill(masterSpPr, themeColors, clrMap);
 
-          // Check p:style > a:fillRef if no explicit fill
-          if (fill === null) {
+          // Check p:style > a:fillRef if no explicit fill (skip empty placeholders)
+          if (fill === null && !phInfo) {
             const styleNode = getDirectChild(node, 'style');
             const fillRef = styleNode ? getDirectChild(styleNode, 'fillRef') : null;
             if (fillRef && fillRef.getAttribute('idx') !== '0') {
@@ -2612,24 +2952,56 @@
             }
           }
 
+          // Check blipFill inside sp (image-filled shape)
+          let shapeImgSrc = null;
+          const spBlipFill = (spPr && getDirectChild(spPr, 'blipFill')) || (layoutSpPr && getDirectChild(layoutSpPr, 'blipFill'));
+          if (spBlipFill) {
+            const spBlip = getFirstByLocalName(spBlipFill, 'blip');
+            if (spBlip) {
+              let embId = null;
+              for (const attr of spBlip.attributes) {
+                if (attr.localName === 'embed') { embId = attr.value; break; }
+              }
+              if (embId && slideRels[embId]) {
+                const mediaPath = resolveZipPath(slideDir, slideRels[embId].target);
+                const mime = getMimeFromPath(mediaPath);
+                const mediaFile = zip.file(mediaPath);
+                if (mediaFile && mime) {
+                  const ab = await mediaFile.async('arraybuffer');
+                  const url = URL.createObjectURL(new Blob([ab], { type: mime }));
+                  pptxObjectUrls.push(url);
+                  shapeImgSrc = url;
+                }
+              }
+            }
+          }
+
           let border = null;
           const lnNode = (spPr && getDirectChild(spPr, 'ln'))
             || (layoutSpPr && getDirectChild(layoutSpPr, 'ln'))
             || (masterSpPr && getDirectChild(masterSpPr, 'ln'));
-          if (lnNode && !getDirectChild(lnNode, 'noFill')) {
-            const lnColor = resolveFill(lnNode, themeColors, clrMap);
-            if (lnColor && lnColor !== 'transparent') {
-              const wEmu = lnNode.getAttribute('w') ? parseInt(lnNode.getAttribute('w'), 10) : 12700;
-              const wPx = Math.max(1, Math.round((wEmu / 12700) * ptToPx));
-              border = `${wPx}px solid ${lnColor}`;
-            }
+          const lineProps = parseLineProps(lnNode, themeColors, clrMap, ptToPx, getDirectChild(node, 'style'));
+          if (lineProps) {
+            border = `${lineProps.widthPx}px solid ${lineProps.color}`;
           }
 
-          const prstGeom = getFirstByLocalName(spPr || layoutSpPr || masterSpPr, 'prstGeom');
-          const geomType = prstGeom ? prstGeom.getAttribute('prst') : 'rect';
+          const geomOwner = spPr || layoutSpPr || masterSpPr;
+          const custGeomNode = getFirstByLocalName(geomOwner, 'custGeom');
+          const custPaths = custGeomNode ? parseCustGeomPaths(custGeomNode, rawBox?.w || 0, rawBox?.h || 0) : null;
+          const prstGeom = !custPaths ? getFirstByLocalName(geomOwner, 'prstGeom') : null;
+          const geomType = custPaths ? 'custGeom' : (prstGeom ? prstGeom.getAttribute('prst') : 'rect');
+          const geomAv = prstGeom ? parseAvLst(prstGeom) : null;
           let borderRadius = '0px';
-          if (geomType === 'roundRect') borderRadius = '12px';
+          if (geomType === 'roundRect') {
+            const adj = geomAv?.adj;
+            if (adj !== undefined && adj >= 45000) borderRadius = '9999px';
+            else if (adj !== undefined) borderRadius = `${Math.max(2, Math.round((adj / 100000) * 40))}px`;
+            else borderRadius = '12px';
+          }
           else if (geomType === 'ellipse') borderRadius = '50%';
+          else if (geomType === 'round1Rect') borderRadius = '12px 0 0 0';
+          else if (geomType === 'round2SameRect') borderRadius = '12px 12px 0 0';
+          else if (geomType === 'round2DiagRect') borderRadius = '12px 0 12px 0';
 
           const txBody = getDirectChild(node, 'txBody');
           const bodyProps = txBody ? parseBodyProps(txBody, slideCx) : null;
@@ -2644,17 +3016,38 @@
           const cNvPr = nvSpPr ? getDirectChild(nvSpPr, 'cNvPr') : null;
           const spId = !skipPlaceholders && cNvPr ? cNvPr.getAttribute('id') : null;
 
-          if (paragraphs.length > 0 || (fill && fill !== 'transparent') || border) {
+          if (geomType === 'line' || geomType === 'straightConnector1') {
+            if (lineProps) {
+              elements.push({
+                type: 'line',
+                spId,
+                elemId: spId,
+                fromSlide: !skipPlaceholders,
+                ...box,
+                isHoriz: box.w >= box.h,
+                geomType,
+                lineColor: lineProps.color,
+                lineWidth: lineProps.widthPx,
+                lineDash: lineProps.dash,
+                headArrow: lineProps.headArrow,
+                tailArrow: lineProps.tailArrow
+              });
+            }
+          } else if (paragraphs.length > 0 || (fill && fill !== 'transparent') || border || shapeImgSrc) {
             elements.push({
-              type: paragraphs.length > 0 && (!fill || fill === 'transparent') && !border ? 'text' : 'shape',
+              type: paragraphs.length > 0 && (!fill || fill === 'transparent') && !border && !shapeImgSrc ? 'text' : 'shape',
               spId,
               elemId: spId,
               fromSlide: !skipPlaceholders,
               ...box,
               fill: fill || 'transparent',
               border: border || 'none',
+              lineProps,
+              shapeImgSrc,
               borderRadius,
               geomType,
+              geomAv,
+              custPaths,
               vAlign: bodyProps?.vAlign || 'flex-start',
               padLeft: bodyProps?.padLeft ?? 0.5,
               padRight: bodyProps?.padRight ?? 0.5,
@@ -2869,12 +3262,71 @@
         if (item.rot) div.style.transform = `rotate(${item.rot}deg)`;
 
         if (item.type === 'line') {
-          if (item.isHoriz) {
-            div.style.height = '0px';
-            div.style.borderTop = `${Math.max(1, Math.round(item.lineWidth))}px solid ${item.lineColor}`;
+          const lw = Math.max(1, Math.round(item.lineWidth || 1));
+          const col = item.lineColor || '#334155';
+          const dashMap = { dash: '6,4', dot: '2,3', sysDash: '4,3', sysDot: '1.5,2.5', lgDash: '10,4', dashDot: '6,3,2,3' };
+          const dashAttr = item.lineDash ? (dashMap[item.lineDash] || '5,4') : '';
+          const isDiagOrBent = (item.w > 1 && item.h > 1) || (item.geomType && item.geomType !== 'line' && item.geomType !== 'straightConnector1') || item.headArrow || item.tailArrow;
+          if (!isDiagOrBent) {
+            if (item.isHoriz) {
+              div.style.height = '0px';
+              div.style.borderTop = `${lw}px ${dashAttr ? 'dashed' : 'solid'} ${col}`;
+            } else {
+              div.style.width = '0px';
+              div.style.borderLeft = `${lw}px ${dashAttr ? 'dashed' : 'solid'} ${col}`;
+            }
           } else {
-            div.style.width = '0px';
-            div.style.borderLeft = `${Math.max(1, Math.round(item.lineWidth))}px solid ${item.lineColor}`;
+            if (item.h < 0.8) {
+              div.style.height = '16px';
+              div.style.top = `calc(${item.y}% - 8px)`;
+            } else if (item.w < 0.8) {
+              div.style.width = '16px';
+              div.style.left = `calc(${Math.max(0.4, item.x)}% - 8px)`;
+            }
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(svgNS, 'svg');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.setAttribute('class', 'w-full h-full overflow-visible pointer-events-none');
+            if (item.flipH || item.flipV) {
+              svg.style.transform = `scale(${item.flipH ? -1 : 1}, ${item.flipV ? -1 : 1})`;
+            }
+            const g = (item.geomType || 'straightConnector1');
+            let d = 'M 0 0 L 100 100';
+            if (item.h < 0.8) d = 'M 0 50 L 100 50';
+            else if (item.w < 0.8) d = 'M 50 0 L 50 100';
+            else if (g.startsWith('bentConnector2')) d = 'M 0 0 L 100 0 L 100 100';
+            else if (g.startsWith('bentConnector')) d = 'M 0 0 L 50 0 L 50 100 L 100 100';
+            else if (g.startsWith('curvedConnector')) d = 'M 0 0 C 50 0 50 100 100 100';
+            const p = document.createElementNS(svgNS, 'path');
+            p.setAttribute('d', d);
+            p.setAttribute('fill', 'none');
+            p.setAttribute('stroke', col);
+            p.setAttribute('stroke-width', String(lw));
+            p.setAttribute('vector-effect', 'non-scaling-stroke');
+            if (dashAttr) p.setAttribute('stroke-dasharray', dashAttr);
+            if (item.tailArrow || item.headArrow) {
+              const defs = document.createElementNS(svgNS, 'defs');
+              const mId = `arr_${elIdx}_${Math.random().toString(36).slice(2, 6)}`;
+              const marker = document.createElementNS(svgNS, 'marker');
+              marker.setAttribute('id', mId);
+              marker.setAttribute('viewBox', '0 0 10 10');
+              marker.setAttribute('refX', '7');
+              marker.setAttribute('refY', '5');
+              marker.setAttribute('markerWidth', '4.5');
+              marker.setAttribute('markerHeight', '4.5');
+              marker.setAttribute('orient', 'auto-start-reverse');
+              const mp = document.createElementNS(svgNS, 'path');
+              mp.setAttribute('d', 'M 0 1.5 L 9 5 L 0 8.5 z');
+              mp.setAttribute('fill', col);
+              marker.appendChild(mp);
+              defs.appendChild(marker);
+              svg.appendChild(defs);
+              if (item.tailArrow) p.setAttribute('marker-end', `url(#${mId})`);
+              if (item.headArrow) p.setAttribute('marker-start', `url(#${mId})`);
+            }
+            svg.appendChild(p);
+            div.appendChild(svg);
           }
         } else if (item.type === 'image') {
           const img = document.createElement('img');
@@ -3114,6 +3566,41 @@
               });
             }
             wrap.appendChild(svg);
+          } else if (c.kind === 'doughnut' || c.kind === 'pie') {
+            const vals = c.series[0]?.values || [];
+            const total = Math.max(0.0001, vals.reduce((a, b) => a + Math.max(0, b), 0));
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(svgNS, 'svg');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.setAttribute('class', 'w-full flex-1 min-h-0');
+            const palette = [c.series[0]?.color || '#f59e0b', '#e2e8f0', '#334155', '#94a3b8'];
+            let ang = -90;
+            vals.forEach((v, idx) => {
+              const frac = Math.max(0, v) / total;
+              if (frac <= 0) return;
+              const sweep = frac * 360;
+              const rOut = 44, rIn = c.kind === 'doughnut' ? 25 : 0;
+              const a1 = (ang * Math.PI) / 180;
+              const a2 = ((ang + sweep) * Math.PI) / 180;
+              const x1 = 50 + rOut * Math.cos(a1), y1 = 50 + rOut * Math.sin(a1);
+              const x2 = 50 + rOut * Math.cos(a2), y2 = 50 + rOut * Math.sin(a2);
+              const lg = sweep > 180 ? 1 : 0;
+              let d = '';
+              if (rIn > 0) {
+                const ix2 = 50 + rIn * Math.cos(a2), iy2 = 50 + rIn * Math.sin(a2);
+                const ix1 = 50 + rIn * Math.cos(a1), iy1 = 50 + rIn * Math.sin(a1);
+                d = `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rOut} ${rOut} 0 ${lg} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${ix2.toFixed(2)} ${iy2.toFixed(2)} A ${rIn} ${rIn} 0 ${lg} 0 ${ix1.toFixed(2)} ${iy1.toFixed(2)} Z`;
+              } else {
+                d = `M 50 50 L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rOut} ${rOut} 0 ${lg} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+              }
+              const p = document.createElementNS(svgNS, 'path');
+              p.setAttribute('d', d);
+              p.setAttribute('fill', palette[idx % palette.length]);
+              svg.appendChild(p);
+              ang += sweep;
+            });
+            wrap.className = 'w-full h-full flex flex-col';
+            wrap.appendChild(svg);
           } else {
             const vals = c.series[0].values;
             const maxV = Math.max(1, ...vals);
@@ -3152,20 +3639,132 @@
           div.style.flexDirection = 'column';
           div.style.wordWrap = 'break-word';
           div.style.fontFamily = "'Calibri', 'Carlito', Arial, sans-serif";
-          if (item.fill && item.fill !== 'transparent') div.style.background = item.fill;
-          const arrowClips = {
+          if (item.shapeImgSrc) {
+            div.style.backgroundImage = `url("${item.shapeImgSrc}")`;
+            div.style.backgroundSize = 'cover';
+            div.style.backgroundPosition = 'center';
+          }
+          const shapeClips = {
             rightArrow: 'polygon(0% 28%, 62% 28%, 62% 0%, 100% 50%, 62% 100%, 62% 72%, 0% 72%)',
             leftArrow: 'polygon(38% 0%, 38% 28%, 100% 28%, 100% 72%, 38% 72%, 38% 100%, 0% 50%)',
             upArrow: 'polygon(50% 0%, 100% 38%, 72% 38%, 72% 100%, 28% 100%, 28% 38%, 0% 38%)',
             downArrow: 'polygon(28% 0%, 72% 0%, 72% 62%, 100% 62%, 50% 100%, 0% 62%, 28% 62%)',
+            leftRightArrow: 'polygon(0% 50%, 24% 12%, 24% 34%, 76% 34%, 76% 12%, 100% 50%, 76% 88%, 76% 66%, 24% 66%, 24% 88%)',
+            upDownArrow: 'polygon(50% 0%, 88% 24%, 66% 24%, 66% 76%, 88% 76%, 50% 100%, 12% 76%, 34% 76%, 34% 24%, 12% 24%)',
             chevron: 'polygon(0% 0%, 78% 0%, 100% 50%, 78% 100%, 0% 100%, 22% 50%)',
-            pentagon: 'polygon(0% 0%, 78% 0%, 100% 50%, 78% 100%, 0% 100%)'
+            pentagon: 'polygon(0% 0%, 78% 0%, 100% 50%, 78% 100%, 0% 100%)',
+            homePlate: 'polygon(0% 0%, 78% 0%, 100% 50%, 78% 100%, 0% 100%)',
+            triangle: 'polygon(50% 0%, 100% 100%, 0% 100%)',
+            rtTriangle: 'polygon(0% 0%, 100% 100%, 0% 100%)',
+            diamond: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+            parallelogram: 'polygon(18% 0%, 100% 0%, 82% 100%, 0% 100%)',
+            trapezoid: 'polygon(18% 0%, 82% 0%, 100% 100%, 0% 100%)',
+            hexagon: 'polygon(22% 0%, 78% 0%, 100% 50%, 78% 100%, 22% 100%, 0% 50%)',
+            octagon: 'polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%)',
+            plus: 'polygon(34% 0%, 66% 0%, 66% 34%, 100% 34%, 100% 66%, 66% 66%, 66% 100%, 34% 100%, 34% 66%, 0% 66%, 0% 34%, 34% 34%)',
+            star5: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+            flowChartExtract: 'polygon(50% 0%, 100% 100%, 0% 100%)',
+            notchedRightArrow: 'polygon(0% 28%, 62% 28%, 62% 0%, 100% 50%, 62% 100%, 62% 72%, 0% 72%, 14% 50%)'
           };
-          if (item.geomType && arrowClips[item.geomType]) {
-            div.style.clipPath = arrowClips[item.geomType];
+          const prstSvgPaths = {
+            bentArrow: 'M 0 100 L 0 38 Q 0 15 24 15 L 68 15 L 68 0 L 100 28 L 68 56 L 68 41 L 28 41 Q 22 41 22 48 L 22 100 Z',
+            bentUpArrow: 'M 0 78 L 62 78 Q 74 78 74 66 L 74 32 L 56 32 L 84 0 L 100 32 L 94 32 L 94 72 Q 94 100 66 100 L 0 100 Z',
+            uturnArrow: 'M 0 100 L 0 38 Q 0 0 38 0 L 52 0 Q 86 0 86 38 L 86 64 L 100 64 L 74 96 L 48 64 L 62 64 L 62 38 Q 62 24 46 24 L 38 24 Q 24 24 24 38 L 24 100 Z',
+            curvedRightArrow: 'M 0 22 C 0 58 32 76 68 76 L 68 96 L 100 64 L 68 32 L 68 52 C 42 52 24 40 24 22 Z',
+            curvedLeftArrow: 'M 100 22 C 100 58 68 76 32 76 L 32 96 L 0 64 L 32 32 L 32 52 C 58 52 76 40 76 22 Z',
+            curvedUpArrow: 'M 22 100 C 58 100 76 68 76 32 L 96 32 L 64 0 L 32 32 L 52 32 C 52 58 40 76 22 76 Z',
+            curvedDownArrow: 'M 22 0 C 58 0 76 32 76 68 L 96 68 L 64 100 L 32 68 L 52 68 C 52 42 40 24 22 24 Z',
+            donut: 'M 50 0 A 50 50 0 1 0 50 100 A 50 50 0 1 0 50 0 Z M 50 24 A 26 26 0 1 1 50 76 A 26 26 0 1 1 50 24 Z',
+            heart: 'M 50 90 C 20 68 4 46 4 27 C 4 12 16 4 28 4 C 38 4 46 10 50 18 C 54 10 62 4 72 4 C 84 4 96 12 96 27 C 96 46 80 68 50 90 Z'
+          };
+
+          const slideAspect = (slideSize.cx && slideSize.cy) ? (slideSize.cx / slideSize.cy) : (16 / 9);
+          const dynPrstRes = item.geomType ? buildDynamicPrstSvgPath(item.geomType, item.geomAv, (item.w || 1) * slideAspect, item.h || 1) : null;
+          const dynPrstPath = dynPrstRes && typeof dynPrstRes === 'object' ? dynPrstRes.d : dynPrstRes;
+          const dynPrstVb = dynPrstRes && typeof dynPrstRes === 'object' ? dynPrstRes.vb : '0 0 100 100';
+          const hasCustSvg = item.geomType === 'custGeom' && Array.isArray(item.custPaths) && item.custPaths.length > 0;
+          const hasPrstSvg = !!(dynPrstPath || (item.geomType && prstSvgPaths[item.geomType]));
+
+          if (hasCustSvg || hasPrstSvg) {
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(svgNS, 'svg');
+            svg.setAttribute('class', 'absolute inset-0 w-full h-full pointer-events-none overflow-visible');
+            if (item.flipH || item.flipV) {
+              svg.style.transform = `scale(${item.flipH ? -1 : 1}, ${item.flipV ? -1 : 1})`;
+            }
+            const rawFill = (item.fill && item.fill !== 'transparent') ? item.fill : 'none';
+            let svgFillAttr = rawFill;
+            if (rawFill.startsWith('linear-gradient(')) {
+              const gradMatch = rawFill.match(/linear-gradient\(\s*([-\d.]+)deg\s*,\s*(.+)\)/i);
+              if (gradMatch) {
+                const defs = document.createElementNS(svgNS, 'defs');
+                const gId = `sg_${elIdx}_${Math.random().toString(36).slice(2, 6)}`;
+                const lg = document.createElementNS(svgNS, 'linearGradient');
+                lg.setAttribute('id', gId);
+                const rad = (parseFloat(gradMatch[1]) - 90) * (Math.PI / 180);
+                lg.setAttribute('x1', `${(50 - 50 * Math.cos(rad)).toFixed(1)}%`);
+                lg.setAttribute('y1', `${(50 - 50 * Math.sin(rad)).toFixed(1)}%`);
+                lg.setAttribute('x2', `${(50 + 50 * Math.cos(rad)).toFixed(1)}%`);
+                lg.setAttribute('y2', `${(50 + 50 * Math.sin(rad)).toFixed(1)}%`);
+                const stopParts = gradMatch[2].split(/,(?![^(]*\))/);
+                stopParts.forEach(sp => {
+                  const m = sp.trim().match(/^(.+?)\s+([\d.]+)%$/);
+                  if (m) {
+                    const st = document.createElementNS(svgNS, 'stop');
+                    st.setAttribute('offset', m[2] + '%');
+                    st.setAttribute('stop-color', m[1].trim());
+                    lg.appendChild(st);
+                  }
+                });
+                defs.appendChild(lg);
+                svg.appendChild(defs);
+                svgFillAttr = `url(#${gId})`;
+              }
+            }
+            const strokeCol = item.lineProps ? item.lineProps.color : 'none';
+            const strokeW = item.lineProps ? item.lineProps.widthPx : 0;
+
+            if (hasCustSvg) {
+              const firstP = item.custPaths[0];
+              svg.setAttribute('viewBox', `0 0 ${firstP.w} ${firstP.h}`);
+              svg.setAttribute('preserveAspectRatio', 'none');
+              item.custPaths.forEach(cp => {
+                const p = document.createElementNS(svgNS, 'path');
+                p.setAttribute('d', cp.d);
+                p.setAttribute('fill', cp.fillMode === 'none' ? 'none' : svgFillAttr);
+                if (!cp.noStroke && strokeCol !== 'none' && strokeW > 0) {
+                  p.setAttribute('stroke', strokeCol);
+                  p.setAttribute('stroke-width', String(strokeW));
+                  p.setAttribute('vector-effect', 'non-scaling-stroke');
+                }
+                svg.appendChild(p);
+              });
+            } else {
+              svg.setAttribute('viewBox', dynPrstVb || '0 0 100 100');
+              svg.setAttribute('preserveAspectRatio', 'none');
+              const p = document.createElementNS(svgNS, 'path');
+              p.setAttribute('d', dynPrstPath || prstSvgPaths[item.geomType]);
+              p.setAttribute('fill', item.geomType === 'arc' ? 'none' : svgFillAttr);
+              p.setAttribute('fill-rule', 'evenodd');
+              if (strokeCol !== 'none' && strokeW > 0) {
+                p.setAttribute('stroke', strokeCol);
+                p.setAttribute('stroke-width', String(strokeW));
+                p.setAttribute('vector-effect', 'non-scaling-stroke');
+              }
+              svg.appendChild(p);
+            }
+            div.appendChild(svg);
           } else {
-            if (item.border && item.border !== 'none') div.style.border = item.border;
-            if (item.borderRadius) div.style.borderRadius = item.borderRadius;
+            if (item.fill && item.fill !== 'transparent') div.style.background = item.fill;
+            if (item.geomType && shapeClips[item.geomType]) {
+              div.style.clipPath = shapeClips[item.geomType];
+            } else {
+              if (item.border && item.border !== 'none') div.style.border = item.border;
+              if (item.borderRadius) div.style.borderRadius = item.borderRadius;
+            }
+            if (item.flipH || item.flipV) {
+              div.style.transform = `${item.rot ? `rotate(${item.rot}deg) ` : ''}scale(${item.flipH ? -1 : 1}, ${item.flipV ? -1 : 1})`;
+            }
           }
           div.style.justifyContent = item.vAlign || (item.type === 'shape' && item.paragraphs?.length ? 'center' : 'flex-start');
           if (item.padLeft !== undefined) {
@@ -3398,9 +3997,11 @@
       localStorage.removeItem('scandia_template_unlocked');
       const zip = await JSZip.loadAsync(buffer);
       const parser = new DOMParser();
-      const presDoc = parser.parseFromString(await zip.file('ppt/presentation.xml').async('string'), 'application/xml');
+      const presFile = zip.file('ppt/presentation.xml') || zip.file(/^ppt\/presentation\.xml$/i)[0];
+      if (!presFile) throw new Error('ppt/presentation.xml tidak ditemukan');
+      const presDoc = parser.parseFromString(await presFile.async('string'), 'application/xml');
 
-      const sldSz = presDoc.getElementsByTagName('p:sldSz')[0];
+      const sldSz = getFirstByLocalName(presDoc, 'sldSz');
       if (sldSz) {
         slideSize = {
           cx: parseInt(sldSz.getAttribute('cx'), 10) || 9144000,
@@ -3439,7 +4040,7 @@
 
       const presRels = await parseSimpleRels('ppt/_rels/presentation.xml.rels', 'ppt');
       const orderedPaths = [];
-      Array.from(presDoc.getElementsByTagName('p:sldId')).forEach(el => {
+      getElementsByLocalName(presDoc, 'sldId').forEach(el => {
         const rid = el.getAttribute('r:id') || el.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
         if (rid && presRels[rid] && zip.file(presRels[rid])) orderedPaths.push(presRels[rid]);
       });
@@ -3594,9 +4195,13 @@
       templateBuffer = buffer;
       templateFilename = filename;
       if (persist) {
-        await dbPut('template_buffer', buffer);
-        await dbPut('template_filename', filename);
-        await dbPut('draft_slides', slides);
+        try {
+          await dbPut('template_buffer', buffer);
+          await dbPut('template_filename', filename);
+          await dbPut('draft_slides', slides);
+        } catch (dbErr) {
+          console.warn('Penyimpanan lokal dilewati:', dbErr);
+        }
       }
       renderAll(true);
     }
