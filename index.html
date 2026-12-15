@@ -515,7 +515,7 @@
               <span>Sisipkan</span>
               <i data-lucide="chevron-down" class="w-3 h-3 opacity-75"></i>
             </button>
-            <div id="insert-dropdown" class="hidden absolute left-0 top-[38px] w-56 bg-card border border-card rounded-[10px] shadow-2xl py-1.5 z-50 animate-fade">
+            <div id="insert-dropdown" class="hidden fixed w-56 bg-card border border-card rounded-[10px] shadow-2xl py-1.5 z-[9999] animate-fade">
               <button type="button" onclick="closeInsertMenu(); document.getElementById('input-multi-photos').click();" class="w-full px-3 py-2 text-left text-xs text-main hover:bg-[#2A2E37] flex items-center gap-2">
                 <i data-lucide="upload" class="w-3.5 h-3.5 text-sec"></i>
                 <span>Upload Foto Dokumentasi</span>
@@ -587,7 +587,7 @@
       </div>
 
       <!-- Toolbar Editor Teks Terpadu (Ringkas 1 Baris) -->
-      <div id="textbox-format-bar" onmousedown="if(event.target.tagName!=='SELECT'&&event.target.tagName!=='INPUT')event.preventDefault()" class="hidden w-full max-w-[820px] bg-card border border-card border-l-4 border-l-[#3B82F6] rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap animate-fade">
+      <div id="textbox-format-bar" onmousedown="if(event.target.tagName!=='SELECT'&&event.target.tagName!=='INPUT')event.preventDefault()" class="hidden w-full max-w-[820px] bg-card border border-card border-l-4 border-l-[#3B82F6] rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-start gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap animate-fade">
         <div class="flex items-center gap-1.5 shrink-0">
           <span id="tb-mode-label" class="text-[11px] font-bold text-[#60A5FA] mr-0.5 shrink-0">Teks:</span>
           <div class="seg-group h-7">
@@ -638,7 +638,7 @@
           <button type="button" id="tb-btn-border" onclick="toggleSelectedTBBorder()" class="btn-dark h-7 px-1.5 text-[10px]" title="Garis Box Transparan / Tampil">Garis Ø</button>
         </div>
 
-        <div id="tb-box-actions" class="flex items-center gap-1">
+        <div id="tb-box-actions" class="flex items-center gap-1 ml-auto shrink-0">
           <button type="button" onclick="duplicateSelectedTB()" class="btn-dark h-7 px-2 text-[11px] font-medium flex items-center gap-1">
             <i data-lucide="copy" class="w-3 h-3"></i><span>Duplikat</span>
           </button>
@@ -649,7 +649,7 @@
       </div>
 
       <!-- Toolbar Format Foto & Elemen Slide (Ringkas 1 Baris) -->
-      <div id="photo-format-bar" class="hidden w-full max-w-[820px] bg-card border border-card border-l-4 border-l-[#10B981] rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap animate-fade">
+      <div id="photo-format-bar" class="hidden w-full max-w-[820px] bg-card border border-card border-l-4 border-l-[#10B981] rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-start gap-2 overflow-x-auto no-scrollbar whitespace-nowrap animate-fade">
         <div class="flex items-center gap-1.5 shrink-0">
           <span id="fp-bar-label" class="text-[11px] font-bold text-[#34D399] mr-0.5 shrink-0">Foto Bebas:</span>
           <span id="fp-only-actions" class="contents">
@@ -683,16 +683,41 @@
         </div>
       </div>
 
-      <!-- Toolbar Warna Kolom & Sel Tabel (Ringkas 1 Baris) -->
-      <div id="table-format-bar" class="hidden w-full max-w-[820px] bg-card border border-card border-l-4 border-l-[#F59E0B] rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap animate-fade">
+      <!-- Toolbar Editor Teks & Format Tabel (Ringkas 1 Baris) -->
+      <div id="table-format-bar" onmousedown="if(event.target.tagName!=='SELECT'&&event.target.tagName!=='INPUT')event.preventDefault()" class="hidden w-full max-w-[820px] bg-card border border-card border-l-4 border-l-[#F59E0B] rounded-[10px] px-2.5 py-1.5 shadow-sm flex items-center justify-start gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap animate-fade">
         <div class="flex items-center gap-1.5 shrink-0">
           <span class="text-[11px] font-bold text-[#FBBF24] mr-0.5 shrink-0">Tabel:</span>
-          <div class="seg-group h-6">
-            <button type="button" id="tbl-scope-cell" onclick="setTableColorScope('cell')" class="px-2 h-6 text-[10.5px] font-medium text-sec hover:text-main">Sel</button>
-            <button type="button" id="tbl-scope-col" onclick="setTableColorScope('col')" class="px-2 h-6 text-[10.5px] font-semibold bg-[#F59E0B] text-[#14161A] border-x border-[#2D323B]">Kolom</button>
-            <button type="button" id="tbl-scope-row" onclick="setTableColorScope('row')" class="px-2 h-6 text-[10.5px] font-medium text-sec hover:text-main">Baris</button>
+          <button type="button" id="tbl-btn-edit" onclick="startTableCellEdit()" class="h-7 px-2.5 rounded-[6px] bg-[#F59E0B] text-[#14161A] text-[10.5px] font-bold flex items-center gap-1 shrink-0" title="Edit teks sel terpilih (atau ketuk 2x pada sel)">
+            <i data-lucide="pencil" class="w-3 h-3"></i><span>Edit Teks</span>
+          </button>
+          <div class="seg-group h-7 shrink-0">
+            <button type="button" id="tbl-scope-cell" onclick="setTableColorScope('cell')" class="px-2 h-full text-[10.5px] font-medium text-sec hover:text-main">Sel</button>
+            <button type="button" id="tbl-scope-col" onclick="setTableColorScope('col')" class="px-2 h-full text-[10.5px] font-semibold bg-[#F59E0B] text-[#14161A] border-x border-[#2D323B]">Kolom</button>
+            <button type="button" id="tbl-scope-row" onclick="setTableColorScope('row')" class="px-2 h-full text-[10.5px] font-medium text-sec hover:text-main">Baris</button>
           </div>
-          <div class="flex items-center gap-1 ml-1">
+          <div class="seg-group h-7 shrink-0">
+            <button type="button" onclick="adjustTableFont(-1)" class="h-full px-2 text-[11px] font-bold text-main" title="Perkecil Font">A-</button>
+            <span id="tbl-font-label" class="px-1.5 text-[10.5px] font-semibold text-main">10pt</span>
+            <button type="button" onclick="adjustTableFont(1)" class="h-full px-2 text-[11px] font-bold text-main" title="Perbesar Font">A+</button>
+          </div>
+          <div class="seg-group h-7 shrink-0">
+            <button type="button" id="tbl-btn-bold" onclick="toggleTableProp('bold')" class="h-full px-2.5 text-[11px] font-extrabold text-main" title="Tebal (Bold)">B</button>
+            <button type="button" id="tbl-btn-italic" onclick="toggleTableProp('italic')" class="h-full px-2.5 text-[11px] italic font-serif text-main" title="Miring (Italic)">I</button>
+          </div>
+          <div class="seg-group h-7 shrink-0">
+            <button type="button" id="tbl-btn-left" onclick="setTableAlign('left')" class="h-full px-2 text-main" title="Rata Kiri"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
+            <button type="button" id="tbl-btn-center" onclick="setTableAlign('center')" class="h-full px-2 text-main" title="Rata Tengah"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
+            <button type="button" id="tbl-btn-right" onclick="setTableAlign('right')" class="h-full px-2 text-main" title="Rata Kanan"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <label class="flex items-center gap-1 text-[10.5px] text-sec cursor-pointer shrink-0" title="Warna Teks">
+            <span>Teks</span>
+            <input type="color" id="tbl-text-color-picker" oninput="applyTableTextColor(this.value)" class="w-5 h-5 rounded border border-col bg-transparent cursor-pointer" />
+          </label>
+          <button type="button" onclick="applyTableTextColor('#000000')" class="btn-dark h-7 px-2 text-[10.5px] font-semibold shrink-0" title="Teks Hitam">A Hitam</button>
+          <button type="button" onclick="applyTableTextColor('#FFFFFF')" class="btn-dark h-7 px-2 text-[10.5px] font-semibold shrink-0" title="Teks Putih">A Putih</button>
+          <span class="text-[#343944] mx-0.5">|</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-[10.5px] text-sec">Latar:</span>
             <button type="button" onclick="applyTableColor('#FFC000')" class="w-5 h-5 rounded border border-white/30" style="background:#FFC000" title="Kuning"></button>
             <button type="button" onclick="applyTableColor('#000000')" class="w-5 h-5 rounded border border-white/40" style="background:#000000" title="Hitam"></button>
             <button type="button" onclick="applyTableColor('#2563EB')" class="w-5 h-5 rounded border border-white/30" style="background:#2563EB" title="Biru"></button>
@@ -700,13 +725,23 @@
             <button type="button" onclick="applyTableColor('#DC2626')" class="w-5 h-5 rounded border border-white/30" style="background:#DC2626" title="Merah"></button>
             <button type="button" onclick="applyTableColor('#F1F5F9')" class="w-5 h-5 rounded border border-white/30" style="background:#F1F5F9" title="Abu Muda"></button>
             <button type="button" onclick="applyTableColor('#FFFFFF')" class="w-5 h-5 rounded border border-white/40" style="background:#FFFFFF" title="Putih"></button>
-            <input type="color" id="tbl-color-picker" oninput="applyTableColor(this.value)" class="w-6 h-6 rounded border border-col bg-transparent cursor-pointer" title="Pilih Warna Bebas" />
+            <input type="color" id="tbl-color-picker" oninput="applyTableColor(this.value)" class="w-6 h-6 rounded border border-col bg-transparent cursor-pointer" title="Pilih Warna Latar Bebas" />
           </div>
           <span class="text-[#343944] mx-0.5">|</span>
-          <button type="button" onclick="applyTableTextColor('#000000')" class="btn-dark h-7 px-2 text-[10.5px] font-semibold">Teks Hitam</button>
-          <button type="button" onclick="applyTableTextColor('#FFFFFF')" class="btn-dark h-7 px-2 text-[10.5px] font-semibold">Teks Putih</button>
+          <div class="seg-group h-7 shrink-0" title="Ubah Lebar Kolom Terpilih">
+            <span class="px-1.5 text-[10px] text-sec">Lebar</span>
+            <button type="button" onclick="adjustTableColWidth(-4)" class="h-full px-2 text-[11px] font-bold text-main" title="Persempit Kolom">−</button>
+            <span id="tbl-colw-label" class="px-1.5 text-[10.5px] font-semibold text-main">25%</span>
+            <button type="button" onclick="adjustTableColWidth(4)" class="h-full px-2 text-[11px] font-bold text-main" title="Perlebar Kolom">+</button>
+          </div>
+          <div class="seg-group h-7 shrink-0" title="Ubah Tinggi Baris Terpilih">
+            <span class="px-1.5 text-[10px] text-sec">Tinggi</span>
+            <button type="button" onclick="adjustTableRowHeight(-4)" class="h-full px-2 text-[11px] font-bold text-main" title="Perkecil Tinggi Baris">−</button>
+            <span id="tbl-rowh-label" class="px-1.5 text-[10.5px] font-semibold text-main">26px</span>
+            <button type="button" onclick="adjustTableRowHeight(4)" class="h-full px-2 text-[11px] font-bold text-main" title="Perbesar Tinggi Baris">+</button>
+          </div>
         </div>
-        <button type="button" onclick="closeTableFormatBar()" class="btn-dark h-7 px-2 text-[10.5px] text-sec">Tutup</button>
+        <button type="button" onclick="closeTableFormatBar()" class="btn-dark h-7 px-2 text-[10.5px] text-sec ml-auto shrink-0">Tutup</button>
       </div>
 
       <!-- Kanvas Slide Putih (#FFFFFF, rounded 4px) dengan dukungan Zoom & Cubit -->
@@ -922,7 +957,7 @@
           </div>
           <label class="btn-cta-white h-8 px-3.5 rounded-[7px] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
             <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Pilih File Excel</span>
-            <input type="file" id="input-excel-file" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,.xlsx,.xls,.csv" class="hidden" />
+            <input type="file" id="input-excel-file" class="hidden" />
           </label>
         </div>
 
@@ -1452,7 +1487,17 @@
 
     function toggleInsertMenu(e) {
       e.stopPropagation();
-      document.getElementById('insert-dropdown').classList.toggle('hidden');
+      const dd = document.getElementById('insert-dropdown');
+      const btn = e.currentTarget || document.querySelector('#insert-menu-wrap button');
+      const willShow = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden', !willShow);
+      if (willShow && btn) {
+        const rect = btn.getBoundingClientRect();
+        const ddW = 224;
+        const left = Math.max(8, Math.min(rect.left, window.innerWidth - ddW - 8));
+        dd.style.left = left + 'px';
+        dd.style.top = (rect.bottom + 6) + 'px';
+      }
       safeCreateIcons();
     }
 
@@ -3351,6 +3396,15 @@
           table.className = 'w-full h-full border-collapse';
           table.style.tableLayout = 'fixed';
           table.style.fontFamily = "'Calibri', 'Carlito', Arial, sans-serif";
+          if (Array.isArray(item.colWidths) && item.colWidths.length) {
+            const cg = document.createElement('colgroup');
+            item.colWidths.forEach(w => {
+              const col = document.createElement('col');
+              col.style.width = w.toFixed(2) + '%';
+              cg.appendChild(col);
+            });
+            table.appendChild(cg);
+          }
           table.style.fontSize = '9px';
           if (Array.isArray(item.colWidthsPct) && item.colWidthsPct.length > 0) {
             const cg = document.createElement('colgroup');
@@ -3363,6 +3417,7 @@
           }
           item.rows.forEach((row, rIdx) => {
             const tr = document.createElement('tr');
+            if (item.rowHeights && item.rowHeights[rIdx]) tr.style.height = item.rowHeights[rIdx] + 'px';
             row.forEach((cell, cIdx) => {
               const td = document.createElement('td');
               if (cell.colspan > 1) td.colSpan = cell.colspan;
@@ -3390,13 +3445,42 @@
                     td.style.outlineOffset = '-2px';
                   }
                 }
+                if (editingTableCell && !editingTableCell.isExcel && editingTableCell.elIdx === elIdx && editingTableCell.rIdx === rIdx && editingTableCell.cIdx === cIdx) {
+                  td.textContent = '';
+                  const inp = document.createElement('input');
+                  inp.type = 'text';
+                  inp.setAttribute('data-tbl-edit', '1');
+                  inp.value = cell.text || '';
+                  inp.className = 'w-full bg-white text-[#14161A] px-1 py-0.5 rounded outline-none border border-[#2563EB]';
+                  inp.style.fontWeight = cell.bold ? '700' : '400';
+                  inp.style.fontStyle = cell.italic ? 'italic' : 'normal';
+                  inp.style.textAlign = cell.align || 'left';
+                  inp.addEventListener('click', (ev) => ev.stopPropagation());
+                  inp.addEventListener('input', () => {
+                    cell.text = inp.value;
+                    item._edited = true;
+                    s.origEdited = true;
+                    saveToLocal();
+                  });
+                  inp.addEventListener('blur', () => finishTableCellEdit());
+                  inp.addEventListener('keydown', (ev) => handleTableCellKey(ev));
+                  td.appendChild(inp);
+                }
+                td.style.fontStyle = cell.italic ? 'italic' : 'normal';
                 td.addEventListener('click', (ev) => {
                   ev.stopPropagation();
+                  const sameCell = selectedTableCell && !selectedTableCell.isExcel && selectedTableCell.elIdx === elIdx && selectedTableCell.rIdx === rIdx && selectedTableCell.cIdx === cIdx;
                   selectedOrigLayerIdx = elIdx;
                   selectedTableCell = { elIdx, rIdx, cIdx, isExcel: false };
+                  if (sameCell) {
+                    editingTableCell = { elIdx, rIdx, cIdx, isExcel: false };
+                  } else {
+                    editingTableCell = null;
+                  }
                   syncFreePhotoToolbarUI();
                   syncTableToolbarUI();
                   renderSlideCanvas();
+                  if (editingTableCell) focusActiveTableCellInput();
                 });
               }
               tr.appendChild(td);
@@ -4293,23 +4377,68 @@
           const colTxs = td.colTxs || {};
           const cellBgs = td.cellBgs || {};
           const cellTxs = td.cellTxs || {};
+          const cellBolds = td.cellBolds || {};
+          const cellItalics = td.cellItalics || {};
+          const cellAligns = td.cellAligns || {};
+          const cellSizes = td.cellSizes || {};
+          const isSelMatch = (ri, ci) => {
+            if (!interactive || !selectedTableCell || !selectedTableCell.isExcel) return false;
+            if (tableColorScope === 'col') return selectedTableCell.cIdx === ci;
+            if (tableColorScope === 'row') return selectedTableCell.rIdx === ri;
+            return selectedTableCell.rIdx === ri && selectedTableCell.cIdx === ci;
+          };
+          const isEditing = (ri, ci) => interactive && editingTableCell && editingTableCell.isExcel && editingTableCell.rIdx === ri && editingTableCell.cIdx === ci;
+          const colWidths = getExcelColWidths(td);
+          const rowHeights = td.rowHeights || {};
+          const colGroupHtml = `<colgroup>${colWidths.map(w => `<col style="width:${w.toFixed(2)}%">`).join('')}</colgroup>`;
+          const hdrH = rowHeights['h'] ? `height:${rowHeights['h']}px;` : '';
           const ths = td.headers.map((h, ci) => {
-            const bg = cellBgs[`h_${ci}`] || colBgs[ci] || '#181A1E';
-            const tx = cellTxs[`h_${ci}`] || colTxs[ci] || '#FFFFFF';
-            return `<th ${interactive ? `onclick="selectExcelTableCell(-1, ${ci}, event)"` : ''} style="background:${bg};color:${tx};" class="px-2 py-1.5 font-semibold border border-[#D1D5DB] text-left truncate ${interactive ? 'cursor-pointer' : ''}">${escapeHtml(h)}</th>`;
+            const k = `h_${ci}`;
+            const bg = cellBgs[k] || colBgs[ci] || '#181A1E';
+            const tx = cellTxs[k] || colTxs[ci] || '#FFFFFF';
+            const fw = cellBolds[k] !== undefined ? (cellBolds[k] ? '700' : '400') : '600';
+            const fst = cellItalics[k] ? 'italic' : 'normal';
+            const al = cellAligns[k] || 'left';
+            const fs = cellSizes[k] ? `font-size:clamp(7px,${(cellSizes[k] * 0.11).toFixed(2)}cqw,${cellSizes[k]}px);` : '';
+            const selStyle = isSelMatch(-1, ci) ? 'outline:2px solid #F59E0B;outline-offset:-2px;' : '';
+            const inner = isEditing(-1, ci)
+              ? `<input type="text" data-tbl-edit="1" value="${escapeHtml(h)}" onclick="event.stopPropagation()" oninput="updateExcelTableCellText(-1, ${ci}, this.value)" onblur="finishTableCellEdit()" onkeydown="handleTableCellKey(event)" class="w-full bg-white text-[#14161A] px-1 py-0.5 rounded outline-none border border-[#2563EB]" style="font-weight:${fw};font-style:${fst};text-align:${al};" />`
+              : escapeHtml(h);
+            const colHandle = (interactive && ci < td.headers.length - 1)
+              ? `<div onpointerdown="startExcelColResize(${ci}, event)" onclick="event.stopPropagation()" title="Geser untuk ubah lebar kolom" style="position:absolute;top:0;right:-4px;width:8px;height:100%;cursor:col-resize;touch-action:none;z-index:10;"></div>`
+              : '';
+            const rowHandle = (interactive && ci === 0)
+              ? `<div onpointerdown="startExcelRowResize(-1, event)" onclick="event.stopPropagation()" title="Geser untuk ubah tinggi baris" style="position:absolute;left:0;bottom:-4px;width:100%;height:8px;cursor:row-resize;touch-action:none;z-index:10;"></div>`
+              : '';
+            return `<th ${interactive ? `onclick="selectExcelTableCell(-1, ${ci}, event)" ondblclick="startTableCellEdit(-1, ${ci}, event)"` : ''} style="position:relative;background:${bg};color:${tx};font-weight:${fw};font-style:${fst};text-align:${al};${fs}${hdrH}${selStyle}" class="px-2 py-1.5 border border-[#D1D5DB] truncate ${interactive ? 'cursor-pointer' : ''}">${inner}${colHandle}${rowHandle}</th>`;
           }).join('');
-          const trs = td.rows.slice(0, 10).map((r, ri) => `
-            <tr class="${ri % 2 === 1 ? 'bg-[#F3F4F6]' : 'bg-white'}">
+          const trs = td.rows.slice(0, 10).map((r, ri) => {
+            const rH = rowHeights[ri] ? `height:${rowHeights[ri]}px;` : '';
+            return `
+            <tr class="${ri % 2 === 1 ? 'bg-[#F3F4F6]' : 'bg-white'}" style="${rH}">
               ${r.map((c, ci) => {
+                const k = `${ri}_${ci}`;
                 const st = getPctStyle(c, td.colorPct);
-                const cBg = cellBgs[`${ri}_${ci}`] || colBgs[ci] || (st ? st.bg : '');
-                const cTx = cellTxs[`${ri}_${ci}`] || colTxs[ci] || (st ? st.text : '');
-                const stAttr = (cBg || cTx) ? `style="${cBg ? `background:${cBg};` : ''}${cTx ? `color:${cTx};` : ''}${st ? 'font-weight:700;' : ''}"` : '';
-                return `<td ${interactive ? `onclick="selectExcelTableCell(${ri}, ${ci}, event)"` : ''} class="px-2 py-1 border border-[#E5E7EB] truncate ${interactive ? 'cursor-pointer' : ''}" ${stAttr}>${escapeHtml(c)}</td>`;
+                const cBg = cellBgs[k] || colBgs[ci] || (st ? st.bg : '');
+                const cTx = cellTxs[k] || colTxs[ci] || (st ? st.text : '');
+                const fw = cellBolds[k] !== undefined ? (cellBolds[k] ? '700' : '400') : (st ? '700' : '400');
+                const fst = cellItalics[k] ? 'italic' : 'normal';
+                const al = cellAligns[k] || 'left';
+                const fs = cellSizes[k] ? `font-size:clamp(7px,${(cellSizes[k] * 0.11).toFixed(2)}cqw,${cellSizes[k]}px);` : '';
+                const selStyle = isSelMatch(ri, ci) ? 'outline:2px solid #F59E0B;outline-offset:-2px;' : '';
+                const stAttr = `style="position:relative;${cBg ? `background:${cBg};` : ''}${cTx ? `color:${cTx};` : ''}font-weight:${fw};font-style:${fst};text-align:${al};${fs}${rH}${selStyle}"`;
+                const inner = isEditing(ri, ci)
+                  ? `<input type="text" data-tbl-edit="1" value="${escapeHtml(c)}" onclick="event.stopPropagation()" oninput="updateExcelTableCellText(${ri}, ${ci}, this.value)" onblur="finishTableCellEdit()" onkeydown="handleTableCellKey(event)" class="w-full bg-white text-[#14161A] px-1 py-0.5 rounded outline-none border border-[#2563EB]" style="font-weight:${fw};font-style:${fst};text-align:${al};" />`
+                  : escapeHtml(c);
+                const rowHandle = (interactive && ci === 0)
+                  ? `<div onpointerdown="startExcelRowResize(${ri}, event)" onclick="event.stopPropagation()" title="Geser untuk ubah tinggi baris" style="position:absolute;left:0;bottom:-4px;width:100%;height:8px;cursor:row-resize;touch-action:none;z-index:10;"></div>`
+                  : '';
+                return `<td ${interactive ? `onclick="selectExcelTableCell(${ri}, ${ci}, event)" ondblclick="startTableCellEdit(${ri}, ${ci}, event)"` : ''} class="px-2 py-1 border border-[#E5E7EB] truncate ${interactive ? 'cursor-pointer' : ''}" ${stAttr}>${inner}${rowHandle}</td>`;
               }).join('')}
             </tr>
-          `).join('');
-          contentHtml = `<div class="w-full h-full flex flex-col justify-center overflow-hidden"><table class="w-full text-[9px] sm:text-[11px] border-collapse table-fixed"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+          `;
+          }).join('');
+          contentHtml = `<div class="w-full h-full flex flex-col justify-center overflow-hidden"><table data-excel-tbl="1" class="w-full text-[9px] sm:text-[11px] border-collapse table-fixed">${colGroupHtml}<thead><tr style="${hdrH}">${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
         } else {
           contentHtml = `
             <div ${interactive ? 'onclick="openModal(\'modal-excel\')"' : ''} class="w-full h-full rounded-[10px] border border-[#D5D9E2] bg-[#F3F4F6] flex flex-col items-center justify-center text-center p-4 ${interactive ? 'cursor-pointer hover:bg-[#EAECEF]' : ''}">
@@ -4431,6 +4560,7 @@
     let selectedOrigElIdx = null;
     let selectedOrigLayerIdx = null;
     let selectedTableCell = null; // { elIdx, rIdx, cIdx, isExcel }
+    let editingTableCell = null; // { elIdx, rIdx, cIdx, isExcel }
     let tableColorScope = 'col';
     let slideZoom = 1;
 
@@ -4586,7 +4716,7 @@
       scheduleAutoSave();
     }
 
-    function selectSlide(idx) { activeSlideIdx = idx; selectedTBId = null; selectedFPId = null; editingFPCapId = null; editingHeaderTitle = false; selectedOrigElIdx = null; selectedOrigLayerIdx = null; selectedTableCell = null; renderAll(false); }
+    function selectSlide(idx) { activeSlideIdx = idx; selectedTBId = null; selectedFPId = null; editingFPCapId = null; editingHeaderTitle = false; selectedTableCell = null; editingTableCell = null; selectedOrigElIdx = null; selectedOrigLayerIdx = null; selectedTableCell = null; renderAll(false); }
     function setActiveSlideLayout(lay) {
       const s = slides[activeSlideIdx];
       s.layout = lay;
@@ -5545,8 +5675,298 @@
 
     function selectExcelTableCell(rIdx, cIdx, ev) {
       if (ev) ev.stopPropagation();
+      const sameCell = selectedTableCell && selectedTableCell.isExcel && selectedTableCell.rIdx === rIdx && selectedTableCell.cIdx === cIdx;
       selectedTableCell = { elIdx: -1, rIdx, cIdx, isExcel: true };
+      if (sameCell) {
+        editingTableCell = { elIdx: -1, rIdx, cIdx, isExcel: true };
+      } else {
+        editingTableCell = null;
+      }
       syncTableToolbarUI();
+      renderSlideCanvas();
+      if (editingTableCell) focusActiveTableCellInput();
+    }
+
+    function focusActiveTableCellInput() {
+      setTimeout(() => {
+        const inp = document.querySelector('#slide-canvas input[data-tbl-edit="1"]');
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }, 20);
+    }
+
+    function startTableCellEdit(rIdx, cIdx, ev) {
+      if (ev) ev.stopPropagation();
+      if (typeof rIdx === 'number' && typeof cIdx === 'number') {
+        selectedTableCell = { elIdx: -1, rIdx, cIdx, isExcel: true };
+      }
+      if (!selectedTableCell) return;
+      editingTableCell = { ...selectedTableCell };
+      syncTableToolbarUI();
+      renderSlideCanvas();
+      focusActiveTableCellInput();
+    }
+
+    function updateExcelTableCellText(rIdx, cIdx, val) {
+      const s = slides[activeSlideIdx];
+      if (!s || !s.tableData) return;
+      if (rIdx < 0) s.tableData.headers[cIdx] = val;
+      else if (s.tableData.rows[rIdx]) s.tableData.rows[rIdx][cIdx] = val;
+      saveToLocal();
+    }
+
+    function finishTableCellEdit() {
+      if (!editingTableCell) return;
+      editingTableCell = null;
+      renderAll(true);
+    }
+
+    function handleTableCellKey(ev) {
+      if (ev.key === 'Enter' || ev.key === 'Escape') {
+        ev.preventDefault();
+        finishTableCellEdit();
+      }
+    }
+
+    function getSelectedTableCellMeta() {
+      if (!selectedTableCell) return null;
+      const s = slides[activeSlideIdx];
+      if (!s) return null;
+      const { rIdx, cIdx, isExcel, elIdx } = selectedTableCell;
+      if (isExcel && s.tableData) {
+        const td = s.tableData;
+        const k = rIdx < 0 ? `h_${cIdx}` : `${rIdx}_${cIdx}`;
+        const bold = td.cellBolds?.[k] !== undefined ? !!td.cellBolds[k] : (rIdx < 0);
+        const italic = !!td.cellItalics?.[k];
+        const align = td.cellAligns?.[k] || 'left';
+        const size = td.cellSizes?.[k] || 10;
+        const color = td.cellTxs?.[k] || td.colTxs?.[cIdx] || (rIdx < 0 ? '#FFFFFF' : '#14161A');
+        return { bold, italic, align, size, color };
+      }
+      const cell = s.origElements?.[elIdx]?.rows?.[rIdx]?.[cIdx];
+      if (!cell) return null;
+      return {
+        bold: !!cell.bold,
+        italic: !!cell.italic,
+        align: cell.align || 'left',
+        size: Math.round(cell.size || 10),
+        color: cell.color || '#1e293b'
+      };
+    }
+
+    function applyTableCellProp(mutator) {
+      if (!selectedTableCell) return;
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      const { rIdx, cIdx, isExcel, elIdx } = selectedTableCell;
+      if (isExcel && s.tableData) {
+        const td = s.tableData;
+        td.cellBolds = td.cellBolds || {};
+        td.cellItalics = td.cellItalics || {};
+        td.cellAligns = td.cellAligns || {};
+        td.cellSizes = td.cellSizes || {};
+        const targets = [];
+        if (tableColorScope === 'col') {
+          targets.push(`h_${cIdx}`);
+          td.rows.slice(0, 10).forEach((_, ri) => targets.push(`${ri}_${cIdx}`));
+        } else if (tableColorScope === 'row') {
+          for (let ci = 0; ci < td.headers.length; ci++) {
+            targets.push(rIdx < 0 ? `h_${ci}` : `${rIdx}_${ci}`);
+          }
+        } else {
+          targets.push(rIdx < 0 ? `h_${cIdx}` : `${rIdx}_${cIdx}`);
+        }
+        mutator(td, targets);
+        renderAll(true);
+        return;
+      }
+      const tblItem = s.origElements?.[elIdx];
+      if (!tblItem || tblItem.type !== 'table') return;
+      const cells = [];
+      tblItem.rows.forEach((row, ri) => {
+        row.forEach((cell, ci) => {
+          const match = (tableColorScope === 'cell' && ri === rIdx && ci === cIdx)
+            || (tableColorScope === 'col' && ci === cIdx)
+            || (tableColorScope === 'row' && ri === rIdx);
+          if (match) cells.push(cell);
+        });
+      });
+      mutator(null, cells);
+      tblItem._edited = true;
+      s.origEdited = true;
+      renderAll(true);
+    }
+
+    function adjustTableFont(delta) {
+      const meta = getSelectedTableCellMeta();
+      if (!meta) return;
+      const next = Math.max(7, Math.min(28, (meta.size || 10) + delta));
+      applyTableCellProp((td, targets) => {
+        if (td) targets.forEach(k => { td.cellSizes[k] = next; });
+        else targets.forEach(c => { c.size = next; });
+      });
+    }
+
+    function toggleTableProp(prop) {
+      const meta = getSelectedTableCellMeta();
+      if (!meta) return;
+      const next = !meta[prop];
+      applyTableCellProp((td, targets) => {
+        if (td) {
+          const map = prop === 'bold' ? td.cellBolds : td.cellItalics;
+          targets.forEach(k => { map[k] = next; });
+        } else {
+          targets.forEach(c => { c[prop] = next; });
+        }
+      });
+    }
+
+    function getExcelColWidths(td) {
+      const n = td?.headers?.length || 1;
+      if (Array.isArray(td.colWidths) && td.colWidths.length === n) return td.colWidths;
+      return Array.from({ length: n }, () => +(100 / n).toFixed(2));
+    }
+
+    function getOrigTableColWidths(tblItem) {
+      const n = tblItem?.rows?.[0]?.length || 1;
+      if (Array.isArray(tblItem.colWidths) && tblItem.colWidths.length === n) return tblItem.colWidths;
+      return Array.from({ length: n }, () => +(100 / n).toFixed(2));
+    }
+
+    function adjustTableColWidth(deltaPct) {
+      if (!selectedTableCell) return;
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      const { cIdx, isExcel, elIdx } = selectedTableCell;
+      if (isExcel && s.tableData) {
+        const ws = [...getExcelColWidths(s.tableData)];
+        if (ws.length <= 1) return;
+        const cur = ws[cIdx];
+        const next = Math.max(8, Math.min(72, cur + deltaPct));
+        const diff = next - cur;
+        if (Math.abs(diff) < 0.01) return;
+        const otherSum = 100 - cur;
+        ws[cIdx] = +next.toFixed(2);
+        for (let i = 0; i < ws.length; i++) {
+          if (i !== cIdx) {
+            ws[i] = +Math.max(5, ws[i] * ((100 - next) / Math.max(1, otherSum))).toFixed(2);
+          }
+        }
+        s.tableData.colWidths = ws;
+        renderAll(true);
+        return;
+      }
+      const tblItem = s.origElements?.[elIdx];
+      if (!tblItem || tblItem.type !== 'table') return;
+      const ws = [...getOrigTableColWidths(tblItem)];
+      if (ws.length <= 1) return;
+      const cur = ws[cIdx];
+      const next = Math.max(8, Math.min(72, cur + deltaPct));
+      const otherSum = 100 - cur;
+      ws[cIdx] = +next.toFixed(2);
+      for (let i = 0; i < ws.length; i++) {
+        if (i !== cIdx) ws[i] = +Math.max(5, ws[i] * ((100 - next) / Math.max(1, otherSum))).toFixed(2);
+      }
+      tblItem.colWidths = ws;
+      tblItem._edited = true;
+      s.origEdited = true;
+      renderAll(true);
+    }
+
+    function adjustTableRowHeight(deltaPx) {
+      if (!selectedTableCell) return;
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      const { rIdx, isExcel, elIdx } = selectedTableCell;
+      if (isExcel && s.tableData) {
+        const td = s.tableData;
+        td.rowHeights = td.rowHeights || {};
+        const key = rIdx < 0 ? 'h' : rIdx;
+        const cur = td.rowHeights[key] || 26;
+        td.rowHeights[key] = Math.max(16, Math.min(140, cur + deltaPx));
+        renderAll(true);
+        return;
+      }
+      const tblItem = s.origElements?.[elIdx];
+      if (!tblItem || tblItem.type !== 'table') return;
+      tblItem.rowHeights = tblItem.rowHeights || {};
+      const cur = tblItem.rowHeights[rIdx] || 24;
+      tblItem.rowHeights[rIdx] = Math.max(14, Math.min(140, cur + deltaPx));
+      tblItem._edited = true;
+      s.origEdited = true;
+      renderAll(true);
+    }
+
+    function startExcelColResize(ci, ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const s = slides[activeSlideIdx];
+      if (!s || !s.tableData) return;
+      const tbl = document.querySelector('#slide-canvas table[data-excel-tbl="1"]');
+      if (!tbl) return;
+      const totalW = tbl.getBoundingClientRect().width || 600;
+      const startX = ev.clientX;
+      const baseWs = [...getExcelColWidths(s.tableData)];
+      if (ci >= baseWs.length - 1) return;
+      const pairSum = baseWs[ci] + baseWs[ci + 1];
+      const onMove = (mEv) => {
+        const dxPct = ((mEv.clientX - startX) / totalW) * 100;
+        const newLeft = Math.max(8, Math.min(pairSum - 8, baseWs[ci] + dxPct));
+        const nextWs = [...baseWs];
+        nextWs[ci] = +newLeft.toFixed(2);
+        nextWs[ci + 1] = +(pairSum - newLeft).toFixed(2);
+        s.tableData.colWidths = nextWs;
+        const cols = tbl.querySelectorAll('colgroup col');
+        if (cols[ci]) cols[ci].style.width = nextWs[ci] + '%';
+        if (cols[ci + 1]) cols[ci + 1].style.width = nextWs[ci + 1] + '%';
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        renderAll(true);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    }
+
+    function startExcelRowResize(ri, ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const s = slides[activeSlideIdx];
+      if (!s || !s.tableData) return;
+      const tr = ev.target?.closest('tr');
+      const startH = tr ? tr.getBoundingClientRect().height : 26;
+      const startY = ev.clientY;
+      s.tableData.rowHeights = s.tableData.rowHeights || {};
+      const key = ri < 0 ? 'h' : ri;
+      const onMove = (mEv) => {
+        const nextH = Math.max(16, Math.min(140, Math.round(startH + (mEv.clientY - startY))));
+        s.tableData.rowHeights[key] = nextH;
+        if (tr) {
+          tr.style.height = nextH + 'px';
+          tr.querySelectorAll('th,td').forEach(c => { c.style.height = nextH + 'px'; });
+        }
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        renderAll(true);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    }
+
+    function setTableAlign(align) {
+      applyTableCellProp((td, targets) => {
+        if (td) targets.forEach(k => { td.cellAligns[k] = align; });
+        else targets.forEach(c => { c.align = align; });
+      });
     }
 
     function setTableColorScope(scope) {
@@ -5557,6 +5977,7 @@
 
     function closeTableFormatBar() {
       selectedTableCell = null;
+      editingTableCell = null;
       syncTableToolbarUI();
       renderSlideCanvas();
     }
@@ -5578,6 +5999,55 @@
         b.classList.toggle('font-semibold', active);
         b.classList.toggle('text-sec', !active);
       });
+      const meta = getSelectedTableCellMeta();
+      if (meta) {
+        const lbl = document.getElementById('tbl-font-label');
+        if (lbl) lbl.textContent = (meta.size || 10) + 'pt';
+        const bBold = document.getElementById('tbl-btn-bold');
+        if (bBold) {
+          bBold.classList.toggle('bg-[#F59E0B]', !!meta.bold);
+          bBold.classList.toggle('text-[#14161A]', !!meta.bold);
+        }
+        const bItal = document.getElementById('tbl-btn-italic');
+        if (bItal) {
+          bItal.classList.toggle('bg-[#F59E0B]', !!meta.italic);
+          bItal.classList.toggle('text-[#14161A]', !!meta.italic);
+        }
+        ['left', 'center', 'right'].forEach(al => {
+          const btn = document.getElementById('tbl-btn-' + al);
+          if (!btn) return;
+          const act = (meta.align || 'left') === al;
+          btn.classList.toggle('bg-[#F59E0B]', act);
+          btn.classList.toggle('text-[#14161A]', act);
+        });
+        const txtPicker = document.getElementById('tbl-text-color-picker');
+        if (txtPicker && /^#[0-9a-f]{6}$/i.test(meta.color || '')) {
+          txtPicker.value = meta.color;
+        }
+        const sCur = slides[activeSlideIdx];
+        const colLbl = document.getElementById('tbl-colw-label');
+        const rowLbl = document.getElementById('tbl-rowh-label');
+        if (colLbl && rowLbl && sCur) {
+          if (selectedTableCell.isExcel && sCur.tableData) {
+            const ws = getExcelColWidths(sCur.tableData);
+            const curW = Math.round(ws[selectedTableCell.cIdx] || (100 / ws.length));
+            const rk = selectedTableCell.rIdx < 0 ? 'h' : selectedTableCell.rIdx;
+            const curH = sCur.tableData.rowHeights?.[rk] || 26;
+            colLbl.textContent = curW + '%';
+            rowLbl.textContent = curH + 'px';
+          } else {
+            const tblItem = sCur.origElements?.[selectedTableCell.elIdx];
+            if (tblItem) {
+              const ws = getOrigTableColWidths(tblItem);
+              const curW = Math.round(ws[selectedTableCell.cIdx] || (100 / ws.length));
+              const curH = tblItem.rowHeights?.[selectedTableCell.rIdx] || 24;
+              colLbl.textContent = curW + '%';
+              rowLbl.textContent = curH + 'px';
+            }
+          }
+        }
+      }
+      safeCreateIcons();
     }
 
     function applyTableColor(hex) {
@@ -6304,19 +6774,104 @@
     // =========================================================================
     // 10. IMPOR TABEL EXCEL (SHEETJS)
     // =========================================================================
+    function parseDelimitedTextToMatrix(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      const lines = clean.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (!lines.length) return [];
+      const sample = lines.slice(0, 5).join('\n');
+      const counts = {
+        ';': (sample.match(/;/g) || []).length,
+        ',': (sample.match(/,/g) || []).length,
+        '\t': (sample.match(/\t/g) || []).length
+      };
+      let delim = ',';
+      if (counts['\t'] > counts[','] && counts['\t'] >= counts[';']) delim = '\t';
+      else if (counts[';'] > counts[',']) delim = ';';
+      return lines.map(line => {
+        const row = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === delim && !inQ) {
+            row.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        row.push(cur.trim());
+        return row;
+      });
+    }
+
+    function buildWorkbookFromMatrix(matrix, sheetName = 'Sheet1') {
+      const ws = XLSX.utils.aoa_to_sheet(matrix);
+      return { SheetNames: [sheetName], Sheets: { [sheetName]: ws } };
+    }
+
     document.getElementById('input-excel-file').addEventListener('change', async (e) => {
       const f = e.target.files[0];
       e.target.value = '';
       if (!f) return;
-      setLoading(true, 'Membaca file Excel...');
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (!['xlsx', 'xls', 'xlsm', 'xlsb', 'csv', 'tsv', 'txt'].includes(ext)) {
+        showToast('Format file tidak didukung. Pilih .xlsx, .xls, atau .csv.', 'danger');
+        return;
+      }
+      setLoading(true, 'Membaca file...');
       try {
-        excelWorkbook = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+        let wb = null;
+        if (ext === 'csv' || ext === 'tsv' || ext === 'txt') {
+          const txt = await f.text();
+          const mat = parseDelimitedTextToMatrix(txt);
+          if (mat.length) wb = buildWorkbookFromMatrix(mat, 'CSV');
+          else wb = XLSX.read(txt, { type: 'string' });
+        } else {
+          const buf = await f.arrayBuffer();
+          try {
+            wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+          } catch (_) {
+            wb = null;
+          }
+          // Fallback untuk .xls hasil ekspor web/ERP yang sebenarnya berisi HTML table atau CSV
+          const hasData = wb && wb.SheetNames && wb.SheetNames.some(sn => (XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' }) || []).length > 0);
+          if (!hasData) {
+            const txt = new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(buf));
+            if (/<table[\s>]/i.test(txt)) {
+              const doc = new DOMParser().parseFromString(txt, 'text/html');
+              const tbl = doc.querySelector('table');
+              if (tbl) {
+                const mat = Array.from(tbl.querySelectorAll('tr')).map(tr =>
+                  Array.from(tr.querySelectorAll('th,td')).map(td => (td.textContent || '').replace(/\s+/g, ' ').trim())
+                ).filter(r => r.some(c => c !== ''));
+                if (mat.length) wb = buildWorkbookFromMatrix(mat, 'Sheet1');
+              }
+            } else {
+              try {
+                wb = XLSX.read(txt, { type: 'string' });
+              } catch (_) {
+                const mat = parseDelimitedTextToMatrix(txt);
+                if (mat.length) wb = buildWorkbookFromMatrix(mat, 'Sheet1');
+              }
+            }
+          }
+        }
+        if (!wb || !wb.SheetNames || !wb.SheetNames.length) {
+          throw new Error('Sheet kosong atau format tidak dikenali');
+        }
+        excelWorkbook = wb;
         document.getElementById('excel-filename-label').textContent = f.name;
         document.getElementById('excel-sheet-select').innerHTML = excelWorkbook.SheetNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
         document.getElementById('excel-config-area').classList.remove('hidden');
         loadSelectedExcelSheet();
-      } catch (_) { showToast('File Excel tidak dapat dibaca.', 'danger'); }
-      finally { setLoading(false); }
+      } catch (err) {
+        showToast('File tidak dapat dibaca: ' + (err?.message || 'Format tidak valid'), 'danger');
+      } finally {
+        setLoading(false);
+      }
     });
 
     function loadSelectedExcelSheet() {
@@ -6842,9 +7397,9 @@
 
           if (s.layout === 'table' && s.tableData?.headers?.length) {
             const td = s.tableData;
-            const colW = Math.round(areaW / td.headers.length);
+            const colWidthsPct = getExcelColWidths(td);
             const rowH = Math.min(340000, Math.round(areaH / Math.max(1, 1 + td.rows.length)));
-            const gridCols = td.headers.map(() => `<a:gridCol w="${colW}"/>`).join('');
+            const gridCols = colWidthsPct.map(wp => `<a:gridCol w="${Math.round(areaW * (wp / 100))}"/>`).join('');
             const headRow = td.headers.map(h => `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="id-ID" sz="1000" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>${escapeXml(h)}</a:t></a:r></a:p></a:txBody><a:tcPr><a:solidFill><a:srgbClr val="181A1E"/></a:solidFill></a:tcPr></a:tc>`).join('');
             const bodyRows = td.rows.map((r, ri) => `<a:tr h="${rowH}">${r.map(v => {
               const st = getPctStyle(v, td.colorPct);
@@ -7024,7 +7579,8 @@
               td.headers.map(h => ({ text: h, options: { bold: true, color: 'FFFFFF', fill: { color: '181A1E' } } })),
               ...td.rows.map(r => r.map(c => ({ text: c, options: { color: '14161A' } })))
             ];
-            slide.addTable(rows, { x: 0.4, y: 1.5, w: 12.53, fontSize: 10, border: { pt: 0.5, color: 'D1D5DB' } });
+            const colWArr = getExcelColWidths(td).map(wp => +(12.53 * (wp / 100)).toFixed(2));
+            slide.addTable(rows, { x: 0.4, y: 1.5, w: 12.53, colW: colWArr, fontSize: 10, border: { pt: 0.5, color: 'D1D5DB' } });
           } else {
             const count = getSlotCount(s.layout);
             const gap = 0.25;
