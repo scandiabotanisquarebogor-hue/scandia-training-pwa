@@ -5566,14 +5566,31 @@
       }
     }
 
-    function updateFPCaption(id, val) {
+    function updateFPCaption(id, val, el) {
       const s = slides[activeSlideIdx];
       const fp = s?.freePhotos?.find(x => x.id === id);
       if (!fp) return;
       fp.caption = val;
       fp.hasCaption = true;
+      if (el) {
+        el.style.height = 'auto';
+        const nextH = Math.max(34, Math.min(220, el.scrollHeight));
+        el.style.height = nextH + 'px';
+        fp.captionHeightPx = nextH;
+      }
       pushHistory();
       scheduleAutoSave();
+    }
+
+    function saveFPCapHeight(id, el) {
+      const s = slides[activeSlideIdx];
+      const fp = s?.freePhotos?.find(x => x.id === id);
+      if (!fp || !el) return;
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h >= 28) {
+        fp.captionHeightPx = h;
+        scheduleAutoSave();
+      }
     }
 
     function rotateSelectedFP() {
@@ -6272,8 +6289,10 @@
           const capNoBdr = !!fp.captionBorderTransparent;
           const capStyle = `text-align:${capAlign};font-size:${capFs}px;font-weight:${fp.captionBold ? '700' : '400'};font-style:${fp.captionItalic ? 'italic' : 'normal'};color:${fp.captionColor || '#1F2937'};background:${capBg};border:${capNoBdr ? 'none' : '1px solid #CBD5E1'};`;
           if (interactive) {
+            const lineCount = Math.max(2, Math.min(8, String(fp.caption || '').split('\n').length));
+            const capHStyle = fp.captionHeightPx ? `height:${fp.captionHeightPx}px;` : '';
             const capHtml = hasCap
-              ? `<textarea data-fp-cap="${fp.id}" rows="2" onpointerdown="event.stopPropagation()" onclick="focusFPCaption('${fp.id}', event)" onfocus="focusFPCaption('${fp.id}', event)" onkeydown="handleBulletEnter(event, 'fp', '${fp.id}')" oninput="updateFPCaption('${fp.id}', this.value)" placeholder="Tulis keterangan foto..." style="${capStyle}" class="w-full mt-0.5 px-1.5 py-0.5 leading-tight rounded-[4px] resize-none outline-none shrink-0">${escapeHtml(fp.caption || '')}</textarea>`
+              ? `<textarea data-fp-cap="${fp.id}" rows="${lineCount}" onpointerdown="event.stopPropagation()" onclick="focusFPCaption('${fp.id}', event)" onfocus="focusFPCaption('${fp.id}', event)" onkeydown="handleBulletEnter(event, 'fp', '${fp.id}')" oninput="updateFPCaption('${fp.id}', this.value, this)" onpointerup="saveFPCapHeight('${fp.id}', this)" placeholder="Tulis keterangan foto..." style="${capStyle}min-height:34px;max-height:220px;${capHStyle}" class="w-full mt-0.5 px-1.5 py-1 leading-tight rounded-[4px] resize-y outline-none shrink-0 overflow-y-auto">${escapeHtml(fp.caption || '')}</textarea>`
               : '';
             return `
               <div data-fp-id="${fp.id}" onpointerdown="startFPDrag(event, '${fp.id}')" onclick="selectFreePhoto('${fp.id}', event)" class="fp-box pointer-events-auto flex flex-col bg-white/85 border border-[#CBD5E1] p-0.5 ${isChecked ? 'fp-selected' : ''}" style="${styleStr}">
@@ -7608,13 +7627,34 @@
               const boxY = topY + Math.round((fp.yPct / 100) * areaH);
               const boxW = Math.round((fp.wPct / 100) * areaW);
               const boxH = Math.round((fp.hPct / 100) * areaH);
-              const sc = Math.min(boxW / dims.w, boxH / dims.h);
+              const hasCap = !!(fp.hasCaption || (fp.caption && fp.caption.trim())) && fp.caption && fp.caption.trim();
+              const capLines = hasCap ? String(fp.caption.trim()).split('\n').length : 0;
+              const capRatio = hasCap ? Math.min(0.45, Math.max(0.18, capLines * 0.085)) : 0;
+              const capH = hasCap ? Math.round(boxH * capRatio) : 0;
+              const imgBoxH = Math.max(Math.round(boxH * 0.35), boxH - capH);
+              const sc = Math.min(boxW / dims.w, imgBoxH / dims.h);
               const fw = Math.round(dims.w * sc), fh = Math.round(dims.h * sc);
               const ox = boxX + Math.round((boxW - fw) / 2);
-              const oy = boxY + Math.round((boxH - fh) / 2);
-              const fpShapeId = 86000 + i * 50 + fpi;
+              const oy = boxY + Math.round((imgBoxH - fh) / 2);
+              const fpShapeId = 86000 + i * 50 + fpi * 2;
               const picXml = `<p:pic xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:nvPicPr><p:cNvPr id="${fpShapeId}" name="${escapeXml(mName)}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${ox}" y="${oy}"/><a:ext cx="${fw}" cy="${fh}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
               spTree.appendChild(slideDoc.importNode(parser.parseFromString(picXml, 'application/xml').documentElement, true));
+              if (hasCap) {
+                const capY = boxY + imgBoxH;
+                const capCol = (fp.captionColor || '#1F2937').replace('#', '').toUpperCase();
+                const capSz = Math.round((fp.captionFontSize || 11) * 100);
+                const capBold = fp.captionBold ? ' b="1"' : '';
+                const capItal = fp.captionItalic ? ' i="1"' : '';
+                const capAlgn = ({ left: 'l', center: 'ctr', right: 'r', justify: 'just' }[fp.captionAlign || 'center'] || 'ctr');
+                const capHasBg = fp.captionBg && fp.captionBg !== 'transparent';
+                const capFill = capHasBg ? `<a:solidFill><a:srgbClr val="${fp.captionBg.replace('#','').toUpperCase()}"/></a:solidFill>` : '<a:noFill/>';
+                const capLn = fp.captionBorderTransparent ? '<a:ln><a:noFill/></a:ln>' : '<a:ln w="9525"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:ln>';
+                const capParas = String(fp.caption.trim()).split('\n').map(ln =>
+                  `<a:p><a:pPr algn="${capAlgn}"/><a:r><a:rPr lang="id-ID" sz="${capSz}"${capBold}${capItal}><a:solidFill><a:srgbClr val="${capCol}"/></a:solidFill></a:rPr><a:t>${escapeXml(ln)}</a:t></a:r></a:p>`
+                ).join('');
+                const capXml = `<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr><p:cNvPr id="${fpShapeId + 1}" name="FreePhotoCaption_${fpi + 1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${boxX}" y="${capY}"/><a:ext cx="${boxW}" cy="${capH}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${capFill}${capLn}</p:spPr><p:txBody><a:bodyPr anchor="t" wrap="square" lIns="45720" tIns="27432" rIns="45720" bIns="27432"/><a:lstStyle/>${capParas}</p:txBody></p:sp>`;
+                spTree.appendChild(slideDoc.importNode(parser.parseFromString(capXml, 'application/xml').documentElement, true));
+              }
             }
           }
           if (s.headerTitle && s.headerTitle.trim()) {
