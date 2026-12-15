@@ -2489,6 +2489,19 @@
         if (bc) { res.hasBullet = true; res.bulletChar = bc.getAttribute('char') || '•'; }
         else if (getDirectChild(pPr, 'buAutoNum')) { res.hasBullet = true; res.bulletChar = '•'; }
       }
+      const buFontNode = getDirectChild(pPr, 'buFont');
+      if (buFontNode && buFontNode.getAttribute('typeface')) {
+        res.bulletFont = buFontNode.getAttribute('typeface');
+      }
+      const buClrNode = getDirectChild(pPr, 'buClr');
+      if (buClrNode) {
+        const bCol = resolveColor(buClrNode, themeColors, clrMap);
+        if (bCol) res.bulletColor = bCol;
+      }
+      const buSzPctNode = getDirectChild(pPr, 'buSzPct');
+      if (buSzPctNode && buSzPctNode.getAttribute('val')) {
+        res.bulletSizePct = parseInt(buSzPctNode.getAttribute('val'), 10) / 1000;
+      }
       if (pPr.hasAttribute('marL')) res.marL = parseInt(pPr.getAttribute('marL'), 10);
 
       const defRPr = getDirectChild(pPr, 'defRPr');
@@ -2565,19 +2578,49 @@
         else if (alignRaw === 'r') align = 'right';
         else if (alignRaw === 'just') align = 'justify';
 
-        const mapBulletChar = (ch) => {
-          if (!ch) return '• ';
-          const m = { 'ü': '✓ ', '\uF0FC': '✓ ', 'Ø': '➢ ', '\uF0D8': '➢ ', '': '▪ ', '\uF0A7': '▪ ', '§': '▪ ', 'n': '▪ ', 'q': '▫ ', '\uF0A1': '▫ ', 'l': '• ', '\uF0B7': '• ', 'o': '○ ', 'v': '❖ ' };
-          return m[ch] || (ch.charCodeAt(0) > 0xE000 ? '• ' : ch + ' ');
+        const mapBulletChar = (ch, buFont = '') => {
+          if (!ch) return { text: '• ', isArrow: false };
+          const code = ch.charCodeAt(0);
+          const isSymFont = /wingding|webding|symbol|dingbat/i.test(buFont || '');
+          const m = {
+            'ü': '✓ ', '\uF0FC': '✓ ',
+            '': '▪ ', '\uF0A7': '▪ ', '\uF06E': '▪ ', '§': '▪ ', 'n': '▪ ',
+            'q': '▫ ', '\uF0A1': '▫ ', '\uF071': '▫ ', '\uF06F': '○ ', 'o': '○ ',
+            'l': '• ', '\uF0B7': '• ', '\uF06C': '• ',
+            'v': '❖ ', '\uF076': '❖ ', '\uF075': '❖ '
+          };
+          if (m[ch]) return { text: m[ch], isArrow: false };
+          const arrowChars = new Set(['Ø', 'Þ', 'à', 'è', 'ð', 'Ü', 'â', 'ê', 'î', 'ô', 'û', '\uF0D8', '\uF0DE', '\uF0E0', '\uF0E2', '\uF0E8', '\uF0EA', '\uF0F0', '\uF0DC', '➢', '➤', '➣', '➔', '➜', '➡', '▸', '▶', '►', '»']);
+          if (arrowChars.has(ch) || (code >= 0x2794 && code <= 0x27BE) || (code >= 0x2190 && code <= 0x21FF) || (code >= 0x2B98 && code <= 0x2B9F) || (code >= 0x2B60 && code <= 0x2B95) || code >= 0xE000 || (isSymFont && code > 127)) {
+            return { text: '▸ ', isArrow: true };
+          }
+          if (isSymFont && ['>', '4', '8', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].includes(ch)) {
+            return { text: '▸ ', isArrow: true };
+          }
+          return { text: ch + ' ', isArrow: false };
         };
         let hasBullet = !!merged.hasBullet;
         let bulletChar = merged.bulletChar || '•';
+        let bulletFont = merged.bulletFont || '';
+        let bulletColor = merged.bulletColor || '';
+        let bulletSizePct = merged.bulletSizePct || 100;
         if (pPr) {
           if (getDirectChild(pPr, 'buNone')) { hasBullet = false; bulletChar = ''; }
           else {
             const bc = getDirectChild(pPr, 'buChar');
             if (bc) { hasBullet = true; bulletChar = bc.getAttribute('char') || '•'; }
             else if (getDirectChild(pPr, 'buAutoNum')) { hasBullet = true; bulletChar = '•'; }
+          }
+          const bf = getDirectChild(pPr, 'buFont');
+          if (bf && bf.getAttribute('typeface')) bulletFont = bf.getAttribute('typeface');
+          const buClrNode = getDirectChild(pPr, 'buClr');
+          if (buClrNode) {
+            const bCol = resolveColor(buClrNode, themeColors, clrMap);
+            if (bCol) bulletColor = bCol;
+          }
+          const buSzPctNode = getDirectChild(pPr, 'buSzPct');
+          if (buSzPctNode && buSzPctNode.getAttribute('val')) {
+            bulletSizePct = parseInt(buSzPctNode.getAttribute('val'), 10) / 1000;
           }
         }
         const marLEmu = pPr && pPr.hasAttribute('marL') ? parseInt(pPr.getAttribute('marL'), 10) : (merged.marL || 0);
@@ -2619,9 +2662,30 @@
             }
 
             const sizePx = Math.max(5.5, +(sizePt * ptToPx * (fontScale || 1) * 0.94).toFixed(1));
-            const prefix = (firstRun && hasBullet) ? mapBulletChar(bulletChar) : '';
+            if (firstRun && hasBullet) {
+              const bInfo = mapBulletChar(bulletChar, bulletFont);
+              const bSizePx = Math.max(4.5, +(sizePx * (bulletSizePct / 100)).toFixed(1));
+              runs.push({
+                text: bInfo.text,
+                size: bSizePx,
+                bold: false,
+                italic: false,
+                color: bulletColor || color,
+                isBullet: true,
+                isArrowBullet: bInfo.isArrow
+              });
+            }
             firstRun = false;
-            runs.push({ text: prefix + text, size: sizePx, bold, italic, color });
+            const rLatin = rPr ? getDirectChild(rPr, 'latin')?.getAttribute('typeface') || '' : '';
+            const trimmedT = text.trim();
+            if (/wingding|webding|dingbat/i.test(rLatin) && trimmedT.length === 1) {
+              const rInfo = mapBulletChar(trimmedT, rLatin);
+              runs.push({ text: rInfo.text, size: sizePx, bold: false, italic: false, color, isBullet: true, isArrowBullet: rInfo.isArrow });
+            } else if (trimmedT.length === 1 && (trimmedT.charCodeAt(0) >= 0x2794 && trimmedT.charCodeAt(0) <= 0x27BE || ['\uF0D8', '\uF0E0', '\uF0DC'].includes(trimmedT))) {
+              runs.push({ text: '▸ ', size: sizePx, bold: false, italic: false, color, isBullet: true, isArrowBullet: true });
+            } else {
+              runs.push({ text, size: sizePx, bold, italic, color });
+            }
           } else if (child.localName === 'br') {
             runs.push({ text: '\n', size: Math.round((merged.sizePt || 14) * ptToPx), bold: false, italic: false, color: defaultColor || '#1e293b' });
           } else if (child.localName === 'tab') {
@@ -3859,16 +3923,31 @@
           }
           div.style.justifyContent = item.vAlign || (item.type === 'shape' && item.paragraphs?.length ? 'center' : 'flex-start');
           if (item.padLeft !== undefined) {
-            div.style.padding = `${(item.padTop * 0.5).toFixed(2)}% ${item.padRight.toFixed(2)}% ${(item.padBottom * 0.5).toFixed(2)}% ${item.padLeft.toFixed(2)}%`;
+            const underHeaderLine = (item.vAlign !== 'center' && item.vAlign !== 'flex-end') && item.y >= 10.0 && item.y <= 15.5;
+            const pTop = underHeaderLine ? Math.max(item.padTop || 0, 0.95) : (item.padTop || 0);
+            const pBot = item.padBottom || 0;
+            div.style.padding = `${pTop.toFixed(2)}% ${item.padRight.toFixed(2)}% ${pBot.toFixed(2)}% ${item.padLeft.toFixed(2)}%`;
           }
           (item.paragraphs || []).forEach(p => {
             const pEl = document.createElement('p');
             pEl.style.margin = '0';
-            pEl.style.lineHeight = '1.08';
+            pEl.style.lineHeight = '1.18';
             pEl.style.textAlign = p.align || 'left';
             if (p.marLPx) pEl.style.paddingLeft = p.marLPx + 'px';
             pEl.style.whiteSpace = 'pre-wrap';
             (p.runs || []).forEach(run => {
+              if (run.isArrowBullet) {
+                const sz = Math.max(4, +(run.size || 12).toFixed(1));
+                const wrap = document.createElement('span');
+                wrap.style.display = 'inline-flex';
+                wrap.style.alignItems = 'center';
+                wrap.style.verticalAlign = 'middle';
+                wrap.style.marginRight = Math.max(2, Math.round(sz * 0.3)) + 'px';
+                wrap.style.color = run.color || '#1e293b';
+                wrap.innerHTML = `<svg width="${Math.max(4, +(sz * 0.85).toFixed(1))}" height="${Math.max(4, +(sz * 0.85).toFixed(1))}" viewBox="0 0 12 12" style="display:block;overflow:visible;"><path d="M 1 1.5 L 11 6 L 1 10.5 L 3.8 6 Z" fill="currentColor"/></svg>`;
+                pEl.appendChild(wrap);
+                return;
+              }
               const span = document.createElement('span');
               span.textContent = run.text;
               span.style.fontSize = Math.max(4, +(run.size || 16).toFixed(1)) + 'px';
@@ -7860,25 +7939,32 @@
 
       const savedBuf = await dbGet('template_buffer');
       const savedName = await dbGet('template_filename');
-      const hasStaleBlob = slides.some(s =>
+      const ORIG_PARSER_VER = 5;
+      const needsOrigRefresh = slides.some(s =>
+        (!s.origEdited && (s.origParserVer || 0) < ORIG_PARSER_VER && (s.origElements || []).length > 0) ||
         (typeof s.origBackground === 'string' && s.origBackground.includes('blob:')) ||
         (s.origBackground?.bgImage && s.origBackground.bgImage.startsWith('blob:')) ||
         (s.origElements || []).some(el => (el.src && el.src.startsWith('blob:')) || (el.shapeImgSrc && el.shapeImgSrc.startsWith('blob:')))
       );
+      const refreshPreservingEdits = async (buf, name) => {
+        const prevEdits = slides.map(s => ({ textBoxes: s.textBoxes, freePhotos: s.freePhotos, tableData: s.tableData, slots: s.slots, layout: s.layout, headerTitle: s.headerTitle }));
+        await loadLockedTemplate(buf, name, true, true);
+        slides.forEach((s, idx) => {
+          s.origParserVer = ORIG_PARSER_VER;
+          const pe = prevEdits[idx];
+          if (pe) {
+            if (pe.textBoxes?.length) s.textBoxes = pe.textBoxes;
+            if (pe.freePhotos?.length) s.freePhotos = pe.freePhotos;
+            if (pe.tableData) s.tableData = pe.tableData;
+            if (pe.headerTitle) s.headerTitle = pe.headerTitle;
+          }
+        });
+        await dbPut('draft_slides', slides);
+      };
       if (savedBuf && savedName) {
         try {
-          if (hasStaleBlob) {
-            const prevEdits = slides.map(s => ({ textBoxes: s.textBoxes, freePhotos: s.freePhotos, tableData: s.tableData, slots: s.slots, layout: s.layout }));
-            await loadLockedTemplate(savedBuf, savedName, true, true);
-            slides.forEach((s, idx) => {
-              const pe = prevEdits[idx];
-              if (pe) {
-                if (pe.textBoxes?.length) s.textBoxes = pe.textBoxes;
-                if (pe.freePhotos?.length) s.freePhotos = pe.freePhotos;
-                if (pe.tableData) s.tableData = pe.tableData;
-              }
-            });
-            await dbPut('draft_slides', slides);
+          if (needsOrigRefresh) {
+            await refreshPreservingEdits(savedBuf, savedName);
           } else {
             await loadLockedTemplate(savedBuf, savedName, false, false);
           }
@@ -7890,7 +7976,12 @@
         extractedTWAMLogoUrl = '';
       } else {
         try {
-          await loadLockedTemplate(b64ToArrayBuffer(DEFAULT_LOCKED_TEMPLATE_B64), DEFAULT_TEMPLATE_FILENAME, false, false);
+          const defBuf = b64ToArrayBuffer(DEFAULT_LOCKED_TEMPLATE_B64);
+          if (needsOrigRefresh) {
+            await refreshPreservingEdits(defBuf, DEFAULT_TEMPLATE_FILENAME);
+          } else {
+            await loadLockedTemplate(defBuf, DEFAULT_TEMPLATE_FILENAME, false, false);
+          }
         } catch (err) {
           console.error('Gagal memuat template default:', err);
         }
