@@ -2621,8 +2621,7 @@
                 const mediaFile = zip.file(mediaPath);
                 if (mediaFile) {
                   const blob = await mediaFile.async('blob');
-                  const url = URL.createObjectURL(blob);
-                  pptxObjectUrls.push(url);
+                  const url = await blobToDataURL(blob);
                   if (fx.opacity < 0.999 || fx.filter) {
                     return { bgImage: url, opacity: fx.opacity, filter: fx.filter };
                   }
@@ -2968,8 +2967,7 @@
                 const mediaFile = zip.file(mediaPath);
                 if (mediaFile && mime) {
                   const ab = await mediaFile.async('arraybuffer');
-                  const url = URL.createObjectURL(new Blob([ab], { type: mime }));
-                  pptxObjectUrls.push(url);
+                  const url = await blobToDataURL(new Blob([ab], { type: mime }));
                   shapeImgSrc = url;
                 }
               }
@@ -3086,8 +3084,7 @@
               if (mime) {
                 const ab = await mediaFile.async('arraybuffer');
                 const blob = new Blob([ab], { type: mime });
-                const url = URL.createObjectURL(blob);
-                pptxObjectUrls.push(url);
+                const url = await blobToDataURL(blob);
                 const nvPicPr = getDirectChild(node, 'nvPicPr');
                 const cNvPic = nvPicPr ? getDirectChild(nvPicPr, 'cNvPr') : null;
                 const picId = !skipPlaceholders && cNvPic ? cNvPic.getAttribute('id') : null;
@@ -3211,8 +3208,7 @@
                   if (mime) {
                     const ab = await mediaFile.async('arraybuffer');
                     const blob = new Blob([ab], { type: mime });
-                    const url = URL.createObjectURL(blob);
-                    pptxObjectUrls.push(url);
+                    const url = await blobToDataURL(blob);
                     elements.push({ type: 'image', ...box, src: url });
                   } else if (mediaPath.toLowerCase().endsWith('.emf')) {
                     const ab = await mediaFile.async('arraybuffer');
@@ -7134,8 +7130,29 @@
 
       const savedBuf = await dbGet('template_buffer');
       const savedName = await dbGet('template_filename');
+      const hasStaleBlob = slides.some(s =>
+        (typeof s.origBackground === 'string' && s.origBackground.includes('blob:')) ||
+        (s.origBackground?.bgImage && s.origBackground.bgImage.startsWith('blob:')) ||
+        (s.origElements || []).some(el => (el.src && el.src.startsWith('blob:')) || (el.shapeImgSrc && el.shapeImgSrc.startsWith('blob:')))
+      );
       if (savedBuf && savedName) {
-        try { await loadLockedTemplate(savedBuf, savedName, false, false); } catch (_) {}
+        try {
+          if (hasStaleBlob) {
+            const prevEdits = slides.map(s => ({ textBoxes: s.textBoxes, freePhotos: s.freePhotos, tableData: s.tableData, slots: s.slots, layout: s.layout }));
+            await loadLockedTemplate(savedBuf, savedName, true, true);
+            slides.forEach((s, idx) => {
+              const pe = prevEdits[idx];
+              if (pe) {
+                if (pe.textBoxes?.length) s.textBoxes = pe.textBoxes;
+                if (pe.freePhotos?.length) s.freePhotos = pe.freePhotos;
+                if (pe.tableData) s.tableData = pe.tableData;
+              }
+            });
+            await dbPut('draft_slides', slides);
+          } else {
+            await loadLockedTemplate(savedBuf, savedName, false, false);
+          }
+        } catch (_) {}
       } else if (localStorage.getItem('scandia_template_unlocked') === '1') {
         templateBuffer = null;
         templateFilename = '';
