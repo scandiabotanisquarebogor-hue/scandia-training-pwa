@@ -803,6 +803,12 @@
           <div class="flex-1 min-w-0 space-y-2">
             <p class="text-[11px] font-medium text-sec">Layout Options:</p>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-preset-smart" onclick="setCollagePreset('smart')" class="btn-dark h-8 px-2.5 text-[11px] font-semibold flex items-center gap-1.5" title="Otomatis menyesuaikan bentuk asli setiap foto tanpa latar abu-abu">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#FBBF24]"></i><span>Sesuai Foto</span>
+              </button>
+              <button type="button" id="btn-preset-landscape" onclick="setCollagePreset('landscape')" class="btn-dark h-8 px-2.5 text-[11px] font-medium flex items-center gap-1.5" title="Mode kolase melebar (Landscape) yang menyesuaikan bentuk foto">
+                <i data-lucide="rectangle-horizontal" class="w-3.5 h-3.5 text-sec"></i><span>Landscape</span>
+              </button>
               <button type="button" id="btn-preset-2x4" onclick="setCollagePreset('2x4')" class="btn-dark h-8 px-2.5 text-[11px] font-medium flex items-center gap-1.5">
                 <i data-lucide="grid-2x2" class="w-3.5 h-3.5 text-sec"></i><span>Grid 2x4</span>
               </button>
@@ -817,6 +823,9 @@
               </button>
               <button type="button" onclick="applyCollageToSlide()" class="btn-dark h-8 px-2.5 text-[11px] font-semibold flex items-center gap-1.5">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sec"></i><span>Muat Langsung ke Slide</span>
+              </button>
+              <button type="button" onclick="applyCollageToSlide(true)" class="btn-dark h-8 px-2.5 text-[11px] font-semibold flex items-center gap-1.5" title="Sisipkan kolase sebagai Foto Bebas yang bisa digeser & diubah ukuran">
+                <i data-lucide="move" class="w-3.5 h-3.5 text-[#34D399]"></i><span>Muat ke Foto Bebas</span>
               </button>
             </div>
           </div>
@@ -884,6 +893,8 @@
               <div>
                 <label class="block text-[10.5px] text-sec mb-1">Layout Grid</label>
                 <select id="col-sel-layout" onchange="setCollagePreset(this.value)" class="w-full rounded-[6px] bg-card border border-card px-2 py-1.5 text-xs text-main outline-none">
+                  <option value="smart">Sesuai Foto (Otomatis)</option>
+                  <option value="landscape">Mode Landscape</option>
                   <option value="2x4">Grid 2×4</option>
                   <option value="4x2">Grid 4×2</option>
                   <option value="2x3">Grid 2×3</option>
@@ -1395,7 +1406,7 @@
     const MAX_COLLAGE = 8;
     let collageQueue = [];
     let collageTargetSlot = null;
-    let collageOpt = { layout: '2x4', fit: 'contain', gap: 10, showNumbers: true };
+    let collageOpt = { layout: 'smart', fit: 'contain', gap: 10, showNumbers: true };
     let pendingSlotIdx = null;
 
     // Excel State
@@ -6577,7 +6588,7 @@
         `;
       }).join('');
 
-      ['2x4', '4x2', '2x3'].forEach(k => {
+      ['smart', 'landscape', '2x4', '4x2', '2x3'].forEach(k => {
         const b = document.getElementById('btn-preset-' + k);
         if (b) b.style.borderColor = collageOpt.layout === k ? '#D1D5DB' : 'var(--border-btn)';
       });
@@ -6683,32 +6694,133 @@
     async function renderCollagePreviewCanvas() {
       const canvas = document.getElementById('collage-preview-canvas');
       if (!canvas) return;
-      const cw = 1600, ch = 1200;
-      canvas.width = cw;
-      canvas.height = ch;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, cw, ch);
+      const cw = 1600;
+      const gap = collageOpt.gap * 2;
 
       if (!collageQueue.length) {
+        canvas.width = cw;
+        canvas.height = 1200;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, cw, 1200);
         ctx.fillStyle = '#6B7280';
         ctx.font = 'bold 30px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Pilih 1 sampai 8 Foto untuk Kolase', cw / 2, ch / 2);
+        ctx.fillText('Pilih 1 sampai 8 Foto untuk Kolase', cw / 2, 600);
         return;
       }
 
-      const gap = collageOpt.gap * 2;
-      const cells = computeCollageCells(collageQueue.length, collageOpt.layout);
+      const loaded = [];
+      for (let i = 0; i < collageQueue.length; i++) {
+        const item = collageQueue[i];
+        const img = await loadImg(item.dataUrl);
+        if (!img) continue;
+        const is90 = item.rotation % 180 !== 0;
+        const sw = Math.max(1, is90 ? img.naturalHeight : img.naturalWidth);
+        const sh = Math.max(1, is90 ? img.naturalWidth : img.naturalHeight);
+        loaded.push({ idx: i, item, img, sw, sh, aspect: sw / sh });
+      }
+      if (!loaded.length) return;
+
+      const isAdaptive = collageOpt.layout === 'smart' || collageOpt.layout === 'landscape';
+      if (isAdaptive) {
+        const n = loaded.length;
+        const sumAsp = loaded.reduce((acc, it) => acc + it.aspect, 0);
+        let rowCounts;
+        if (collageOpt.layout === 'landscape') {
+          if (n <= 4) rowCounts = [n];
+          else if (n === 5) rowCounts = [3, 2];
+          else if (n === 6) rowCounts = [3, 3];
+          else if (n === 7) rowCounts = [4, 3];
+          else rowCounts = [4, 4];
+        } else {
+          if (n === 1) rowCounts = [1];
+          else if (n === 2) rowCounts = sumAsp > 2.8 ? [1, 1] : [2];
+          else if (n === 3) rowCounts = sumAsp > 3.6 ? [2, 1] : [3];
+          else if (n === 4) rowCounts = [2, 2];
+          else if (n === 5) rowCounts = [3, 2];
+          else if (n === 6) rowCounts = [3, 3];
+          else if (n === 7) rowCounts = [4, 3];
+          else rowCounts = [4, 4];
+        }
+
+        const rows = [];
+        let cursor = 0;
+        for (const cnt of rowCounts) {
+          const slice = loaded.slice(cursor, cursor + cnt);
+          cursor += cnt;
+          if (!slice.length) continue;
+          const availW = Math.max(200, cw - gap * (slice.length + 1));
+          const rowSumAsp = slice.reduce((acc, it) => acc + it.aspect, 0);
+          const rowH = Math.max(160, Math.min(1300, Math.round(availW / Math.max(0.2, rowSumAsp))));
+          rows.push({ slice, rowH });
+        }
+
+        const ch = gap + rows.reduce((acc, r) => acc + r.rowH + gap, 0);
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, cw, ch);
+
+        let curY = gap;
+        for (const row of rows) {
+          let curX = gap;
+          const totalIdealW = row.slice.reduce((acc, it) => acc + row.rowH * it.aspect, 0);
+          const availW = cw - gap * (row.slice.length + 1);
+          const scaleW = availW / Math.max(1, totalIdealW);
+
+          for (const entry of row.slice) {
+            const rw = Math.round(row.rowH * entry.aspect * scaleW);
+            const rh = row.rowH;
+            const rx = curX;
+            const ry = curY;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(rx, ry, rw, rh);
+            ctx.clip();
+
+            const sc = Math.max(rw / entry.sw, rh / entry.sh);
+            const dw = entry.img.naturalWidth * sc;
+            const dh = entry.img.naturalHeight * sc;
+            ctx.translate(rx + rw / 2, ry + rh / 2);
+            ctx.rotate((entry.item.rotation * Math.PI) / 180);
+            ctx.drawImage(entry.img, -dw / 2, -dh / 2, dw, dh);
+            ctx.restore();
+
+            if (collageOpt.showNumbers) {
+              ctx.beginPath();
+              ctx.arc(rx + 26, ry + 26, 18, 0, Math.PI * 2);
+              ctx.fillStyle = '#14161A';
+              ctx.fill();
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = 'bold 18px Inter, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(entry.idx + 1), rx + 26, ry + 27);
+            }
+            curX += rw + gap;
+          }
+          curY += row.rowH + gap;
+        }
+        return;
+      }
+
+      const ch = 1200;
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, cw, ch);
+
+      const cells = computeCollageCells(loaded.length, collageOpt.layout);
       const innerW = cw - gap * 2;
       const innerH = ch - gap * 2;
 
       for (let i = 0; i < cells.length; i++) {
-        const item = collageQueue[i];
+        const entry = loaded[i];
+        if (!entry) continue;
         const cell = cells[i];
-        const img = await loadImg(item.dataUrl);
-        if (!img) continue;
 
         const rx = gap + cell.x * innerW + (cell.x > 0 ? gap / 2 : 0);
         const ry = gap + cell.y * innerH + (cell.y > 0 ? gap / 2 : 0);
@@ -6719,19 +6831,14 @@
         ctx.beginPath();
         ctx.rect(rx, ry, rw, rh);
         ctx.clip();
-        ctx.fillStyle = '#F3F4F6';
-        ctx.fillRect(rx, ry, rw, rh);
 
-        const is90 = item.rotation % 180 !== 0;
-        const sw = is90 ? img.naturalHeight : img.naturalWidth;
-        const sh = is90 ? img.naturalWidth : img.naturalHeight;
-        const sc = collageOpt.fit === 'cover' ? Math.max(rw / sw, rh / sh) : Math.min(rw / sw, rh / sh);
-        const dw = img.naturalWidth * sc;
-        const dh = img.naturalHeight * sc;
+        const sc = collageOpt.fit === 'cover' ? Math.max(rw / entry.sw, rh / entry.sh) : Math.min(rw / entry.sw, rh / entry.sh);
+        const dw = entry.img.naturalWidth * sc;
+        const dh = entry.img.naturalHeight * sc;
 
         ctx.translate(rx + rw / 2, ry + rh / 2);
-        ctx.rotate((item.rotation * Math.PI) / 180);
-        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+        ctx.rotate((entry.item.rotation * Math.PI) / 180);
+        ctx.drawImage(entry.img, -dw / 2, -dh / 2, dw, dh);
         ctx.restore();
 
         if (collageOpt.showNumbers) {
@@ -6748,7 +6855,7 @@
       }
     }
 
-    async function applyCollageToSlide() {
+    async function applyCollageToSlide(asFree = false) {
       if (!collageQueue.length) {
         showToast('Klik angka 1–8 di Studio Kolase untuk memilih foto terlebih dahulu.', 'danger');
         return;
@@ -6756,9 +6863,36 @@
       setLoading(true, 'Merender kolase HD 1600px ke slide...');
       try {
         await renderCollagePreviewCanvas();
-        const dataUrl = document.getElementById('collage-preview-canvas').toDataURL('image/png', 0.95);
+        const cvs = document.getElementById('collage-preview-canvas');
+        const dataUrl = cvs.toDataURL('image/png', 0.95);
         const s = slides[activeSlideIdx];
-        if (s.layout === 'table') s.layout = '1';
+        ensureSlideIntegrity(s);
+
+        const useFree = asFree === true || s.layout === 'free' || (s.layout === 'table' && collageTargetSlot === null);
+        if (useFree) {
+          const off = (s.freePhotos.length % 4) * 4;
+          const aspect = (cvs.width || 1600) / Math.max(1, cvs.height || 1000);
+          const wPct = Math.min(82, aspect >= 1 ? 66 : 50);
+          const hPct = Math.min(84, Math.max(36, Math.round(wPct / aspect * 1.15)));
+          const fp = {
+            id: 'fp_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            img: dataUrl,
+            xPct: Math.min(40, 6 + off),
+            yPct: Math.min(40, 6 + off),
+            wPct,
+            hPct,
+            rotation: 0,
+            fit: 'contain'
+          };
+          s.freePhotos.push(fp);
+          selectedFPId = fp.id;
+          selectedFPIds = [fp.id];
+          selectedTBId = null;
+          renderAll(true);
+          showToast(`Kolase ${collageQueue.length} foto dimuat sebagai Foto Bebas! Seret & ubah ukuran di slide.`);
+          return;
+        }
+
         const max = getSlotCount(s.layout);
         let t = collageTargetSlot !== null ? collageTargetSlot : s.slots.slice(0, max).findIndex(sl => !sl.img);
         if (t < 0 || t >= max) t = 0;
