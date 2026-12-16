@@ -740,6 +740,11 @@
             <span id="tbl-rowh-label" class="px-1.5 text-[10.5px] font-semibold text-main">26px</span>
             <button type="button" onclick="adjustTableRowHeight(4)" class="h-full px-2 text-[11px] font-bold text-main" title="Perbesar Tinggi Baris">+</button>
           </div>
+          <span class="text-[#343944] mx-0.5">|</span>
+          <button type="button" onclick="clearSelectedTableCell()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Isi Sel Terpilih">− Sel</button>
+          <button type="button" onclick="deleteSelectedTableCol()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Kolom Terpilih">− Kolom</button>
+          <button type="button" onclick="deleteSelectedTableRow()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Baris Terpilih">− Baris</button>
+          <button type="button" onclick="removeExcelTableFromSlide()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Tabel dari Slide">Hapus Tabel</button>
         </div>
         <button type="button" onclick="closeTableFormatBar()" class="btn-dark h-7 px-2 text-[10.5px] text-sec ml-auto shrink-0">Tutup</button>
       </div>
@@ -974,13 +979,17 @@
 
         <div id="excel-config-area" class="hidden space-y-3">
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <div>
+            <div class="col-span-2 sm:col-span-1">
               <label class="block text-[10.5px] text-sec mb-1">Sheet</label>
-              <select id="excel-sheet-select" onchange="loadSelectedExcelSheet()" class="w-full rounded-[6px] bg-workspace border border-col px-2 py-1.5 text-xs text-main outline-none"></select>
+              <div class="flex items-center gap-1">
+                <select id="excel-sheet-select" onchange="loadSelectedExcelSheet()" class="w-full min-w-0 rounded-[6px] bg-workspace border border-col px-2 py-1.5 text-xs text-main outline-none"></select>
+                <button type="button" onclick="deleteCurrentExcelSheet()" class="btn-dark h-[30px] px-2 text-[10.5px] text-red-400 hover:text-red-300 shrink-0" title="Hapus sheet yang tidak digunakan">Hapus</button>
+              </div>
             </div>
+
             <div>
               <label class="block text-[10.5px] text-sec mb-1">Baris Header</label>
-              <input type="number" id="excel-row-header" min="1" value="1" oninput="renderExcelColCheckboxes(); renderExcelPreview();" class="w-full rounded-[6px] bg-workspace border border-col px-2 py-1.5 text-xs text-main outline-none" />
+              <input type="number" id="excel-row-header" min="1" value="1" oninput="excelHeaderRows = new Set([Math.max(0, (parseInt(this.value,10)||1)-1)]); renderExcelColCheckboxes(); renderExcelPreview();" class="w-full rounded-[6px] bg-workspace border border-col px-2 py-1.5 text-xs text-main outline-none" />
             </div>
             <div>
               <label class="block text-[10.5px] text-sec mb-1">Baris Mulai</label>
@@ -1017,8 +1026,16 @@
             <span class="text-xs text-main">Warnai Otomatis Persentase (Hijau ≥80%, Merah &lt;50%)</span>
           </label>
 
-          <div class="border border-col rounded-[8px] overflow-hidden bg-white text-[#14161A]">
-            <div id="excel-preview-wrapper" class="overflow-x-auto max-h-48"></div>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="excel-opt-hide-empty" checked onchange="renderExcelPreview()" class="w-3.5 h-3.5 accent-white" />
+            <span class="text-xs text-main">Otomatis hapus kotak sel kosong (cocok untuk 2+ header)</span>
+          </label>
+
+          <div class="space-y-1">
+            <p class="text-[11px] text-sec">Ketuk <span class="px-1.5 py-0.5 rounded bg-[#F59E0B] text-[#14161A] font-bold text-[10px]">H</span> di kiri baris untuk jadikan Header (bisa pilih lebih dari 1), atau <span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-bold text-[10px]">×</span> untuk lewati baris.</p>
+            <div class="border border-col rounded-[8px] overflow-hidden bg-white text-[#14161A]">
+              <div id="excel-preview-wrapper" class="overflow-auto max-h-56"></div>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-col">
@@ -4483,10 +4500,14 @@
           const rowHeights = td.rowHeights || {};
           const colGroupHtml = `<colgroup>${colWidths.map(w => `<col style="width:${w.toFixed(2)}%">`).join('')}</colgroup>`;
           const hdrH = rowHeights['h'] ? `height:${rowHeights['h']}px;` : '';
+
+          const hiddenCells = td.hiddenCells || {};
           const ths = td.headers.map((h, ci) => {
             const k = `h_${ci}`;
-            const bg = cellBgs[k] || colBgs[ci] || '#181A1E';
-            const tx = cellTxs[k] || colTxs[ci] || '#FFFFFF';
+            const isHidden = !!hiddenCells[k];
+            const bg = isHidden ? 'transparent' : (cellBgs[k] || colBgs[ci] || '#181A1E');
+            const tx = isHidden ? 'transparent' : (cellTxs[k] || colTxs[ci] || '#FFFFFF');
+            const bdrStyle = isHidden ? 'border-color:transparent;' : '';
             const fw = cellBolds[k] !== undefined ? (cellBolds[k] ? '700' : '400') : '600';
             const fst = cellItalics[k] ? 'italic' : 'normal';
             const al = cellAligns[k] || 'left';
@@ -4501,35 +4522,39 @@
             const rowHandle = (interactive && ci === 0)
               ? `<div onpointerdown="startExcelRowResize(-1, event)" onclick="event.stopPropagation()" title="Geser untuk ubah tinggi baris" style="position:absolute;left:0;bottom:-4px;width:100%;height:8px;cursor:row-resize;touch-action:none;z-index:10;"></div>`
               : '';
-            return `<th ${interactive ? `onclick="selectExcelTableCell(-1, ${ci}, event)" ondblclick="startTableCellEdit(-1, ${ci}, event)"` : ''} style="position:relative;background:${bg};color:${tx};font-weight:${fw};font-style:${fst};text-align:${al};${fs}${hdrH}${selStyle}" class="px-2 py-1.5 border border-[#D1D5DB] truncate ${interactive ? 'cursor-pointer' : ''}">${inner}${colHandle}${rowHandle}</th>`;
+            return `<th ${interactive ? `onclick="selectExcelTableCell(-1, ${ci}, event)" ondblclick="startTableCellEdit(-1, ${ci}, event)"` : ''} style="position:relative;background:${bg};color:${tx};${bdrStyle}font-weight:${fw};font-style:${fst};text-align:${al};${fs}${hdrH}${selStyle}" class="px-1.5 py-1 border border-[#D1D5DB] whitespace-normal break-words leading-tight ${interactive ? 'cursor-pointer' : ''}">${inner}${colHandle}${rowHandle}</th>`;
           }).join('');
-          const trs = td.rows.slice(0, 10).map((r, ri) => {
+          const trs = td.rows.slice(0, 30).map((r, ri) => {
+            const isSubHdr = !!(td.headerRowFlags && td.headerRowFlags[ri]);
             const rH = rowHeights[ri] ? `height:${rowHeights[ri]}px;` : '';
+            const defaultRowBg = isSubHdr ? '#181A1E' : (ri % 2 === 1 ? '#F3F4F6' : '#FFFFFF');
             return `
-            <tr class="${ri % 2 === 1 ? 'bg-[#F3F4F6]' : 'bg-white'}" style="${rH}">
+            <tr class="${isSubHdr ? 'text-white' : ''}" style="${rH}">
               ${r.map((c, ci) => {
                 const k = `${ri}_${ci}`;
-                const st = getPctStyle(c, td.colorPct);
-                const cBg = cellBgs[k] || colBgs[ci] || (st ? st.bg : '');
-                const cTx = cellTxs[k] || colTxs[ci] || (st ? st.text : '');
-                const fw = cellBolds[k] !== undefined ? (cellBolds[k] ? '700' : '400') : (st ? '700' : '400');
+                const isHidden = !!hiddenCells[k];
+                const st = (isSubHdr || isHidden) ? null : getPctStyle(c, td.colorPct);
+                const cBg = isHidden ? 'transparent' : (cellBgs[k] || (isSubHdr ? '#181A1E' : (colBgs[ci] || (st ? st.bg : defaultRowBg))));
+                const cTx = isHidden ? 'transparent' : (cellTxs[k] || (isSubHdr ? '#FFFFFF' : (colTxs[ci] || (st ? st.text : ''))));
+                const bdrStyle = isHidden ? 'border-color:transparent;' : '';
+                const fw = cellBolds[k] !== undefined ? (cellBolds[k] ? '700' : '400') : ((isSubHdr || st) ? '700' : '400');
                 const fst = cellItalics[k] ? 'italic' : 'normal';
                 const al = cellAligns[k] || 'left';
                 const fs = cellSizes[k] ? `font-size:clamp(7px,${(cellSizes[k] * 0.11).toFixed(2)}cqw,${cellSizes[k]}px);` : '';
                 const selStyle = isSelMatch(ri, ci) ? 'outline:2px solid #F59E0B;outline-offset:-2px;' : '';
-                const stAttr = `style="position:relative;${cBg ? `background:${cBg};` : ''}${cTx ? `color:${cTx};` : ''}font-weight:${fw};font-style:${fst};text-align:${al};${fs}${rH}${selStyle}"`;
+                const stAttr = `style="position:relative;${cBg ? `background:${cBg};` : ''}${cTx ? `color:${cTx};` : ''}${bdrStyle}font-weight:${fw};font-style:${fst};text-align:${al};${fs}${rH}${selStyle}"`;
                 const inner = isEditing(ri, ci)
                   ? `<input type="text" data-tbl-edit="1" value="${escapeHtml(c)}" onclick="event.stopPropagation()" oninput="updateExcelTableCellText(${ri}, ${ci}, this.value)" onblur="finishTableCellEdit()" onkeydown="handleTableCellKey(event)" class="w-full bg-white text-[#14161A] px-1 py-0.5 rounded outline-none border border-[#2563EB]" style="font-weight:${fw};font-style:${fst};text-align:${al};" />`
                   : escapeHtml(c);
                 const rowHandle = (interactive && ci === 0)
                   ? `<div onpointerdown="startExcelRowResize(${ri}, event)" onclick="event.stopPropagation()" title="Geser untuk ubah tinggi baris" style="position:absolute;left:0;bottom:-4px;width:100%;height:8px;cursor:row-resize;touch-action:none;z-index:10;"></div>`
                   : '';
-                return `<td ${interactive ? `onclick="selectExcelTableCell(${ri}, ${ci}, event)" ondblclick="startTableCellEdit(${ri}, ${ci}, event)"` : ''} class="px-2 py-1 border border-[#E5E7EB] truncate ${interactive ? 'cursor-pointer' : ''}" ${stAttr}>${inner}${rowHandle}</td>`;
+                return `<td ${interactive ? `onclick="selectExcelTableCell(${ri}, ${ci}, event)" ondblclick="startTableCellEdit(${ri}, ${ci}, event)"` : ''} class="px-1.5 py-1 border border-[#E5E7EB] whitespace-normal break-words leading-tight ${interactive ? 'cursor-pointer' : ''}" ${stAttr}>${inner}${rowHandle}</td>`;
               }).join('')}
             </tr>
           `;
           }).join('');
-          contentHtml = `<div class="w-full h-full flex flex-col justify-center overflow-hidden"><table data-excel-tbl="1" class="w-full text-[9px] sm:text-[11px] border-collapse table-fixed">${colGroupHtml}<thead><tr style="${hdrH}">${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+          contentHtml = `<div class="w-full h-full flex flex-col justify-center overflow-hidden"><table data-excel-tbl="1" class="w-full ${td.headers.length >= 7 ? 'text-[7.5px] sm:text-[9.5px]' : 'text-[9px] sm:text-[11px]'} border-collapse table-fixed">${colGroupHtml}<thead><tr style="${hdrH}">${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
         } else {
           contentHtml = `
             <div ${interactive ? 'onclick="openModal(\'modal-excel\')"' : ''} class="w-full h-full rounded-[10px] border border-[#D5D9E2] bg-[#F3F4F6] flex flex-col items-center justify-center text-center p-4 ${interactive ? 'cursor-pointer hover:bg-[#EAECEF]' : ''}">
@@ -5822,6 +5847,7 @@
       if (!s || !s.tableData) return;
       if (rIdx < 0) s.tableData.headers[cIdx] = val;
       else if (s.tableData.rows[rIdx]) s.tableData.rows[rIdx][cIdx] = val;
+      if (val && s.tableData.hiddenCells) delete s.tableData.hiddenCells[rIdx < 0 ? `h_${cIdx}` : `${rIdx}_${cIdx}`];
       saveToLocal();
     }
 
@@ -6081,6 +6107,182 @@
       tableColorScope = scope;
       syncTableToolbarUI();
       renderSlideCanvas();
+    }
+
+    function clearSelectedTableCell() {
+      if (!selectedTableCell) return;
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      const { rIdx, cIdx, isExcel, elIdx } = selectedTableCell;
+      if (isExcel && s.tableData) {
+        const td = s.tableData;
+        td.hiddenCells = td.hiddenCells || {};
+        const clearOne = (ri, ci) => {
+          const k = ri < 0 ? `h_${ci}` : `${ri}_${ci}`;
+          if (ri < 0) td.headers[ci] = '';
+          else if (td.rows[ri]) td.rows[ri][ci] = '';
+          if (td.cellBgs) delete td.cellBgs[k];
+          if (td.cellTxs) delete td.cellTxs[k];
+          td.hiddenCells[k] = true;
+        };
+        if (tableColorScope === 'col') {
+          clearOne(-1, cIdx);
+          td.rows.forEach((_, ri) => clearOne(ri, cIdx));
+        } else if (tableColorScope === 'row') {
+          td.headers.forEach((_, ci) => clearOne(rIdx, ci));
+        } else {
+          clearOne(rIdx, cIdx);
+        }
+        editingTableCell = null;
+        renderAll(true);
+        showToast('Sel dan kotaknya dihapus.', 'info');
+        return;
+      }
+      const tblItem = s.origElements?.[elIdx];
+      if (!tblItem || tblItem.type !== 'table') return;
+      tblItem.rows.forEach((row, ri) => {
+        row.forEach((cell, ci) => {
+          const match = (tableColorScope === 'cell' && ri === rIdx && ci === cIdx)
+            || (tableColorScope === 'col' && ci === cIdx)
+            || (tableColorScope === 'row' && ri === rIdx);
+          if (match) { cell.text = ''; cell.fill = 'transparent'; cell.hidden = true; }
+        });
+      });
+      tblItem._edited = true;
+      s.origEdited = true;
+      editingTableCell = null;
+      renderAll(true);
+      showToast('Sel dan kotaknya dihapus.', 'info');
+    }
+
+    function deleteSelectedTableCol() {
+      if (!selectedTableCell) return;
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      const { cIdx, isExcel, elIdx } = selectedTableCell;
+      if (isExcel && s.tableData) {
+        const td = s.tableData;
+        if (td.headers.length <= 1) {
+          showToast('Minimal harus tersisa 1 kolom (atau gunakan Hapus Tabel).', 'info');
+          return;
+        }
+        td.headers.splice(cIdx, 1);
+        (td.extraHeaders || []).forEach(eh => eh.splice(cIdx, 1));
+        td.rows.forEach(r => r.splice(cIdx, 1));
+        if (Array.isArray(td.colWidths)) {
+          td.colWidths.splice(cIdx, 1);
+          const sum = td.colWidths.reduce((a, b) => a + b, 0) || 100;
+          td.colWidths = td.colWidths.map(w => +(w * 100 / sum).toFixed(2));
+        }
+        const shiftColMap = (map) => {
+          if (!map) return {};
+          const next = {};
+          Object.keys(map).forEach(k => {
+            if (/^\d+$/.test(k)) {
+              const ci = parseInt(k, 10);
+              if (ci < cIdx) next[ci] = map[k];
+              else if (ci > cIdx) next[ci - 1] = map[k];
+            } else {
+              const m = k.match(/^(h|\d+)_(\d+)$/);
+              if (m) {
+                const ci = parseInt(m[2], 10);
+                if (ci < cIdx) next[k] = map[k];
+                else if (ci > cIdx) next[`${m[1]}_${ci - 1}`] = map[k];
+              }
+            }
+          });
+          return next;
+        };
+        td.colBgs = shiftColMap(td.colBgs);
+        td.colTxs = shiftColMap(td.colTxs);
+        td.cellBgs = shiftColMap(td.cellBgs);
+        td.cellTxs = shiftColMap(td.cellTxs);
+        td.cellBolds = shiftColMap(td.cellBolds);
+        td.cellItalics = shiftColMap(td.cellItalics);
+        td.cellAligns = shiftColMap(td.cellAligns);
+        td.cellSizes = shiftColMap(td.cellSizes);
+        selectedTableCell = null;
+        editingTableCell = null;
+        renderAll(true);
+        showToast('Kolom tabel dihapus.', 'info');
+        return;
+      }
+      const tblItem = s.origElements?.[elIdx];
+      if (!tblItem || tblItem.type !== 'table' || !tblItem.rows?.[0] || tblItem.rows[0].length <= 1) return;
+      tblItem.rows.forEach(r => r.splice(cIdx, 1));
+      if (Array.isArray(tblItem.colWidths)) tblItem.colWidths.splice(cIdx, 1);
+      tblItem._edited = true;
+      s.origEdited = true;
+      selectedTableCell = null;
+      editingTableCell = null;
+      renderAll(true);
+      showToast('Kolom tabel dihapus.', 'info');
+    }
+
+    function deleteSelectedTableRow() {
+      if (!selectedTableCell) return;
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      const { rIdx, isExcel, elIdx } = selectedTableCell;
+      if (isExcel && s.tableData) {
+        const td = s.tableData;
+        if (rIdx < 0) {
+          showToast('Baris header utama tidak dapat dihapus (gunakan Hapus Tabel jika ingin menghapus).', 'info');
+          return;
+        }
+        td.rows.splice(rIdx, 1);
+        const shiftRowMap = (map) => {
+          if (!map) return {};
+          const next = {};
+          Object.keys(map).forEach(k => {
+            const m = k.match(/^(\d+)_(\d+)$/);
+            if (m) {
+              const ri = parseInt(m[1], 10);
+              if (ri < rIdx) next[k] = map[k];
+              else if (ri > rIdx) next[`${ri - 1}_${m[2]}`] = map[k];
+            } else {
+              next[k] = map[k];
+            }
+          });
+          return next;
+        };
+        td.cellBgs = shiftRowMap(td.cellBgs);
+        td.cellTxs = shiftRowMap(td.cellTxs);
+        td.cellBolds = shiftRowMap(td.cellBolds);
+        td.cellItalics = shiftRowMap(td.cellItalics);
+        td.cellAligns = shiftRowMap(td.cellAligns);
+        td.cellSizes = shiftRowMap(td.cellSizes);
+        selectedTableCell = null;
+        editingTableCell = null;
+        renderAll(true);
+        showToast('Baris tabel dihapus.', 'info');
+        return;
+      }
+      const tblItem = s.origElements?.[elIdx];
+      if (!tblItem || tblItem.type !== 'table' || tblItem.rows.length <= 1) return;
+      tblItem.rows.splice(rIdx, 1);
+      tblItem._edited = true;
+      s.origEdited = true;
+      selectedTableCell = null;
+      editingTableCell = null;
+      renderAll(true);
+      showToast('Baris tabel dihapus.', 'info');
+    }
+
+    function removeExcelTableFromSlide() {
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      if (selectedTableCell && !selectedTableCell.isExcel && s.origElements?.[selectedTableCell.elIdx]) {
+        s.origElements.splice(selectedTableCell.elIdx, 1);
+        s.origEdited = true;
+      } else {
+        s.tableData = null;
+        if (s.layout === 'table') s.layout = (s.origElements?.length ? 'free' : '1');
+      }
+      selectedTableCell = null;
+      editingTableCell = null;
+      renderAll(true);
+      showToast('Tabel dihapus dari slide.', 'info');
     }
 
     function closeTableFormatBar() {
@@ -7107,6 +7309,32 @@
       }
     });
 
+    let excelHeaderRows = new Set([0]);
+    let excelSkippedRows = new Set();
+
+    function toggleExcelHeaderRow(rIdx) {
+      if (excelHeaderRows.has(rIdx)) {
+        if (excelHeaderRows.size > 1) excelHeaderRows.delete(rIdx);
+        else showToast('Minimal pilih 1 baris Header.', 'info');
+      } else {
+        excelHeaderRows.add(rIdx);
+        excelSkippedRows.delete(rIdx);
+      }
+      const sortedH = Array.from(excelHeaderRows).sort((a, b) => a - b);
+      document.getElementById('excel-row-header').value = (sortedH[sortedH.length - 1] ?? 0) + 1;
+      renderExcelColCheckboxes();
+      renderExcelPreview();
+    }
+
+    function toggleExcelSkipRow(rIdx) {
+      if (excelSkippedRows.has(rIdx)) excelSkippedRows.delete(rIdx);
+      else {
+        excelSkippedRows.add(rIdx);
+        if (excelHeaderRows.has(rIdx) && excelHeaderRows.size > 1) excelHeaderRows.delete(rIdx);
+      }
+      renderExcelPreview();
+    }
+
     function loadSelectedExcelSheet() {
       if (!excelWorkbook) return;
       const ws = excelWorkbook.Sheets[document.getElementById('excel-sheet-select').value];
@@ -7115,9 +7343,11 @@
       if (!excelRawMatrix.length) return;
       const maxCols = Math.max(...excelRawMatrix.map(r => r.length));
       excelSelectedCols = Array.from({ length: maxCols }, () => true);
+      excelHeaderRows = new Set([0]);
+      excelSkippedRows = new Set();
       document.getElementById('excel-row-header').value = 1;
       document.getElementById('excel-row-start').value = Math.min(2, excelRawMatrix.length);
-      document.getElementById('excel-row-end').value = Math.min(excelRawMatrix.length, 15);
+      document.getElementById('excel-row-end').value = Math.min(excelRawMatrix.length, 20);
       renderExcelColCheckboxes();
       renderExcelPreview();
     }
@@ -7135,16 +7365,90 @@
 
     function toggleAllExcelCols(v) { excelSelectedCols = excelSelectedCols.map(() => v); renderExcelColCheckboxes(); renderExcelPreview(); }
 
+    function parseRowSpec(spec, maxRow) {
+      const out = [];
+      String(spec || '').split(',').forEach(part => {
+        const p = part.trim();
+        if (!p) return;
+        const m = p.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (m) {
+          const a = Math.max(1, Math.min(maxRow, parseInt(m[1], 10)));
+          const b = Math.max(1, Math.min(maxRow, parseInt(m[2], 10)));
+          for (let r = Math.min(a, b); r <= Math.max(a, b); r++) out.push(r);
+        } else if (/^\d+$/.test(p)) {
+          const r = parseInt(p, 10);
+          if (r >= 1 && r <= maxRow) out.push(r);
+        }
+      });
+      return out;
+    }
+
+    function deleteCurrentExcelSheet() {
+      if (!excelWorkbook || !excelWorkbook.SheetNames?.length) return;
+      const sel = document.getElementById('excel-sheet-select');
+      const curName = sel.value;
+      const idx = excelWorkbook.SheetNames.indexOf(curName);
+      if (idx >= 0) {
+        excelWorkbook.SheetNames.splice(idx, 1);
+        delete excelWorkbook.Sheets[curName];
+      }
+      if (!excelWorkbook.SheetNames.length) {
+        excelWorkbook = null;
+        excelRawMatrix = [];
+        excelSelectedCols = [];
+        document.getElementById('excel-filename-label').textContent = 'Pilih file Excel (.xlsx, .xls) atau CSV';
+        document.getElementById('excel-config-area').classList.add('hidden');
+        showToast(`Sheet "${curName}" dihapus. Silakan pilih file baru.`, 'info');
+        return;
+      }
+      sel.innerHTML = excelWorkbook.SheetNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      loadSelectedExcelSheet();
+      showToast(`Sheet "${curName}" dihapus.`, 'info');
+    }
+
     function getFilteredExcelData() {
-      const hRow = Math.max(1, parseInt(document.getElementById('excel-row-header').value, 10) || 1);
       const rStart = Math.max(1, parseInt(document.getElementById('excel-row-start').value, 10) || 2);
       const rEnd = Math.min(excelRawMatrix.length, parseInt(document.getElementById('excel-row-end').value, 10) || excelRawMatrix.length);
       const cols = excelSelectedCols.map((v, i) => v ? i : -1).filter(i => i >= 0);
-      if (!cols.length) return { headers: [], rows: [], colorPct: false };
-      const headArr = excelRawMatrix[hRow - 1] || [];
+      if (!cols.length) return { headers: [], rows: [], headerRowFlags: [], colWidths: [], colorPct: false };
+      const hdrIndices = Array.from(excelHeaderRows).filter(idx => !excelSkippedRows.has(idx) && idx < excelRawMatrix.length).sort((a, b) => a - b);
+      if (!hdrIndices.length) hdrIndices.push(Math.max(0, (parseInt(document.getElementById('excel-row-header').value, 10) || 1) - 1));
+      const firstHIdx = hdrIndices[0];
+      const headArr = excelRawMatrix[firstHIdx] || [];
+      const minRi = Math.min(firstHIdx, rStart - 1);
+      const maxRi = Math.max(rEnd - 1, hdrIndices[hdrIndices.length - 1]);
+      const bodyRows = [];
+      const headerRowFlags = [];
+      for (let ri = minRi; ri <= maxRi && ri < excelRawMatrix.length; ri++) {
+        if (ri === firstHIdx || excelSkippedRows.has(ri)) continue;
+        if (ri < rStart - 1 && !excelHeaderRows.has(ri)) continue;
+        const r = excelRawMatrix[ri] || [];
+        bodyRows.push(cols.map(c => String(r[c] ?? '')));
+        headerRowFlags.push(excelHeaderRows.has(ri));
+      }
+      const headers = cols.map(c => String(headArr[c] ?? ''));
+      // Hitung lebar kolom proporsional agar teks tidak terpotong "..."
+      const colWeights = cols.map((c, ci) => {
+        let maxLen = Math.max(3, headers[ci].length);
+        bodyRows.forEach(r => { maxLen = Math.max(maxLen, String(r[ci] || '').length); });
+        return Math.min(28, Math.max(4, maxLen));
+      });
+      const totalW = colWeights.reduce((a, b) => a + b, 0) || 1;
+      const colWidths = colWeights.map(w => +((w / totalW) * 100).toFixed(2));
+      const hideEmpty = document.getElementById('excel-opt-hide-empty')?.checked !== false;
+      const hiddenCells = {};
+      if (hideEmpty) {
+        headers.forEach((h, ci) => { if (!String(h || '').trim()) hiddenCells[`h_${ci}`] = true; });
+        bodyRows.forEach((r, ri) => {
+          r.forEach((v, ci) => { if (!String(v || '').trim()) hiddenCells[`${ri}_${ci}`] = true; });
+        });
+      }
       return {
-        headers: cols.map(c => String(headArr[c] ?? `Kolom ${c + 1}`)),
-        rows: rStart <= rEnd ? excelRawMatrix.slice(rStart - 1, rEnd).map(r => cols.map(c => String(r[c] ?? ''))) : [],
+        headers,
+        rows: bodyRows,
+        headerRowFlags,
+        hiddenCells,
+        colWidths,
         colorPct: document.getElementById('excel-opt-color-pct').checked
       };
     }
@@ -7160,19 +7464,43 @@
     }
 
     function renderExcelPreview() {
-      const td = getFilteredExcelData();
+      const cols = excelSelectedCols.map((v, i) => v ? i : -1).filter(i => i >= 0);
       const wrap = document.getElementById('excel-preview-wrapper');
-      if (!td.headers.length) { wrap.innerHTML = `<p class="p-3 text-xs text-center text-[#6B7280]">Centang minimal 1 kolom.</p>`; return; }
-      const ths = td.headers.map(h => `<th class="px-2.5 py-1.5 bg-[#181A1E] text-white text-left font-bold border border-[#343944]">${escapeHtml(h)}</th>`).join('');
-      const trs = td.rows.map((r, ri) => `
-        <tr class="${ri % 2 === 1 ? 'bg-[#F3F4F6]' : 'bg-white'}">
-          ${r.map(c => {
-            const st = getPctStyle(c, td.colorPct);
-            return `<td class="px-2.5 py-1 border border-[#E5E7EB]" ${st ? `style="background:${st.bg};color:${st.text};font-weight:700;"` : ''}>${escapeHtml(c)}</td>`;
-          }).join('')}
-        </tr>
-      `).join('');
-      wrap.innerHTML = `<table class="w-full text-xs border-collapse"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+      if (!cols.length) { wrap.innerHTML = `<p class="p-3 text-xs text-center text-[#6B7280]">Centang minimal 1 kolom.</p>`; return; }
+      const rEnd = Math.min(excelRawMatrix.length, parseInt(document.getElementById('excel-row-end').value, 10) || excelRawMatrix.length);
+      const colorPct = document.getElementById('excel-opt-color-pct').checked;
+      const hideEmpty = document.getElementById('excel-opt-hide-empty')?.checked !== false;
+      const maxPrev = Math.min(rEnd, 30);
+      const rowsHtml = [];
+      for (let ri = 0; ri < maxPrev; ri++) {
+        const isH = excelHeaderRows.has(ri);
+        const isSkip = excelSkippedRows.has(ri);
+        const r = excelRawMatrix[ri] || [];
+        const rowCls = isSkip ? 'text-[#9CA3AF] line-through opacity-55' : (isH ? 'text-white font-semibold' : '');
+        const defBg = isSkip ? '#FEE2E2' : (isH ? '#181A1E' : (ri % 2 === 1 ? '#F3F4F6' : '#FFFFFF'));
+        const cellsHtml = cols.map(c => {
+          const val = String(r[c] ?? '');
+          const isEmptyHidden = hideEmpty && !isSkip && !val.trim();
+          const st = (!isH && !isSkip && !isEmptyHidden) ? getPctStyle(val, colorPct) : null;
+          const cellStyle = isEmptyHidden
+            ? 'background:transparent;border-color:transparent;color:transparent;'
+            : (st ? `background:${st.bg};color:${st.text};font-weight:700;` : `background:${defBg};`);
+          return `<td class="px-2 py-1 border border-[#E5E7EB]/70 whitespace-nowrap" style="${cellStyle}">${escapeHtml(val)}</td>`;
+        }).join('');
+        rowsHtml.push(`
+          <tr class="${rowCls}">
+            <td class="px-1.5 py-1 border border-[#D1D5DB] bg-[#F8FAFC] text-[#14161A] whitespace-nowrap sticky left-0 z-10">
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] font-mono text-[#64748B] w-4 text-right">${ri + 1}</span>
+                <button type="button" onclick="toggleExcelHeaderRow(${ri})" class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isH ? 'bg-[#F59E0B] text-[#14161A]' : 'bg-[#E2E8F0] text-[#475569]'}" title="Jadikan Baris Header">H</button>
+                <button type="button" onclick="toggleExcelSkipRow(${ri})" class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isSkip ? 'bg-red-600 text-white' : 'bg-[#E2E8F0] text-[#475569]'}" title="Lewati / Hapus Baris">×</button>
+              </div>
+            </td>
+            ${cellsHtml}
+          </tr>
+        `);
+      }
+      wrap.innerHTML = `<table class="w-full text-xs border-collapse"><tbody>${rowsHtml.join('')}</tbody></table>`;
     }
 
     function renderExcelToCanvasPNG(td) {
@@ -7183,23 +7511,31 @@
       c.width = colW * cols;
       c.height = headH + rowH * Math.max(1, td.rows.length);
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.fillStyle = '#181A1E';
-      ctx.fillRect(0, 0, c.width, headH);
+      ctx.clearRect(0, 0, c.width, c.height);
+      const hiddenCells = td.hiddenCells || {};
       ctx.font = 'bold 17px Inter, sans-serif';
       ctx.textBaseline = 'middle';
-      td.headers.forEach((ht, ci) => { ctx.fillStyle = '#FFFFFF'; ctx.fillText(String(ht).slice(0, 22), ci * colW + 12, headH / 2); });
+      td.headers.forEach((ht, ci) => {
+        if (hiddenCells[`h_${ci}`]) return;
+        ctx.fillStyle = '#181A1E';
+        ctx.fillRect(ci * colW, 0, colW, headH);
+        ctx.strokeStyle = '#D1D5DB';
+        ctx.strokeRect(ci * colW, 0, colW, headH);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(String(ht).slice(0, 22), ci * colW + 12, headH / 2);
+      });
       td.rows.forEach((r, ri) => {
         const y = headH + ri * rowH;
+        const isSubHdr = !!(td.headerRowFlags && td.headerRowFlags[ri]);
         r.forEach((v, ci) => {
-          const st = getPctStyle(v, td.colorPct);
-          ctx.fillStyle = st ? st.bg : (ri % 2 === 1 ? '#F3F4F6' : '#FFFFFF');
+          if (hiddenCells[`${ri}_${ci}`]) return;
+          const st = isSubHdr ? null : getPctStyle(v, td.colorPct);
+          ctx.fillStyle = isSubHdr ? '#181A1E' : (st ? st.bg : (ri % 2 === 1 ? '#F3F4F6' : '#FFFFFF'));
           ctx.fillRect(ci * colW, y, colW, rowH);
-          ctx.strokeStyle = '#E5E7EB';
+          ctx.strokeStyle = isSubHdr ? '#D1D5DB' : '#E5E7EB';
           ctx.strokeRect(ci * colW, y, colW, rowH);
-          ctx.fillStyle = st ? st.text : '#14161A';
-          ctx.font = st ? 'bold 15px Inter, sans-serif' : '500 15px Inter, sans-serif';
+          ctx.fillStyle = isSubHdr ? '#FFFFFF' : (st ? st.text : '#14161A');
+          ctx.font = (isSubHdr || st) ? 'bold 15px Inter, sans-serif' : '500 15px Inter, sans-serif';
           ctx.fillText(String(v).slice(0, 22), ci * colW + 12, y + rowH / 2);
         });
       });
@@ -7633,11 +7969,21 @@
             const colWidthsPct = getExcelColWidths(td);
             const rowH = Math.min(340000, Math.round(areaH / Math.max(1, 1 + td.rows.length)));
             const gridCols = colWidthsPct.map(wp => `<a:gridCol w="${Math.round(areaW * (wp / 100))}"/>`).join('');
-            const headRow = td.headers.map(h => `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="id-ID" sz="1000" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>${escapeXml(h)}</a:t></a:r></a:p></a:txBody><a:tcPr><a:solidFill><a:srgbClr val="181A1E"/></a:solidFill></a:tcPr></a:tc>`).join('');
-            const bodyRows = td.rows.map((r, ri) => `<a:tr h="${rowH}">${r.map(v => {
-              const st = getPctStyle(v, td.colorPct);
-              return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="id-ID" sz="950"${st ? ' b="1"' : ''}><a:solidFill><a:srgbClr val="${st ? st.hexText : '14161A'}"/></a:solidFill></a:rPr><a:t>${escapeXml(v)}</a:t></a:r></a:p></a:txBody><a:tcPr><a:solidFill><a:srgbClr val="${st ? st.hexBg : (ri % 2 === 1 ? 'F3F4F6' : 'FFFFFF')}"/></a:solidFill></a:tcPr></a:tc>`;
-            }).join('')}</a:tr>`).join('');
+            const hiddenCells = td.hiddenCells || {};
+            const headRow = td.headers.map((h, ci) => {
+              if (hiddenCells[`h_${ci}`]) return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:noFill/></a:tcPr></a:tc>`;
+              return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="id-ID" sz="1000" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>${escapeXml(h)}</a:t></a:r></a:p></a:txBody><a:tcPr><a:solidFill><a:srgbClr val="181A1E"/></a:solidFill></a:tcPr></a:tc>`;
+            }).join('');
+            const bodyRows = td.rows.map((r, ri) => {
+              const isSubHdr = !!(td.headerRowFlags && td.headerRowFlags[ri]);
+              return `<a:tr h="${rowH}">${r.map((v, ci) => {
+                if (hiddenCells[`${ri}_${ci}`]) return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:noFill/></a:tcPr></a:tc>`;
+                const st = isSubHdr ? null : getPctStyle(v, td.colorPct);
+                const txHex = isSubHdr ? 'FFFFFF' : (st ? st.hexText : '14161A');
+                const bgHex = isSubHdr ? '181A1E' : (st ? st.hexBg : (ri % 2 === 1 ? 'F3F4F6' : 'FFFFFF'));
+                return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="id-ID" sz="950"${(isSubHdr || st) ? ' b="1"' : ''}><a:solidFill><a:srgbClr val="${txHex}"/></a:solidFill></a:rPr><a:t>${escapeXml(v)}</a:t></a:r></a:p></a:txBody><a:tcPr><a:solidFill><a:srgbClr val="${bgHex}"/></a:solidFill></a:tcPr></a:tc>`;
+              }).join('')}</a:tr>`;
+            }).join('');
             const tblXml = `<p:graphicFrame xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvGraphicFramePr><p:cNvPr id="${82000 + i}" name="Tabel_Excel"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${marginX}" y="${topY}"/><a:ext cx="${areaW}" cy="${rowH * (1 + td.rows.length)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${gridCols}</a:tblGrid><a:tr h="${rowH}">${headRow}</a:tr>${bodyRows}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
             spTree.appendChild(slideDoc.importNode(parser.parseFromString(tblXml, 'application/xml').documentElement, true));
           } else {
@@ -7829,9 +8175,14 @@
 
           if (s.layout === 'table' && s.tableData?.headers?.length) {
             const td = s.tableData;
+            const hiddenCells = td.hiddenCells || {};
+            const noBox = { fill: { type: 'none' }, border: { type: 'none' } };
             const rows = [
-              td.headers.map(h => ({ text: h, options: { bold: true, color: 'FFFFFF', fill: { color: '181A1E' } } })),
-              ...td.rows.map(r => r.map(c => ({ text: c, options: { color: '14161A' } })))
+              td.headers.map((h, ci) => hiddenCells[`h_${ci}`] ? { text: '', options: noBox } : ({ text: h, options: { bold: true, color: 'FFFFFF', fill: { color: '181A1E' } } })),
+              ...td.rows.map((r, ri) => {
+                const isSubHdr = !!(td.headerRowFlags && td.headerRowFlags[ri]);
+                return r.map((c, ci) => hiddenCells[`${ri}_${ci}`] ? { text: '', options: noBox } : ({ text: c, options: isSubHdr ? { bold: true, color: 'FFFFFF', fill: { color: '181A1E' } } : { color: '14161A' } }));
+              })
             ];
             const colWArr = getExcelColWidths(td).map(wp => +(12.53 * (wp / 100)).toFixed(2));
             slide.addTable(rows, { x: 0.4, y: 1.5, w: 12.53, colW: colWArr, fontSize: 10, border: { pt: 0.5, color: 'D1D5DB' } });
