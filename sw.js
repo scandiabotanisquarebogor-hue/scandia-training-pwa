@@ -1,32 +1,37 @@
-const CACHE_NAME = 'slideforge-scandia-v1';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  'https://cdn.tailwindcss.com',
-  'https://unpkg.com/lucide@latest',
-  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
-  'https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
-];
+/* Service worker Stock Opname: cangkang aplikasi tersimpan, data tetap lewat internet. */
+var VERSI = 'cc-v44';
+var INTI = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './logo.svg', './logo-mark.svg'];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(INTI); }).then(function () { return self.skipWaiting(); }));
 });
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k !== VERSI; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
 });
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  // Halaman dan berkas aplikasi: coba internet dulu, cadangan dari simpanan.
+  if (url.origin === location.origin) {
+    e.respondWith(fetch(req).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(VERSI).then(function (c) { c.put(req, copy); }); }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (r) { return r || caches.match('./index.html'); });
+    }));
+    return;
+  }
+  // Pustaka pemindai barcode dari jsDelivr: simpan agar kamera tetap bisa dipakai saat sinyal buruk.
+  if (url.hostname === 'cdn.jsdelivr.net') {
+    e.respondWith(caches.match(req).then(function (r) {
+      return r || fetch(req).then(function (res) {
+        if (res && res.ok) { var copy = res.clone(); caches.open(VERSI).then(function (c) { c.put(req, copy); }); }
+        return res;
+      });
+    }));
+  }
+  // Permintaan lain (server Apps Script) tidak disentuh.
 });
