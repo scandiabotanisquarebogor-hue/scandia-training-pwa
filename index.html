@@ -4456,9 +4456,10 @@
       const twamSrc = extractedTWAMLogoUrl || DEFAULT_TWAM_LOGO_URL;
 
       let contentHtml = '';
+      const hasOrigLayer = Array.isArray(s.origElements) && s.origElements.length > 0 && !s.isCloned;
       if (s.layout === 'free') {
         contentHtml = `
-          <div ${interactive ? 'ondragover="handleCanvasDragOver(event)" ondragleave="handleCanvasDragLeave(event)" ondrop="handleCanvasDrop(event)"' : ''} class="w-full h-full bg-white"></div>
+          <div ${interactive ? 'ondragover="handleCanvasDragOver(event)" ondragleave="handleCanvasDragLeave(event)" ondrop="handleCanvasDrop(event)"' : ''} class="w-full h-full ${hasOrigLayer ? 'bg-transparent pointer-events-none' : 'bg-white'}"></div>
         `;
       } else if (s.layout === 'table') {
         if (s.tableData && s.tableData.headers.length) {
@@ -4606,11 +4607,11 @@
         `;
       }
 
-      const hasOrigLayer = Array.isArray(s.origElements) && s.origElements.length > 0 && !s.isCloned;
       const origLayerHtml = hasOrigLayer ? `<div class="js-orig-layer-host absolute inset-0 z-[5]"></div>` : '';
       const showDefaultHeader = isLockedView && !hasOrigLayer;
+      const topPadStyle = showDefaultHeader ? 'style="padding-top: 13.2%;"' : (hasOrigLayer && s.layout !== 'free' ? 'style="padding-top: 16.5%;"' : '');
       return `
-        <div class="w-full h-full flex flex-col bg-white text-[#14161A] px-3 sm:px-5 py-2.5 sm:py-3.5 relative" ${showDefaultHeader ? 'style="padding-top: 13.2%;"' : ''}>
+        <div class="w-full h-full flex flex-col bg-white text-[#14161A] px-3 sm:px-5 py-2.5 sm:py-3.5 relative" ${topPadStyle}>
           ${origLayerHtml}
           ${showDefaultHeader ? `
             <!-- Header Template Default (Proporsi 1:1 slideLayout12.xml TRAINING PROJECT) -->
@@ -4638,7 +4639,7 @@
           ` : ''}
 
           <!-- Area Kolom & Slot Foto + Text Box Overlay -->
-          <div class="flex-1 min-h-0 relative">
+          <div class="flex-1 min-h-0 relative z-[8] ${s.layout === 'free' && hasOrigLayer ? 'pointer-events-none' : ''}">
             ${contentHtml}
             ${renderFreePhotosOverlayHTML(s, interactive)}
             ${renderTextBoxesOverlayHTML(s, interactive)}
