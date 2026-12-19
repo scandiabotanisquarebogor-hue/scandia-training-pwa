@@ -6062,9 +6062,11 @@
       const align = (td.cellAligns && td.cellAligns[k])
         || (td.colAligns && td.colAligns[ci])
         || ((isHdr || isSubHdr) ? 'center' : 'left');
+      const colCnt = (td.headers && td.headers.length) || 5;
+      const basePt = colCnt >= 9 ? 7.5 : (colCnt >= 7 ? 8.2 : 9);
       const fontSize = (td.cellSizes && td.cellSizes[k])
-        ? Math.max(6, Math.round(td.cellSizes[k]))
-        : ((isHdr || isSubHdr) ? 10 : 9.5);
+        ? Math.max(5.5, +(td.cellSizes[k] * 0.78).toFixed(1))
+        : basePt;
       const bdrHex = (isHdr || isSubHdr) ? 'D1D5DB' : 'E5E7EB';
       return { hidden: false, bgHex, txHex, bold, italic, align, fontSize, bdrHex };
     }
@@ -8282,7 +8284,11 @@
           if (s.layout === 'table' && s.tableData?.headers?.length) {
             const td = s.tableData;
             const colWidthsPct = getExcelColWidths(td);
-            const rowH = Math.min(340000, Math.round(areaH / Math.max(1, 1 + td.rows.length)));
+            const pxToEmu = areaW / 860;
+            const defaultRowEmu = Math.round(19 * pxToEmu);
+            const rowH = Math.min(defaultRowEmu, Math.round(areaH / Math.max(1, 1 + td.rows.length)));
+            const rowHeightsMap = td.rowHeights || {};
+            const getRowEmu = (rk) => rowHeightsMap[rk] ? Math.round(rowHeightsMap[rk] * pxToEmu) : rowH;
             const tblW = Math.round(areaW * ((td.wPct || 100) / 100));
             const tblX = marginX + Math.round(areaW * ((td.xPct || 0) / 100));
             const tblY = topY + Math.round(areaH * ((td.yPct || 0) / 100));
@@ -8295,11 +8301,11 @@
               const algn = cs.align === 'center' ? 'ctr' : (cs.align === 'right' ? 'r' : 'l');
               const sz = Math.round(cs.fontSize * 100);
               const lnXml = (tag) => `<a:${tag} w="6350" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="${cs.bdrHex}"/></a:solidFill></a:${tag}>`;
-              return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="${algn}"/><a:r><a:rPr lang="id-ID" sz="${sz}"${cs.bold ? ' b="1"' : ''}${cs.italic ? ' i="1"' : ''}><a:solidFill><a:srgbClr val="${cs.txHex}"/></a:solidFill></a:rPr><a:t>${escapeXml(txt)}</a:t></a:r></a:p></a:txBody><a:tcPr anchor="ctr" marL="50800" marR="50800" marT="25400" marB="25400">${lnXml('lnL')}${lnXml('lnR')}${lnXml('lnT')}${lnXml('lnB')}<a:solidFill><a:srgbClr val="${cs.bgHex}"/></a:solidFill></a:tcPr></a:tc>`;
+              return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="${algn}"/><a:r><a:rPr lang="id-ID" sz="${sz}"${cs.bold ? ' b="1"' : ''}${cs.italic ? ' i="1"' : ''}><a:solidFill><a:srgbClr val="${cs.txHex}"/></a:solidFill></a:rPr><a:t>${escapeXml(txt)}</a:t></a:r></a:p></a:txBody><a:tcPr anchor="ctr" marL="38100" marR="38100" marT="12700" marB="12700">${lnXml('lnL')}${lnXml('lnR')}${lnXml('lnT')}${lnXml('lnB')}<a:solidFill><a:srgbClr val="${cs.bgHex}"/></a:solidFill></a:tcPr></a:tc>`;
             };
             const headRow = td.headers.map((h, ci) => makeOoxmlCell(-1, ci, h)).join('');
-            const bodyRows = td.rows.map((r, ri) => `<a:tr h="${rowH}">${r.map((v, ci) => makeOoxmlCell(ri, ci, v)).join('')}</a:tr>`).join('');
-            const tblXml = `<p:graphicFrame xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvGraphicFramePr><p:cNvPr id="${82000 + i}" name="Tabel_Excel"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${tblX}" y="${tblY}"/><a:ext cx="${tblW}" cy="${rowH * (1 + td.rows.length)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${gridCols}</a:tblGrid><a:tr h="${rowH}">${headRow}</a:tr>${bodyRows}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+            const bodyRows = td.rows.map((r, ri) => `<a:tr h="${getRowEmu(ri)}">${r.map((v, ci) => makeOoxmlCell(ri, ci, v)).join('')}</a:tr>`).join('');
+            const tblXml = `<p:graphicFrame xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvGraphicFramePr><p:cNvPr id="${82000 + i}" name="Tabel_Excel"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${tblX}" y="${tblY}"/><a:ext cx="${tblW}" cy="${getRowEmu('h') + td.rows.reduce((sum, _, ri) => sum + getRowEmu(ri), 0)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${gridCols}</a:tblGrid><a:tr h="${getRowEmu('h')}">${headRow}</a:tr>${bodyRows}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
             spTree.appendChild(slideDoc.importNode(parser.parseFromString(tblXml, 'application/xml').documentElement, true));
           } else {
             const count = getSlotCount(s.layout);
@@ -8516,7 +8522,7 @@
             const tX = +(0.4 + 12.53 * ((td.xPct || 0) / 100)).toFixed(2);
             const tY = +(1.5 + 5.5 * ((td.yPct || 0) / 100)).toFixed(2);
             const colWArr = getExcelColWidths(td).map(wp => +(tW * (wp / 100)).toFixed(2));
-            slide.addTable(rows, { x: tX, y: tY, w: tW, colW: colWArr, fontSize: 10, border: { pt: 0.5, color: 'D1D5DB' } });
+            slide.addTable(rows, { x: tX, y: tY, w: tW, colW: colWArr, rowH: 0.21, margin: [2, 3, 2, 3], fontSize: 8, border: { pt: 0.5, color: 'D1D5DB' } });
           } else {
             const count = getSlotCount(s.layout);
             const gap = 0.25;
