@@ -8289,9 +8289,10 @@
             const rowH = Math.min(defaultRowEmu, Math.round(areaH / Math.max(1, 1 + td.rows.length)));
             const rowHeightsMap = td.rowHeights || {};
             const getRowEmu = (rk) => rowHeightsMap[rk] ? Math.round(rowHeightsMap[rk] * pxToEmu) : rowH;
+            const tblTopBase = (s.origElements && s.origElements.length) ? Math.round(H * 0.165) : topY;
             const tblW = Math.round(areaW * ((td.wPct || 100) / 100));
             const tblX = marginX + Math.round(areaW * ((td.xPct || 0) / 100));
-            const tblY = topY + Math.round(areaH * ((td.yPct || 0) / 100));
+            const tblY = tblTopBase + Math.round(areaH * ((td.yPct || 0) / 100));
             const gridCols = colWidthsPct.map(wp => `<a:gridCol w="${Math.round(tblW * (wp / 100))}"/>`).join('');
             const makeOoxmlCell = (ri, ci, txt) => {
               const cs = resolveExcelCellStyle(td, ri, ci, txt);
