@@ -306,84 +306,319 @@
       border-color: var(--cta-bg) !important;
       font-weight: 700 !important;
     }
+  
+    /* ==================== STUDIO RAIL REDESIGN (KONSEP 1 — EXACT MATCH) ==================== */
+    body:not(.light-mode) {
+      --bg-header: #161A22 !important;
+      --border-header: #232A38 !important;
+      --bg-sidebar: #161A22 !important;
+      --bg-slidelist: #181C24 !important;
+      --bg-workspace: #0F1218 !important;
+      --bg-card: #11151D !important;
+      --border-card: #232A38 !important;
+      --border-col: #232A38 !important;
+      --bg-btn: #1F2633 !important;
+      --bg-btn-hover: #2A3344 !important;
+      --border-btn: #2A3344 !important;
+      --text-primary: #F1F5F9 !important;
+      --text-secondary: #CBD5E1 !important;
+      --text-muted: #94A3B8 !important;
+      background-color: #111419 !important;
+      color: #F1F5F9 !important;
+    }
+    .studio-rail {
+      background: #161A22;
+      border-right: 1px solid #232A38;
+    }
+    body.light-mode .studio-rail {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-col);
+    }
+    .studio-rail-btn {
+      width: 100%;
+      padding: 8px 2px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #94A3B8;
+      font-size: 9.5px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .studio-rail-btn:hover {
+      background: #1E2533;
+      color: #FFFFFF;
+    }
+    .studio-rail-btn.active {
+      background: #4F46E5 !important;
+      color: #FFFFFF !important;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+    .studio-drawer {
+      background: #181C24;
+      border-right: 1px solid #232A38;
+      width: 220px;
+    }
+    body.light-mode .studio-drawer {
+      background: var(--bg-slidelist);
+      border-right: 1px solid var(--border-col);
+    }
+    .studio-card-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #11151D;
+      border: 1px solid #232A38;
+      text-align: left;
+      transition: all 0.14s ease;
+      cursor: pointer;
+    }
+    .studio-card-btn:hover {
+      background: #1E2533;
+      border-color: #4F46E5;
+    }
+    body.light-mode .studio-card-btn {
+      background: var(--bg-card);
+      border-color: var(--border-card);
+    }
+    .studio-mob-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #94A3B8;
+      border-radius: 10px;
+      transition: all 0.14s ease;
+    }
+    .studio-mob-tab.active {
+      background: #4F46E5 !important;
+      color: #FFFFFF !important;
+    }
+    .studio-panel-section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94A3B8;
+    }
+    /* Active slide card highlight in indigo (matching mockup) */
+    #desk-slide-list .slide-card-active,
+    #desk-slide-list > div[class*="border-white"],
+    #desk-slide-list > div[class*="bg-[#252A33]"] {
+      background: rgba(79, 70, 229, 0.2) !important;
+      border-color: #6366F1 !important;
+    }
+    /* Make main workspace canvas area cleaner and centered like mockup */
+    main.bg-workspace {
+      background: #0F1218 !important;
+      justify-content: center;
+    }
+    body.light-mode main.bg-workspace {
+      background: var(--bg-workspace) !important;
+    }
+
+    /* ==================== LIGHT MODE FULL OVERRIDES (STUDIO RAIL) ==================== */
+    body.light-mode {
+      background-color: #E9ECEF !important;
+      color: #0F172A !important;
+      --bg-header: #FFFFFF !important;
+      --border-header: #E2E8F0 !important;
+      --bg-sidebar: #F8FAFC !important;
+      --bg-slidelist: #FFFFFF !important;
+      --bg-workspace: #E9ECEF !important;
+      --bg-card: #F8FAFC !important;
+      --border-card: #E2E8F0 !important;
+      --border-col: #E2E8F0 !important;
+      --bg-btn: #F1F5F9 !important;
+      --bg-btn-hover: #E2E8F0 !important;
+      --border-btn: #CBD5E1 !important;
+      --text-primary: #0F172A !important;
+      --text-secondary: #334155 !important;
+      --text-muted: #64748B !important;
+      --cta-bg: #111827 !important;
+      --cta-text: #FFFFFF !important;
+      --cta-hover: #1F2937 !important;
+    }
+    body.light-mode > header {
+      background-color: #FFFFFF !important;
+      border-bottom-color: #E2E8F0 !important;
+      color: #0F172A !important;
+    }
+    body.light-mode > header h1 {
+      color: #0F172A !important;
+    }
+    body.light-mode #studio-slide-counter {
+      background-color: #F1F5F9 !important;
+      color: #475569 !important;
+    }
+    body.light-mode > header button#btn-undo,
+    body.light-mode > header button#btn-redo,
+    body.light-mode > header button[onclick*="openFullscreenPreview"] {
+      background-color: #F1F5F9 !important;
+      color: #1E293B !important;
+    }
+    body.light-mode > header button#btn-undo:hover,
+    body.light-mode > header button#btn-redo:hover,
+    body.light-mode > header button[onclick*="openFullscreenPreview"]:hover {
+      background-color: #E2E8F0 !important;
+    }
+    body.light-mode #export-split-wrap > button {
+      background-color: #111827 !important;
+      color: #FFFFFF !important;
+      border-left-color: #374151 !important;
+    }
+    body.light-mode #export-split-wrap > button:hover {
+      background-color: #1F2937 !important;
+    }
+    body.light-mode #export-dropdown {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+    }
+    body.light-mode #export-dropdown button {
+      color: #0F172A !important;
+    }
+    body.light-mode #export-dropdown button:hover {
+      background-color: #F1F5F9 !important;
+    }
+    body.light-mode #export-dropdown .border-t {
+      border-color: #E2E8F0 !important;
+    }
+    body.light-mode .studio-rail {
+      background-color: #F8FAFC !important;
+      border-right-color: #E2E8F0 !important;
+    }
+    body.light-mode .studio-rail-btn {
+      color: #475569 !important;
+    }
+    body.light-mode .studio-rail-btn:hover {
+      background-color: #E2E8F0 !important;
+      color: #0F172A !important;
+    }
+    body.light-mode .studio-rail-btn.active {
+      background-color: #4F46E5 !important;
+      color: #FFFFFF !important;
+    }
+    body.light-mode .studio-drawer {
+      background-color: #FFFFFF !important;
+      border-right-color: #E2E8F0 !important;
+    }
+    body.light-mode .studio-card-btn {
+      background-color: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+    }
+    body.light-mode .studio-card-btn:hover {
+      background-color: #EEF2FF !important;
+      border-color: #4F46E5 !important;
+    }
+    body.light-mode .studio-panel-section-title {
+      color: #64748B !important;
+    }
+    body.light-mode #mob-studio-rail {
+      background-color: #FFFFFF !important;
+      border-top-color: #E2E8F0 !important;
+    }
+    body.light-mode #mob-studio-sheet {
+      background-color: #FFFFFF !important;
+      border-top-color: #E2E8F0 !important;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12) !important;
+    }
+    body.light-mode #mob-studio-sheet button[onclick="closeMobStudioSheet()"] {
+      color: #64748B !important;
+    }
+    body.light-mode .studio-mob-tab {
+      color: #475569 !important;
+    }
+    body.light-mode .studio-mob-tab.active {
+      background-color: #4F46E5 !important;
+      color: #FFFFFF !important;
+    }
+    body.light-mode #desk-slide-list .slide-card-active,
+    body.light-mode #desk-slide-list > div[class*="border-white"],
+    body.light-mode #desk-slide-list > div[class*="bg-[#252A33]"] {
+      background: rgba(79, 70, 229, 0.12) !important;
+      border-color: #4F46E5 !important;
+    }
+    body.light-mode main.bg-workspace {
+      background-color: #E9ECEF !important;
+    }
+
+    @media (max-width: 1023px) {
+      .studio-mob-bar-spacer { padding-bottom: 58px; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
 
-  <!-- ==================== A. TOP HEADER BAR (58px) ==================== -->
-  <header class="sticky top-0 z-30 bg-header border-b border-header px-3 sm:px-4 h-[58px] flex items-center justify-between gap-2 shrink-0">
+  <!-- ==================== A. TOP HEADER BAR (48px — KONSEP 1 EXACT) ==================== -->
+  <header class="sticky top-0 z-30 h-12 px-3 bg-[#161A22] border-b border-[#232A38] flex items-center justify-between gap-2 shrink-0">
     <!-- Sisi Kiri -->
-    <div class="flex items-center gap-2.5 min-w-0">
-      <button type="button" onclick="toggleMobileDrawer(true)" class="lg:hidden p-2 btn-dark shrink-0" aria-label="Buka Menu">
-        <i data-lucide="menu" class="w-4 h-4"></i>
-      </button>
-
-      <!-- Ikon Layar Presentasi CT (36x36px) -->
-      <div id="header-app-icon" class="w-9 h-9 shrink-0 flex items-center justify-center"></div>
-
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h1 class="font-bold text-[15px] text-main tracking-tight truncate">SlideOps</h1>
-          <span class="hidden sm:inline-flex items-center px-2 py-[2px] rounded-full pill-amber text-[10px] font-semibold shrink-0">PWA Corporate</span>
-        </div>
-        <p id="header-app-subtitle" class="text-[11px] text-[#8E96A4] truncate leading-tight">Pembuat Laporan Slide</p>
-      </div>
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-7 h-7 rounded-lg bg-[#4F46E5] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">S</div>
+      <h1 class="text-xs sm:text-[13px] font-bold text-white tracking-tight truncate">SlideOps</h1>
+      <span id="studio-slide-counter" class="text-[10px] px-1.5 py-0.5 rounded bg-[#232A38] text-[#94A3B8] font-semibold shrink-0">Slide 1/<span class="js-slide-total">11</span></span>
+      <div id="header-app-icon" class="hidden"></div>
+      <p id="header-app-subtitle" class="hidden">Pembuat Laporan Slide</p>
     </div>
 
-    <!-- Sisi Kanan -->
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <!-- Undo & Redo -->
-      <div class="hidden sm:flex items-center gap-1">
-        <button id="btn-undo" type="button" onclick="performUndo()" disabled class="p-2 rounded-[7px] hover:bg-[#2A2E37] text-sec hover:text-main disabled:opacity-30 transition" title="Urungkan (Undo)">
-          <i data-lucide="undo-2" class="w-4 h-4"></i>
-        </button>
-        <button id="btn-redo" type="button" onclick="performRedo()" disabled class="p-2 rounded-[7px] hover:bg-[#2A2E37] text-sec hover:text-main disabled:opacity-30 transition" title="Ulangi (Redo)">
-          <i data-lucide="redo-2" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <!-- Preview Slide -->
-      <button type="button" onclick="openFullscreenPreview()" class="btn-dark h-9 px-2.5 sm:px-3 text-xs font-medium flex items-center gap-1.5" title="Preview Slide Layar Penuh">
-        <i data-lucide="eye" class="w-3.5 h-3.5 text-sec"></i>
-        <span class="hidden md:inline">Preview</span>
+    <!-- Sisi Kanan (Ringkas seperti mockup) -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-undo" type="button" onclick="performUndo()" disabled class="h-8 w-8 rounded-lg bg-[#1F2633] hover:bg-[#2A3344] flex items-center justify-center text-[#CBD5E1] disabled:opacity-35 transition" title="Urungkan (Ctrl+Z)">
+        <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+      </button>
+      <button id="btn-redo" type="button" onclick="performRedo()" disabled class="hidden sm:flex h-8 w-8 rounded-lg bg-[#1F2633] hover:bg-[#2A3344] items-center justify-center text-[#CBD5E1] disabled:opacity-35 transition" title="Ulangi (Ctrl+Y)">
+        <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+      </button>
+      <button type="button" onclick="openFullscreenPreview()" class="h-8 px-2.5 rounded-lg bg-[#1F2633] hover:bg-[#2A3344] text-white text-[11px] font-semibold flex items-center gap-1 transition" title="Preview Layar Penuh">
+        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Preview</span>
       </button>
 
-      <!-- Simpan Draft -->
-      <button type="button" onclick="saveDraftManually()" class="btn-dark h-9 px-2.5 sm:px-3 text-xs font-medium flex items-center gap-1.5" title="Simpan Draft ke Perangkat">
-        <i data-lucide="save" class="w-3.5 h-3.5 text-sec"></i>
-        <span class="hidden md:inline">Simpan Draft</span>
-      </button>
-
-      <!-- Tombol Split PUTIH: Ekspor PPTX (Selesai) + Dropdown -->
+      <!-- Tombol Ekspor Putih -->
       <div class="relative flex items-center" id="export-split-wrap">
-        <button type="button" onclick="handleExportPPTX()" class="btn-cta-white h-9 pl-3 pr-2.5 rounded-l-[7px] text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+        <button type="button" onclick="handleExportPPTX()" class="h-8 pl-3 pr-2 rounded-l-lg bg-white hover:bg-[#E2E8F0] text-[#111419] text-[11px] font-bold flex items-center gap-1 transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>Ekspor PPTX</span>
-          <span class="hidden sm:inline">(Selesai)</span>
+          <span>Ekspor</span>
         </button>
-        <button type="button" onclick="toggleExportDropdown(event)" class="btn-cta-white h-9 px-2 rounded-r-[7px] border-l border-[#D1D5DB] flex items-center justify-center shadow-sm" aria-label="Opsi Ekspor Lainnya">
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+        <button type="button" onclick="toggleExportDropdown(event)" class="h-8 px-1.5 rounded-r-lg bg-white hover:bg-[#E2E8F0] text-[#111419] border-l border-[#CBD5E1] flex items-center justify-center transition" aria-label="Opsi Ekspor Lainnya">
+          <i data-lucide="chevron-down" class="w-3 h-3"></i>
         </button>
 
         <!-- Menu Dropdown Ekspor -->
-        <div id="export-dropdown" class="hidden absolute right-0 top-[44px] w-60 bg-card border border-card rounded-[10px] shadow-2xl py-1.5 z-50 animate-fade">
-          <button type="button" onclick="closeExportDropdown(); handleExportPPTX();" class="w-full px-3.5 py-2 text-left text-xs text-main hover:bg-[#2A2E37] flex items-center gap-2">
-            <i data-lucide="file-down" class="w-3.5 h-3.5 text-sec"></i>
+        <div id="export-dropdown" class="hidden absolute right-0 top-[38px] w-60 bg-[#181C24] border border-[#232A38] rounded-[10px] shadow-2xl py-1.5 z-50 animate-fade">
+          <button type="button" onclick="closeExportDropdown(); handleExportPPTX();" class="w-full px-3.5 py-2 text-left text-xs text-white hover:bg-[#232A38] flex items-center gap-2">
+            <i data-lucide="file-down" class="w-3.5 h-3.5 text-[#94A3B8]"></i>
             <span>Ekspor PPTX (Pure Clone / Standar)</span>
           </button>
-          <button type="button" onclick="closeExportDropdown(); exportActiveSlideToPNG();" class="w-full px-3.5 py-2 text-left text-xs text-main hover:bg-[#2A2E37] flex items-center gap-2">
-            <i data-lucide="image" class="w-3.5 h-3.5 text-sec"></i>
+          <button type="button" onclick="closeExportDropdown(); exportActiveSlideToPNG();" class="w-full px-3.5 py-2 text-left text-xs text-white hover:bg-[#232A38] flex items-center gap-2">
+            <i data-lucide="image" class="w-3.5 h-3.5 text-[#94A3B8]"></i>
             <span>Simpan Slide Aktif ke PNG</span>
           </button>
-          <div class="my-1 border-t border-col"></div>
-          <button type="button" onclick="closeExportDropdown(); openModal('modal-template');" class="w-full px-3.5 py-2 text-left text-xs text-main hover:bg-[#2A2E37] flex items-center gap-2">
-            <i data-lucide="folder-lock" class="w-3.5 h-3.5 text-sec"></i>
+          <button type="button" onclick="closeExportDropdown(); saveDraftManually();" class="w-full px-3.5 py-2 text-left text-xs text-white hover:bg-[#232A38] flex items-center gap-2">
+            <i data-lucide="save" class="w-3.5 h-3.5 text-[#94A3B8]"></i>
+            <span>Simpan Draft ke Perangkat</span>
+          </button>
+          <div class="my-1 border-t border-[#232A38]"></div>
+          <button type="button" onclick="closeExportDropdown(); openModal('modal-template');" class="w-full px-3.5 py-2 text-left text-xs text-white hover:bg-[#232A38] flex items-center gap-2">
+            <i data-lucide="folder-lock" class="w-3.5 h-3.5 text-[#94A3B8]"></i>
             <span>Kunci / Ganti Template .PPTX</span>
           </button>
         </div>
       </div>
-
-
     </div>
   </header>
 
@@ -394,24 +629,24 @@
   <input type="file" id="input-collage-files" accept="image/*" multiple class="hidden" />
   <input type="file" id="input-free-photo" accept="image/*" multiple class="hidden" />
 
-  <!-- ==================== MOBILE DRAWER (< 1024px) ==================== -->
+  <!-- ==================== MOBILE STUDIO DRAWER SHEET (< 1024px) ==================== -->
   <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
-    <div class="absolute inset-0 bg-black/75 backdrop-blur-xs" onclick="toggleMobileDrawer(false)"></div>
-    <aside class="relative w-[240px] max-w-[85vw] h-full bg-sidebar border-r border-col flex flex-col justify-between p-3 animate-fade">
-      <div class="space-y-3">
-        <div class="flex items-center justify-between pb-2 border-b border-col">
-          <div class="flex items-center gap-2">
-            <div id="drawer-app-icon" class="w-8 h-8 shrink-0"></div>
-            <div>
-              <p class="text-xs font-bold text-main">SlideOps</p>
-              <p id="drawer-app-subtitle" class="text-[10px] text-mut">Pembuat Laporan Slide</p>
-            </div>
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-xs" onclick="toggleMobileDrawer(false)"></div>
+    <aside class="relative w-[290px] max-w-[88vw] h-full bg-slidelist border-r border-col flex flex-col animate-fade">
+      <div class="px-3.5 py-2.5 border-b border-col flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="drawer-app-icon" class="w-7 h-7 shrink-0"></div>
+          <div class="min-w-0">
+            <p id="mob-drawer-title" class="text-xs font-bold text-main truncate">Menu SlideOps</p>
+            <p id="drawer-app-subtitle" class="text-[10px] text-mut truncate">Pembuat Laporan Slide</p>
           </div>
-          <button type="button" onclick="toggleMobileDrawer(false)" class="p-1.5 btn-dark"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
         </div>
+        <button type="button" onclick="toggleMobileDrawer(false)" class="p-1.5 btn-dark shrink-0" aria-label="Tutup Panel"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div id="mob-drawer-body" class="flex-1 overflow-y-auto p-3 space-y-3">
         <div id="mobile-sidebar-nav" class="space-y-1"></div>
       </div>
-      <div class="pt-3 border-t border-col space-y-2.5">
+      <div class="p-3 border-t border-col space-y-2 shrink-0">
         <div class="flex items-center justify-between px-1">
           <span class="flex items-center gap-2 text-xs font-medium text-main"><i data-lucide="moon" class="w-3.5 h-3.5 text-sec"></i>Mode Gelap</span>
           <label class="relative inline-flex items-center cursor-pointer">
@@ -419,38 +654,236 @@
             <div class="w-9 h-5 bg-[#343944] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#525866]"></div>
           </label>
         </div>
-        <div class="js-sidebar-lock-footer flex items-start gap-1.5 px-1 text-[10.5px] text-mut leading-snug"></div>
+        <div class="js-sidebar-lock-footer flex items-start gap-1.5 px-1 text-[10px] text-mut leading-snug"></div>
       </div>
     </aside>
   </div>
 
-  <!-- ==================== 3-COLUMN WORKSPACE ==================== -->
-  <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+  <!-- ==================== STUDIO RAIL WORKSPACE (DESKTOP + MOBILE) ==================== -->
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0 studio-mob-bar-spacer">
 
-    <!-- ==================== B. KOLOM 1 — SIDEBAR KIRI (220px) ==================== -->
-    <aside class="hidden lg:flex lg:flex-col justify-between w-[220px] bg-sidebar border-r border-col p-3 shrink-0 h-[calc(100vh-58px)] sticky top-[58px]">
-      <div class="space-y-3.5">
-        <!-- Kartu Brand -->
-        <div class="bg-card border border-card rounded-[10px] p-3 space-y-2.5">
-          <div class="flex items-start gap-2.5">
-            <div id="sidebar-app-icon" class="w-9 h-9 shrink-0 mt-0.5"></div>
-            <div class="min-w-0">
-              <p class="text-[13px] font-bold text-main leading-tight truncate">SlideOps</p>
-              <p id="sidebar-app-subtitle" class="text-[10px] text-mut leading-snug mt-0.5">Pembuat Laporan Slide</p>
-            </div>
-          </div>
-          <div class="w-full py-1 px-2.5 rounded-full bg-[#252932] text-[#9CA3AF] text-[10.5px] font-medium text-center truncate">
-            Aplikasi Pendukung Toko
-          </div>
-        </div>
-
-        <!-- 5 Item Navigasi Vertikal -->
-        <nav id="desktop-sidebar-nav" class="space-y-1"></nav>
+    <!-- ==================== B. DESKTOP STUDIO RAIL (68px — 5 GRUP MENU) ==================== -->
+    <aside id="studio-rail" class="hidden lg:flex flex-col items-center justify-between w-[68px] studio-rail py-2.5 px-1.5 shrink-0 h-[calc(100vh-48px)] sticky top-12 z-20">
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button type="button" data-studio-tab="slides" onclick="toggleStudioPanel('slides')" class="studio-rail-btn active" title="Daftar Slide">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+          <span>Slide</span>
+        </button>
+        <button type="button" data-studio-tab="template" onclick="toggleStudioPanel('template')" class="studio-rail-btn" title="Template .PPTX">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+          <span>Template</span>
+        </button>
+        <button type="button" data-studio-tab="insert" onclick="toggleStudioPanel('insert')" class="studio-rail-btn" title="Sisipkan Konten">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span>Sisipkan</span>
+        </button>
+        <button type="button" data-studio-tab="table" onclick="toggleStudioPanel('table')" class="studio-rail-btn" title="Alat Edit Tabel">
+          <i data-lucide="table-2" class="w-5 h-5"></i>
+          <span>Tabel</span>
+        </button>
+        <button type="button" data-studio-tab="more" onclick="toggleStudioPanel('more')" class="studio-rail-btn" title="Pengaturan & Backup">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+          <span>Lainnya</span>
+        </button>
       </div>
 
-      <!-- Pinned Bottom Sidebar -->
-      <div class="pt-3 border-t border-col space-y-2.5">
-        <div class="flex items-center justify-between px-1">
+      <!-- Ikon Brand Mini + Quick Toggle Dark Mode -->
+      <div class="flex flex-col items-center gap-2 pt-2 border-t border-col w-full">
+        <button type="button" onclick="toggleStudioPanel('')" class="p-1.5 rounded-lg text-mut hover:text-main hover:bg-[#2A2E37] transition" title="Tutup / Buka Panel Samping (Kanvas Penuh)">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== C. DESKTOP COLLAPSIBLE DRAWER (256px — 1 PANEL AKTIF) ==================== -->
+    <section id="studio-drawer" class="hidden lg:flex lg:flex-col w-[220px] studio-drawer shrink-0 h-[calc(100vh-48px)] sticky top-12 z-10 overflow-hidden">
+
+      <!-- PANEL 1: SLIDES -->
+      <div id="studio-panel-slides" class="studio-panel flex flex-col h-full min-h-0">
+        <div class="px-3.5 py-2.5 border-b border-col flex items-center justify-between gap-2 shrink-0">
+          <h2 class="studio-panel-section-title">Daftar Slide (<span class="js-slide-total">11</span>)</h2>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="deleteAllSlidesToBlank()" class="px-2 py-1 rounded-[6px] bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white text-[10px] font-semibold transition shrink-0" title="Hapus semua slide & sisakan 1 slide putih polos">
+              Hapus Semua
+            </button>
+          </div>
+        </div>
+        <div id="desk-slide-list" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
+        <div class="p-2.5 border-t border-col shrink-0">
+          <button type="button" onclick="addNewSlide()" class="w-full btn-dark py-2 px-2.5 text-[11px] font-semibold flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5 text-sec"></i>
+            <span>Tambah Slide (Clone)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL 2: TEMPLATE -->
+      <div id="studio-panel-template" class="studio-panel hidden flex flex-col h-full min-h-0 p-3 space-y-3 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h2 class="studio-panel-section-title">Template .PPTX</h2>
+          <button type="button" onclick="toggleStudioPanel('')" class="p-1 text-mut hover:text-main" title="Tutup panel"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <div class="bg-card border border-card rounded-[12px] p-3 space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <div id="sidebar-app-icon" class="w-9 h-9 shrink-0"></div>
+            <div class="min-w-0">
+              <p class="text-[12.5px] font-bold text-main leading-tight truncate">Kunci Template</p>
+              <p id="sidebar-app-subtitle" class="text-[10px] text-mut leading-snug mt-0.5 truncate">Menjaga logo &amp; ukuran asli</p>
+            </div>
+          </div>
+          <div class="js-sidebar-lock-footer flex items-start gap-1.5 text-[10.5px] text-mut leading-snug pt-1 border-t border-col"></div>
+          <button type="button" onclick="openModal('modal-template')" class="w-full btn-cta-white py-2 px-3 rounded-[8px] text-[11.5px] font-semibold flex items-center justify-center gap-1.5">
+            <i data-lucide="folder-lock" class="w-3.5 h-3.5"></i>
+            <span>Kunci / Ganti File .PPTX</span>
+          </button>
+        </div>
+        <div class="bg-card border border-card rounded-[12px] p-3 text-[10.5px] text-sec leading-relaxed space-y-1">
+          <p class="font-bold text-main text-[11px]">Cara kerja Kunci Template</p>
+          <p>• <strong>Terkunci (Pure Clone)</strong>: Ekspor mempertahankan master, logo, dan tema file asli perusahaan.</p>
+          <p>• <strong>Lepas</strong>: Beralih ke mode putih polos standar.</p>
+        </div>
+      </div>
+
+      <!-- PANEL 3: SISIPKAN -->
+      <div id="studio-panel-insert" class="studio-panel hidden flex flex-col h-full min-h-0 p-3 space-y-3 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h2 class="studio-panel-section-title">Sisipkan ke Slide</h2>
+          <button type="button" onclick="toggleStudioPanel('')" class="p-1 text-mut hover:text-main" title="Tutup panel"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <div class="space-y-2">
+          <button type="button" onclick="openModal('modal-excel')" class="studio-card-btn">
+            <span class="w-9 h-9 rounded-[10px] bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-main">Tabel Excel / CSV</div>
+              <div class="text-[10px] text-mut">Multi-header, L/C/R &amp; autofit</div>
+            </div>
+          </button>
+          <button type="button" onclick="addTextBoxToSlide()" class="studio-card-btn">
+            <span class="w-9 h-9 rounded-[10px] bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+              <i data-lucide="type" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-main">Text Box Bebas</div>
+              <div class="text-[10px] text-mut">Catatan, judul &amp; poin evaluasi</div>
+            </div>
+          </button>
+          <button type="button" onclick="document.getElementById('input-free-photo').click()" class="studio-card-btn">
+            <span class="w-9 h-9 rounded-[10px] bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-main">Foto Bebas</div>
+              <div class="text-[10px] text-mut">Geser &amp; atur ukuran sesuka hati</div>
+            </div>
+          </button>
+          <button type="button" onclick="document.getElementById('input-multi-photos').click()" class="studio-card-btn">
+            <span class="w-9 h-9 rounded-[10px] bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-main">Upload Foto Dokumentasi</div>
+              <div class="text-[10px] text-mut">Isi slot kolom secara otomatis</div>
+            </div>
+          </button>
+          <button type="button" onclick="openDockAndFocusCollage()" class="studio-card-btn">
+            <span class="w-9 h-9 rounded-[10px] bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-main">Studio Kolase Foto</div>
+              <div class="text-[10px] text-mut">Gabung hingga 8 foto</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-col space-y-2">
+          <p class="studio-panel-section-title">Layout Slide Aktif</p>
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" onclick="setActiveSlideLayout('1')" class="btn-dark py-1.5 text-[11px] font-semibold">1 Kol</button>
+            <button type="button" onclick="setActiveSlideLayout('2')" class="btn-dark py-1.5 text-[11px] font-semibold">2 Kol</button>
+            <button type="button" onclick="setActiveSlideLayout('3')" class="btn-dark py-1.5 text-[11px] font-semibold">3 Kol</button>
+            <button type="button" onclick="setActiveSlideLayout('4')" class="btn-dark py-1.5 text-[11px] font-semibold">4 Kol</button>
+            <button type="button" onclick="setActiveSlideLayout('5')" class="btn-dark py-1.5 text-[11px] font-semibold">5 Kol</button>
+            <button type="button" onclick="setActiveSlideLayout('6')" class="btn-dark py-1.5 text-[11px] font-semibold">6 Kol</button>
+            <button type="button" onclick="setActiveSlideLayout('free')" class="btn-dark py-1.5 text-[11px] font-semibold">Bebas</button>
+            <button type="button" onclick="setActiveSlideLayout('table')" class="btn-dark py-1.5 text-[11px] font-semibold">Tabel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: TABEL -->
+      <div id="studio-panel-table" class="studio-panel hidden flex flex-col h-full min-h-0 p-3 space-y-3 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h2 class="studio-panel-section-title">Edit Tabel Aktif</h2>
+          <button type="button" onclick="toggleStudioPanel('')" class="p-1 text-mut hover:text-main" title="Tutup panel"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <div class="bg-card border border-card rounded-[12px] p-3 space-y-2.5 text-xs">
+          <p class="text-[10.5px] text-mut">Klik salah satu sel di tabel pada kanvas, lalu gunakan kontrol cepat di bawah (atau toolbar tabel di atas kanvas).</p>
+          <div>
+            <p class="text-[10px] font-bold text-mut uppercase mb-1">Cakupan Pilihan</p>
+            <div class="grid grid-cols-4 gap-1 bg-workspace p-1 rounded-lg border border-col">
+              <button type="button" onclick="setTableColorScope('cell')" class="py-1 rounded text-[10px] font-semibold text-main hover:bg-[#2A2E37]">Sel</button>
+              <button type="button" onclick="setTableColorScope('col')" class="py-1 rounded text-[10px] font-semibold text-main hover:bg-[#2A2E37]">Kolom</button>
+              <button type="button" onclick="setTableColorScope('row')" class="py-1 rounded text-[10px] font-semibold text-main hover:bg-[#2A2E37]">Baris</button>
+              <button type="button" onclick="setTableColorScope('range')" class="py-1 rounded text-[10px] font-semibold text-amber-300 hover:bg-[#2A2E37]">Blok</button>
+            </div>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-mut uppercase mb-1">Perataan Teks</p>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" onclick="applyTableCellProp('align','left')" class="btn-dark py-1.5 text-[10.5px] font-bold">L</button>
+              <button type="button" onclick="applyTableCellProp('align','center')" class="btn-dark py-1.5 text-[10.5px] font-bold">C</button>
+              <button type="button" onclick="applyTableCellProp('align','right')" class="btn-dark py-1.5 text-[10.5px] font-bold">R</button>
+            </div>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-mut uppercase mb-1">Gaya &amp; Sel</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="applyTableCellProp('bold')" class="btn-dark py-1.5 text-[10.5px] font-bold">B Tebal</button>
+              <button type="button" onclick="applyTableCellProp('italic')" class="btn-dark py-1.5 text-[10.5px] italic">I Miring</button>
+              <button type="button" onclick="mergeSelectedTableRange()" class="py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[10.5px] font-bold transition">Gabung Sel</button>
+              <button type="button" onclick="unmergeSelectedTableCell()" class="btn-dark py-1.5 text-[10.5px] font-semibold">Pisah Sel</button>
+            </div>
+          </div>
+          <button type="button" onclick="clearSelectedTableCell()" class="w-full py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 text-[10.5px] font-semibold transition">Hapus Kotak Sel (− Sel)</button>
+        </div>
+        <button type="button" onclick="openModal('modal-excel')" class="studio-card-btn">
+          <span class="w-8 h-8 rounded-[8px] bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-main">Impor Ulang Excel</div>
+            <div class="text-[10px] text-mut">Pilih file .xlsx / .csv baru</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- PANEL 5: LAINNYA -->
+      <div id="studio-panel-more" class="studio-panel hidden flex flex-col h-full min-h-0 p-3 space-y-3 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h2 class="studio-panel-section-title">Lainnya &amp; Pengaturan</h2>
+          <button type="button" onclick="toggleStudioPanel('')" class="p-1 text-mut hover:text-main" title="Tutup panel"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+
+        <div class="space-y-2">
+          <button type="button" onclick="openModal('modal-settings')" class="studio-card-btn">
+            <span class="w-8 h-8 rounded-[8px] bg-slate-500/15 text-slate-300 flex items-center justify-center shrink-0"><i data-lucide="settings" class="w-4 h-4"></i></span>
+            <div class="min-w-0"><div class="text-xs font-bold text-main">Pengaturan &amp; Backup</div><div class="text-[10px] text-mut">Nama proyek, .json &amp; reset</div></div>
+          </button>
+          <button type="button" onclick="exportDraftJSON()" class="studio-card-btn">
+            <span class="w-8 h-8 rounded-[8px] bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0"><i data-lucide="download" class="w-4 h-4"></i></span>
+            <div class="min-w-0"><div class="text-xs font-bold text-main">Export Backup (.json)</div><div class="text-[10px] text-mut">Simpan salinan penuh proyek</div></div>
+          </button>
+          <button type="button" onclick="exportActiveSlideToPNG()" class="studio-card-btn">
+            <span class="w-8 h-8 rounded-[8px] bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="image" class="w-4 h-4"></i></span>
+            <div class="min-w-0"><div class="text-xs font-bold text-main">Simpan Slide ke PNG</div><div class="text-[10px] text-mut">Gambar resolusi tinggi</div></div>
+          </button>
+        </div>
+
+        <!-- Mode Gelap Toggle -->
+        <div class="bg-card border border-card rounded-[12px] p-3 flex items-center justify-between">
           <span class="flex items-center gap-2 text-xs font-medium text-main">
             <i data-lucide="moon" class="w-4 h-4 text-sec"></i>
             <span>Mode Gelap</span>
@@ -460,52 +893,77 @@
             <div class="w-9 h-5 bg-[#343944] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#525866]"></div>
           </label>
         </div>
-        <div class="border-t border-col pt-2.5">
-          <div class="js-sidebar-lock-footer flex items-start gap-1.5 px-1 text-[10.5px] text-mut leading-snug"></div>
+
+        <!-- Pintasan Keyboard PC -->
+        <div class="bg-card border border-card rounded-[12px] p-3 space-y-1.5 text-[10.5px] text-sec">
+          <p class="font-bold text-main text-[11px] mb-1">Pintasan Keyboard (PC)</p>
+          <div class="flex justify-between"><span>Salin / Potong / Tempel</span><span class="font-mono text-main">Ctrl+C/X/V</span></div>
+          <div class="flex justify-between"><span>Urungkan / Ulangi</span><span class="font-mono text-main">Ctrl+Z / Y</span></div>
+          <div class="flex justify-between"><span>Duplikat Objek</span><span class="font-mono text-main">Ctrl+D</span></div>
+          <div class="flex justify-between"><span>Geser Halus Objek</span><span class="font-mono text-main">Panah</span></div>
+          <div class="flex justify-between"><span>Hapus Objek</span><span class="font-mono text-main">Delete</span></div>
         </div>
-      </div>
-    </aside>
 
-    <!-- ==================== C. KOLOM 2 — DAFTAR SLIDE (248px) ==================== -->
-    <section id="col-slide-list" class="hidden lg:flex lg:flex-col w-[248px] bg-slidelist border-r border-col shrink-0 h-[calc(100vh-58px)] sticky top-[58px]">
-      <div class="px-3.5 py-3 border-b border-col flex items-center justify-between gap-2">
-        <h2 class="text-[12px] font-bold uppercase tracking-wide text-main">DAFTAR SLIDE (<span class="js-slide-total">11</span>)</h2>
-        <button type="button" onclick="deleteAllSlidesToBlank()" class="px-2 py-1 rounded-[6px] bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white text-[10px] font-semibold transition shrink-0" title="Hapus semua slide & sisakan 1 slide putih polos">
-          Hapus Semua
-        </button>
-      </div>
-
-      <div id="desk-slide-list" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
-
-      <div class="p-2.5 border-t border-col">
-        <button type="button" onclick="addNewSlide()" class="w-full btn-dark py-2 px-2.5 text-[11px] font-semibold flex items-center justify-center gap-1.5">
-          <i data-lucide="plus" class="w-3.5 h-3.5 text-sec"></i>
-          <span>Tambah Slide Baru (Clone Template)</span>
-        </button>
+        <!-- Hidden legacy nav anchor so renderSidebarNav() remains 100% safe -->
+        <nav id="desktop-sidebar-nav" class="hidden"></nav>
       </div>
     </section>
 
-    <!-- Mobile Slide Strip (< 1024px) -->
-    <section class="lg:hidden bg-slidelist border-b border-col px-2.5 py-1.5 space-y-1">
+    <!-- Keep legacy ID alias hidden just in case -->
+    <div id="col-slide-list" class="hidden"></div>
+
+    <!-- Mobile Slide Strip (Disembunyikan di Konsep 1; pindah ke tab Slide bawah) -->
+    <section id="legacy-mob-slide-strip" class="hidden bg-slidelist border-b border-col px-2.5 py-1.5 space-y-1">
       <div class="flex items-center justify-between gap-1.5">
-        <span class="text-[11px] font-bold uppercase tracking-wide text-main">DAFTAR SLIDE (<span class="js-slide-total">11</span>)</span>
+        <span class="text-[11px] font-bold uppercase tracking-wide text-main">SLIDE (<span class="js-slide-total">11</span>)</span>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="deleteAllSlidesToBlank()" class="px-2 py-1 rounded-[6px] bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white text-[10.5px] font-semibold transition">
+          <button type="button" onclick="deleteAllSlidesToBlank()" class="px-2 py-1 rounded-[6px] bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white text-[10px] font-semibold transition">
             Hapus Semua
           </button>
-          <button type="button" onclick="addNewSlide()" class="btn-dark px-2.5 py-1 text-[11px] font-semibold flex items-center gap-1">
-            <i data-lucide="plus" class="w-3 h-3"></i><span>Clone Slide</span>
+          <button type="button" onclick="addNewSlide()" class="btn-dark px-2.5 py-1 text-[10.5px] font-semibold flex items-center gap-1">
+            <i data-lucide="plus" class="w-3 h-3"></i><span>Clone</span>
           </button>
         </div>
       </div>
       <div id="mob-slide-strip" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
     </section>
 
+    <!-- Mobile Docked Panel Sheet + 5-Tab Bottom Rail (< 1024px — Konsep 1 Exact) -->
+    <div id="mob-studio-sheet" class="hidden lg:hidden fixed bottom-[52px] inset-x-0 z-40 bg-[#181C24] border-t border-[#232A38] p-2.5 max-h-[210px] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-1.5">
+        <span id="mob-sheet-title" class="studio-panel-section-title">Sisipkan</span>
+        <button type="button" onclick="closeMobStudioSheet()" class="p-1 text-[#94A3B8] hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div id="mob-sheet-body"></div>
+    </div>
+    <nav id="mob-studio-rail" class="lg:hidden fixed bottom-0 inset-x-0 z-40 h-[52px] bg-[#161A22] border-t border-[#232A38] px-1 grid grid-cols-5 gap-1 items-center">
+      <button type="button" data-mob-studio="slides" onclick="openMobileStudioPanel('slides')" class="studio-mob-tab">
+        <i data-lucide="layers" class="w-4 h-4"></i>
+        <span>Slide</span>
+      </button>
+      <button type="button" data-mob-studio="template" onclick="openMobileStudioPanel('template')" class="studio-mob-tab">
+        <i data-lucide="lock" class="w-4 h-4"></i>
+        <span>Template</span>
+      </button>
+      <button type="button" data-mob-studio="insert" onclick="openMobileStudioPanel('insert')" class="studio-mob-tab">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <span>Sisipkan</span>
+      </button>
+      <button type="button" data-mob-studio="table" onclick="openMobileStudioPanel('table')" class="studio-mob-tab">
+        <i data-lucide="table-2" class="w-4 h-4"></i>
+        <span>Tabel</span>
+      </button>
+      <button type="button" data-mob-studio="more" onclick="openMobileStudioPanel('more')" class="studio-mob-tab">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span>Lainnya</span>
+      </button>
+    </nav>
+
     <!-- ==================== D. KOLOM 3 — AREA KERJA UTAMA ==================== -->
     <main class="flex-1 min-w-0 bg-workspace px-2 sm:px-4 py-2 sm:py-3 flex flex-col items-center gap-2 overflow-y-auto">
 
-      <!-- Toolbar Terpadu (Ringkas, Elegan & Responsif) -->
-      <div class="w-full max-w-[820px] bg-card border border-card rounded-[10px] px-2 py-1.5 shadow-sm flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+      <!-- Toolbar Terpadu (Disembunyikan di Konsep 1 Studio Rail agar kanvas bersih) -->
+      <div id="legacy-top-toolbar" class="hidden w-full max-w-[820px] bg-card border border-card rounded-[10px] px-2 py-1.5 shadow-sm items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
         <!-- Grup Kiri: Sisipkan Konten + Layout Kolom -->
         <div class="flex items-center gap-1.5 shrink-0">
           <!-- Dropdown + Sisipkan -->
@@ -742,6 +1200,8 @@
             <button type="button" onclick="adjustTableRowHeight(4)" class="h-full px-2 text-[11px] font-bold text-main" title="Perbesar Tinggi Baris">+</button>
           </div>
           <span class="text-[#343944] mx-0.5">|</span>
+          <button type="button" onclick="mergeSelectedTableRange()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-[#FBBF24] hover:text-amber-300 shrink-0" title="Gabung sel pada mode Blok">Gabung</button>
+          <button type="button" onclick="unmergeSelectedTableCell()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-sec hover:text-main shrink-0" title="Pisahkan sel gabungan">Pisah</button>
           <button type="button" onclick="clearSelectedTableCell()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Isi Sel Terpilih">− Sel</button>
           <button type="button" onclick="deleteSelectedTableCol()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Kolom Terpilih">− Kolom</button>
           <button type="button" onclick="deleteSelectedTableRow()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Baris Terpilih">− Baris</button>
@@ -1094,6 +1554,17 @@
             <p class="text-[10.5px] text-mut">Tampilkan kembali panel Studio Kolase di bawah kanvas.</p>
           </div>
           <button type="button" onclick="toggleCollageDock(true); closeModal('modal-settings');" class="btn-dark px-3 py-1.5 text-[11px] font-semibold">Tampilkan</button>
+        </div>
+        <div class="p-3 rounded-[8px] bg-workspace border border-col space-y-2">
+          <div>
+            <p class="font-bold text-main">Backup &amp; Restore Proyek (.json)</p>
+            <p class="text-[10.5px] text-mut">Simpan atau pindahkan seluruh draft slide, tabel, dan foto antara HP &amp; PC.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportDraftJSON()" class="flex-1 px-3 py-1.5 rounded-[7px] bg-[#2563EB]/20 hover:bg-[#2563EB] text-blue-300 hover:text-white font-semibold transition">Unduh Backup (.json)</button>
+            <button type="button" onclick="document.getElementById('input-restore-json').click()" class="flex-1 px-3 py-1.5 rounded-[7px] bg-[#16A34A]/20 hover:bg-[#16A34A] text-green-300 hover:text-white font-semibold transition">Muat Backup (.json)</button>
+            <input type="file" id="input-restore-json" accept=".json,application/json" class="hidden" onchange="importDraftJSON(event)" />
+          </div>
         </div>
         <div class="p-3 rounded-[8px] bg-workspace border border-col flex items-center justify-between gap-2">
           <div>
@@ -1501,6 +1972,7 @@
     function safeCreateIcons() { try { if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons(); } catch (_) {} }
     function toggleDarkMode(isDark) {
       document.body.classList.toggle('light-mode', !isDark);
+      document.documentElement.classList.toggle('light-mode', !isDark);
       document.querySelectorAll('.js-dark-toggle').forEach(el => { el.checked = isDark; });
       localStorage.setItem('scandia_dark_mode', isDark ? '1' : '0');
     }
@@ -3389,6 +3861,7 @@
 
       (slide.origElements || []).forEach((item, elIdx) => {
         const div = document.createElement('div');
+        div.dataset.origElIdx = String(elIdx);
         div.style.position = 'absolute';
         div.style.left = Math.max(0.4, item.x) + '%';
         div.style.top = item.y + '%';
@@ -4475,7 +4948,7 @@
       const twamSrc = extractedTWAMLogoUrl || DEFAULT_TWAM_LOGO_URL;
 
       let contentHtml = '';
-      const hasOrigLayer = Array.isArray(s.origElements) && s.origElements.length > 0 && !s.isCloned;
+      const hasOrigLayer = Array.isArray(s.origElements) && s.origElements.length > 0 && (!s.isCloned || s.isDuplicated);
       if (s.layout === 'free') {
         contentHtml = `
           <div ${interactive ? 'ondragover="handleCanvasDragOver(event)" ondragleave="handleCanvasDragLeave(event)" ondrop="handleCanvasDrop(event)"' : ''} class="w-full h-full ${hasOrigLayer ? 'bg-transparent pointer-events-none' : 'bg-white'}"></div>
@@ -4523,6 +4996,9 @@
 
           const hiddenCells = td.hiddenCells || {};
           const ths = td.headers.map((h, ci) => {
+            const mInfo = getCellMergeInfo(td, -1, ci);
+            if (mInfo && mInfo.isCovered) return '';
+            const spanAttr = mInfo && mInfo.isAnchor ? `${mInfo.rowspan > 1 ? ` rowspan="${mInfo.rowspan}"` : ''}${mInfo.colspan > 1 ? ` colspan="${mInfo.colspan}"` : ''}` : '';
             const k = `h_${ci}`;
             const isHidden = !!hiddenCells[k];
             const bg = isHidden ? 'transparent' : (cellBgs[k] || colBgs[ci] || '#181A1E');
@@ -4542,7 +5018,7 @@
             const rowHandle = (interactive && ci === 0)
               ? `<div onpointerdown="startExcelRowResize(-1, event)" onclick="event.stopPropagation()" title="Geser untuk ubah tinggi baris" style="position:absolute;left:0;bottom:-4px;width:100%;height:8px;cursor:row-resize;touch-action:none;z-index:10;"></div>`
               : '';
-            return `<th ${interactive ? `onclick="selectExcelTableCell(-1, ${ci}, event)" ondblclick="startTableCellEdit(-1, ${ci}, event)"` : ''} style="position:relative;padding:4px 5px;overflow-wrap:break-word;word-break:normal;background:${bg};color:${tx};${bdrStyle}font-weight:${fw};font-style:${fst};text-align:${al};${fs}${hdrH}${selStyle}" class="border border-[#D1D5DB] whitespace-normal leading-tight ${interactive ? 'cursor-pointer' : ''}">${inner}${colHandle}${rowHandle}</th>`;
+            return `<th${spanAttr} ${interactive ? `onclick="selectExcelTableCell(-1, ${ci}, event)" ondblclick="startTableCellEdit(-1, ${ci}, event)"` : ''} style="position:relative;padding:4px 5px;overflow-wrap:break-word;word-break:normal;background:${bg};color:${tx};${bdrStyle}font-weight:${fw};font-style:${fst};text-align:${al};${fs}${hdrH}${selStyle}" class="border border-[#D1D5DB] whitespace-normal leading-tight ${interactive ? 'cursor-pointer' : ''}">${inner}${colHandle}${rowHandle}</th>`;
           }).join('');
           const trs = td.rows.slice(0, 30).map((r, ri) => {
             const isSubHdr = !!(td.headerRowFlags && td.headerRowFlags[ri]);
@@ -4551,6 +5027,9 @@
             return `
             <tr class="${isSubHdr ? 'text-white' : ''}" style="${rH}">
               ${r.map((c, ci) => {
+                const mInfo = getCellMergeInfo(td, ri, ci);
+                if (mInfo && mInfo.isCovered) return '';
+                const spanAttr = mInfo && mInfo.isAnchor ? `${mInfo.rowspan > 1 ? ` rowspan="${mInfo.rowspan}"` : ''}${mInfo.colspan > 1 ? ` colspan="${mInfo.colspan}"` : ''}` : '';
                 const k = `${ri}_${ci}`;
                 const isHidden = !!hiddenCells[k];
                 const st = (isSubHdr || isHidden) ? null : getPctStyle(c, td.colorPct);
@@ -4570,7 +5049,7 @@
                   ? `<div onpointerdown="startExcelRowResize(${ri}, event)" onclick="event.stopPropagation()" title="Geser untuk ubah tinggi baris" style="position:absolute;left:0;bottom:-4px;width:100%;height:8px;cursor:row-resize;touch-action:none;z-index:10;"></div>`
                   : '';
                 const tdWrapCls = /^[-+]?[\d.,\s%]+$/.test(String(c || '').trim()) ? 'whitespace-nowrap' : 'whitespace-normal';
-                return `<td ${interactive ? `onclick="selectExcelTableCell(${ri}, ${ci}, event)" ondblclick="startTableCellEdit(${ri}, ${ci}, event)"` : ''} class="border border-[#E5E7EB] ${tdWrapCls} leading-tight ${interactive ? 'cursor-pointer' : ''}" style="position:relative;padding:3px 5px;overflow-wrap:break-word;word-break:normal;${cBg ? `background:${cBg};` : ''}${cTx ? `color:${cTx};` : ''}${bdrStyle}font-weight:${fw};font-style:${fst};text-align:${al};${fs}${rH}${selStyle}">${inner}${rowHandle}</td>`;
+                return `<td${spanAttr} ${interactive ? `onclick="selectExcelTableCell(${ri}, ${ci}, event)" ondblclick="startTableCellEdit(${ri}, ${ci}, event)"` : ''} class="border border-[#E5E7EB] ${tdWrapCls} leading-tight ${interactive ? 'cursor-pointer' : ''}" style="position:relative;padding:3px 5px;overflow-wrap:break-word;word-break:normal;${cBg ? `background:${cBg};` : ''}${cTx ? `color:${cTx};` : ''}${bdrStyle}font-weight:${fw};font-style:${fst};text-align:${al};${fs}${rH}${selStyle}">${inner}${rowHandle}</td>`;
               }).join('')}
             </tr>
           `;
@@ -4930,6 +5409,7 @@
       const cp = JSON.parse(JSON.stringify(slides[activeSlideIdx]));
       cp.uid = 'dup_' + Date.now();
       cp.isCloned = true;
+      cp.isDuplicated = true;
       slides.splice(activeSlideIdx + 1, 0, cp);
       activeSlideIdx++;
       renderAll(true);
@@ -6190,8 +6670,15 @@
       const onMove = (mEv) => {
         const dxPct = ((mEv.clientX - startX) / hostW) * 100;
         const dyPct = ((mEv.clientY - startY) / hostH) * 100;
-        const nextX = Math.max(-4, Math.min(85, baseX + dxPct));
-        const nextY = Math.max(-18, Math.min(88, baseY + dyPct));
+        let nextX = Math.max(-4, Math.min(85, baseX + dxPct));
+        let nextY = Math.max(-18, Math.min(88, baseY + dyPct));
+        const tWPct = s.tableData.wPct || 100;
+        const centerSnapX = (100 - tWPct) / 2;
+        const snapX = Math.abs(nextX - centerSnapX) < 1.8;
+        if (snapX) nextX = centerSnapX;
+        const snapY = Math.abs(nextY - 0) < 1.8;
+        if (snapY) nextY = 0;
+        showSnapGuides(snapX, snapY);
         s.tableData.xPct = +nextX.toFixed(2);
         s.tableData.yPct = +nextY.toFixed(2);
         wrap.style.left = s.tableData.xPct + '%';
@@ -6201,6 +6688,7 @@
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
+        clearSnapGuides();
         scheduleAutoSave();
       };
       window.addEventListener('pointermove', onMove);
@@ -6302,6 +6790,50 @@
       }
       syncTableToolbarUI();
       renderSlideCanvas();
+    }
+
+    function getCellMergeInfo(td, ri, ci) {
+      const merges = Array.isArray(td?.merges) ? td.merges : [];
+      for (const m of merges) {
+        if (ri >= m.r1 && ri <= m.r2 && ci >= m.c1 && ci <= m.c2) {
+          if (ri === m.r1 && ci === m.c1) {
+            return { isAnchor: true, rowspan: m.r2 - m.r1 + 1, colspan: m.c2 - m.c1 + 1, merge: m };
+          }
+          return { isCovered: true, merge: m };
+        }
+      }
+      return null;
+    }
+
+    function mergeSelectedTableRange() {
+      const s = slides[activeSlideIdx];
+      if (!s || !s.tableData) { showToast('Pilih blok sel pada tabel Excel terlebih dahulu.', 'info'); return; }
+      const rng = (tableColorScope === 'range' && selectedTableRange && selectedTableRange.isExcel) ? getNormalizedTableRange() : null;
+      if (!rng || (rng.rMin === rng.rMax && rng.cMin === rng.cMax)) {
+        showToast('Aktifkan mode Blok lalu pilih minimal 2 sel untuk digabung.', 'info');
+        return;
+      }
+      const td = s.tableData;
+      td.merges = (td.merges || []).filter(m =>
+        m.r2 < rng.rMin || m.r1 > rng.rMax || m.c2 < rng.cMin || m.c1 > rng.cMax
+      );
+      td.merges.push({ r1: rng.rMin, c1: rng.cMin, r2: rng.rMax, c2: rng.cMax });
+      renderAll(true);
+      showToast(`Sel digabung (${rng.rMax - rng.rMin + 1}×${rng.cMax - rng.cMin + 1}).`);
+    }
+
+    function unmergeSelectedTableCell() {
+      const s = slides[activeSlideIdx];
+      if (!s || !s.tableData || !selectedTableCell || !selectedTableCell.isExcel) return;
+      const td = s.tableData;
+      if (!Array.isArray(td.merges) || !td.merges.length) return;
+      const { rIdx, cIdx } = selectedTableCell;
+      const before = td.merges.length;
+      td.merges = td.merges.filter(m => !(rIdx >= m.r1 && rIdx <= m.r2 && cIdx >= m.c1 && cIdx <= m.c2));
+      if (td.merges.length < before) {
+        renderAll(true);
+        showToast('Sel gabungan berhasil dipisahkan.', 'info');
+      }
     }
 
     function clearSelectedTableCell() {
@@ -7588,24 +8120,6 @@
 
     function toggleAllExcelCols(v) { excelSelectedCols = excelSelectedCols.map(() => v); renderExcelColCheckboxes(); renderExcelPreview(); }
 
-    function parseRowSpec(spec, maxRow) {
-      const out = [];
-      String(spec || '').split(',').forEach(part => {
-        const p = part.trim();
-        if (!p) return;
-        const m = p.match(/^(\d+)\s*-\s*(\d+)$/);
-        if (m) {
-          const a = Math.max(1, Math.min(maxRow, parseInt(m[1], 10)));
-          const b = Math.max(1, Math.min(maxRow, parseInt(m[2], 10)));
-          for (let r = Math.min(a, b); r <= Math.max(a, b); r++) out.push(r);
-        } else if (/^\d+$/.test(p)) {
-          const r = parseInt(p, 10);
-          if (r >= 1 && r <= maxRow) out.push(r);
-        }
-      });
-      return out;
-    }
-
     function deleteCurrentExcelSheet() {
       if (!excelWorkbook || !excelWorkbook.SheetNames?.length) return;
       const sel = document.getElementById('excel-sheet-select');
@@ -8201,10 +8715,12 @@
             Array.from(rRoot.getElementsByTagName('Relationship')).forEach(r => {
               if ((r.getAttribute('Type') || '').includes('notesSlide')) rRoot.removeChild(r);
             });
-            Array.from(slideDoc.getElementsByTagName('p:pic')).forEach(pic => {
-              const y = parseInt(pic.getElementsByTagName('a:off')[0]?.getAttribute('y'), 10) || 0;
-              if ((y / H) > 0.20 && pic.parentNode) pic.parentNode.removeChild(pic);
-            });
+            if (!s.isDuplicated) {
+              Array.from(slideDoc.getElementsByTagName('p:pic')).forEach(pic => {
+                const y = parseInt(pic.getElementsByTagName('a:off')[0]?.getAttribute('y'), 10) || 0;
+                if ((y / H) > 0.20 && pic.parentNode) pic.parentNode.removeChild(pic);
+              });
+            }
           }
 
           const tNodes = Array.from(slideDoc.getElementsByTagName('a:t'));
@@ -8295,14 +8811,24 @@
             const tblY = tblTopBase + Math.round(areaH * ((td.yPct || 0) / 100));
             const gridCols = colWidthsPct.map(wp => `<a:gridCol w="${Math.round(tblW * (wp / 100))}"/>`).join('');
             const makeOoxmlCell = (ri, ci, txt) => {
+              const mInfo = getCellMergeInfo(td, ri, ci);
+              if (mInfo && mInfo.isCovered) {
+                const m = mInfo.merge;
+                const hm = ci > m.c1 ? ' hMerge="1"' : '';
+                const vm = ri > m.r1 ? ' vMerge="1"' : '';
+                return `<a:tc${hm}${vm}><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc>`;
+              }
+              const tcSpan = (mInfo && mInfo.isAnchor)
+                ? `${mInfo.colspan > 1 ? ` gridSpan="${mInfo.colspan}"` : ''}${mInfo.rowspan > 1 ? ` rowSpan="${mInfo.rowspan}"` : ''}`
+                : '';
               const cs = resolveExcelCellStyle(td, ri, ci, txt);
               if (cs.hidden) {
-                return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:noFill/></a:tcPr></a:tc>`;
+                return `<a:tc${tcSpan}><a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:noFill/></a:tcPr></a:tc>`;
               }
               const algn = cs.align === 'center' ? 'ctr' : (cs.align === 'right' ? 'r' : 'l');
               const sz = Math.round(cs.fontSize * 100);
               const lnXml = (tag) => `<a:${tag} w="6350" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="${cs.bdrHex}"/></a:solidFill></a:${tag}>`;
-              return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="${algn}"/><a:r><a:rPr lang="id-ID" sz="${sz}"${cs.bold ? ' b="1"' : ''}${cs.italic ? ' i="1"' : ''}><a:solidFill><a:srgbClr val="${cs.txHex}"/></a:solidFill></a:rPr><a:t>${escapeXml(txt)}</a:t></a:r></a:p></a:txBody><a:tcPr anchor="ctr" marL="38100" marR="38100" marT="12700" marB="12700">${lnXml('lnL')}${lnXml('lnR')}${lnXml('lnT')}${lnXml('lnB')}<a:solidFill><a:srgbClr val="${cs.bgHex}"/></a:solidFill></a:tcPr></a:tc>`;
+              return `<a:tc${tcSpan}><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="${algn}"/><a:r><a:rPr lang="id-ID" sz="${sz}"${cs.bold ? ' b="1"' : ''}${cs.italic ? ' i="1"' : ''}><a:solidFill><a:srgbClr val="${cs.txHex}"/></a:solidFill></a:rPr><a:t>${escapeXml(txt)}</a:t></a:r></a:p></a:txBody><a:tcPr anchor="ctr" marL="38100" marR="38100" marT="12700" marB="12700">${lnXml('lnL')}${lnXml('lnR')}${lnXml('lnT')}${lnXml('lnB')}<a:solidFill><a:srgbClr val="${cs.bgHex}"/></a:solidFill></a:tcPr></a:tc>`;
             };
             const headRow = td.headers.map((h, ci) => makeOoxmlCell(-1, ci, h)).join('');
             const bodyRows = td.rows.map((r, ri) => `<a:tr h="${getRowEmu(ri)}">${r.map((v, ci) => makeOoxmlCell(ri, ci, v)).join('')}</a:tr>`).join('');
@@ -8499,8 +9025,13 @@
             const td = s.tableData;
             const noBox = { fill: { type: 'none' }, border: { type: 'none' }, valign: 'middle' };
             const makePgCell = (ri, ci, txt) => {
+              const mInfo = getCellMergeInfo(td, ri, ci);
+              if (mInfo && mInfo.isCovered) return null;
               const cs = resolveExcelCellStyle(td, ri, ci, txt);
-              if (cs.hidden) return { text: '', options: noBox };
+              const spanOpt = (mInfo && mInfo.isAnchor)
+                ? { ...(mInfo.colspan > 1 ? { colspan: mInfo.colspan } : {}), ...(mInfo.rowspan > 1 ? { rowspan: mInfo.rowspan } : {}) }
+                : {};
+              if (cs.hidden) return { text: '', options: { ...noBox, ...spanOpt } };
               return {
                 text: String(txt ?? ''),
                 options: {
@@ -8511,13 +9042,14 @@
                   fontSize: cs.fontSize,
                   color: cs.txHex,
                   fill: { color: cs.bgHex },
-                  border: { pt: 0.5, color: cs.bdrHex }
+                  border: { pt: 0.5, color: cs.bdrHex },
+                  ...spanOpt
                 }
               };
             };
             const rows = [
-              td.headers.map((h, ci) => makePgCell(-1, ci, h)),
-              ...td.rows.map((r, ri) => r.map((c, ci) => makePgCell(ri, ci, c)))
+              td.headers.map((h, ci) => makePgCell(-1, ci, h)).filter(Boolean),
+              ...td.rows.map((r, ri) => r.map((c, ci) => makePgCell(ri, ci, c)).filter(Boolean))
             ];
             const tW = +(12.53 * ((td.wPct || 100) / 100)).toFixed(2);
             const tX = +(0.4 + 12.53 * ((td.xPct || 0) / 100)).toFixed(2);
@@ -8790,6 +9322,610 @@
         }
       });
     }
+  </script>
+
+  <!-- Menu Konteks Tekan Lama (Copy / Duplicate / Paste / Delete Objek Slide) -->
+  <div id="slide-obj-ctx-menu" class="hidden fixed z-[99999] bg-[#181A1E] border border-[#383E4A] rounded-[10px] shadow-2xl p-1.5 min-w-[156px] text-white text-xs space-y-1"></div>
+
+  <script>
+    let slideObjClipboard = null; // { kind: 'tb'|'fp'|'table'|'orig', data, label }
+    let slideCtxTarget = null;
+    let slideLP = { timer: null, startX: 0, startY: 0, moved: false };
+
+    function closeSlideCtxMenu() {
+      const m = document.getElementById('slide-obj-ctx-menu');
+      if (m) m.classList.add('hidden');
+      slideCtxTarget = null;
+    }
+
+    function getOrigElPlainText(item) {
+      if (!item) return '';
+      if (Array.isArray(item.paragraphs)) {
+        return item.paragraphs.map(p => (p.runs || []).map(r => r.text || '').join('')).join('\n').trim();
+      }
+      if (item.text) return String(item.text).trim();
+      return '';
+    }
+
+    function detectSlideCtxTarget(evTarget, clientX, clientY) {
+      const canvas = document.getElementById('slide-canvas');
+      if (!canvas || !canvas.contains(evTarget)) return null;
+      const rect = canvas.getBoundingClientRect();
+      const xPct = Math.max(2, Math.min(82, ((clientX - rect.left) / Math.max(1, rect.width)) * 100));
+      const yPct = Math.max(2, Math.min(82, ((clientY - rect.top) / Math.max(1, rect.height)) * 100));
+
+      const tbEl = evTarget.closest('[data-tb-id]');
+      if (tbEl) return { kind: 'tb', id: tbEl.dataset.tbId, xPct, yPct };
+      const fpEl = evTarget.closest('[data-fp-id]');
+      if (fpEl) return { kind: 'fp', id: fpEl.dataset.fpId, xPct, yPct };
+      const tblEl = evTarget.closest('[data-excel-wrap="1"]');
+      if (tblEl) return { kind: 'table', xPct, yPct };
+      const origEl = evTarget.closest('[data-orig-el-idx]');
+      if (origEl) return { kind: 'orig', idx: Number(origEl.dataset.origElIdx), xPct, yPct };
+      return { kind: 'canvas', xPct, yPct };
+    }
+
+    function openSlideCtxMenu(target, clientX, clientY) {
+      if (!target) return;
+      const menu = document.getElementById('slide-obj-ctx-menu');
+      if (!menu) return;
+      slideCtxTarget = target;
+      const btns = [];
+      const row = (label, icon, act, cls = '') =>
+        `<button type="button" onclick="runSlideCtxAction('${act}')" class="w-full text-left px-2.5 py-1.5 rounded-[7px] hover:bg-[#2A2F3A] flex items-center gap-2 font-medium ${cls}"><span>${icon}</span><span>${label}</span></button>`;
+
+      if (target.kind === 'tb') {
+        btns.push(row('Salin Text Box', '📋', 'copy'));
+        btns.push(row('Duplikat Text Box', '📄', 'dup'));
+        btns.push(row('Hapus Text Box', '🗑', 'del', 'text-red-400 hover:bg-red-500/15'));
+      } else if (target.kind === 'fp') {
+        btns.push(row('Salin Foto', '📋', 'copy'));
+        btns.push(row('Duplikat Foto', '📄', 'dup'));
+        btns.push(row('Hapus Foto', '🗑', 'del', 'text-red-400 hover:bg-red-500/15'));
+      } else if (target.kind === 'table') {
+        btns.push(row('Salin Tabel Excel', '📋', 'copy'));
+        btns.push(row('Hapus Tabel', '🗑', 'del', 'text-red-400 hover:bg-red-500/15'));
+      } else if (target.kind === 'orig') {
+        const s = slides[activeSlideIdx];
+        const it = s && s.origElements ? s.origElements[target.idx] : null;
+        if (it) {
+          btns.push(row('Salin Objek', '📋', 'copy'));
+          if (getOrigElPlainText(it)) btns.push(row('Salin Teks Saja', '🔤', 'copy-text'));
+          btns.push(row('Duplikat ke Slide', '📄', 'dup'));
+        }
+      }
+
+      if (slideObjClipboard) {
+        if (btns.length) btns.push(`<div class="border-t border-[#2D323B] my-1"></div>`);
+        btns.push(row(`Tempel (${slideObjClipboard.label})`, '📌', 'paste', 'text-[#FBBF24]'));
+      }
+
+      if (!btns.length) return;
+      menu.innerHTML = btns.join('');
+      menu.classList.remove('hidden');
+      const mw = 172, mh = btns.length * 36 + 16;
+      const left = Math.max(8, Math.min(window.innerWidth - mw - 8, clientX - 20));
+      const top = Math.max(8, Math.min(window.innerHeight - mh - 8, clientY - 12));
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+      if (navigator.vibrate) navigator.vibrate(25);
+    }
+
+    function pasteSlideClipboardItem(item, xPct, yPct) {
+      const s = slides[activeSlideIdx];
+      if (!s || !item) return;
+      ensureSlideIntegrity(s);
+      if (item.kind === 'tb') {
+        const cp = JSON.parse(JSON.stringify(item.data));
+        cp.id = 'tb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        cp.xPct = xPct !== undefined ? xPct : Math.min(78, (cp.xPct || 8) + 4);
+        cp.yPct = yPct !== undefined ? yPct : Math.min(78, (cp.yPct || 8) + 4);
+        s.textBoxes.push(cp);
+        selectedTBId = cp.id;
+      } else if (item.kind === 'fp') {
+        const cp = JSON.parse(JSON.stringify(item.data));
+        cp.id = 'fp_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        cp.xPct = xPct !== undefined ? xPct : Math.min(74, (cp.xPct || 8) + 4);
+        cp.yPct = yPct !== undefined ? yPct : Math.min(74, (cp.yPct || 8) + 4);
+        s.freePhotos.push(cp);
+        selectedFPId = cp.id;
+      } else if (item.kind === 'table') {
+        s.layout = 'table';
+        s.tableData = JSON.parse(JSON.stringify(item.data));
+      } else if (item.kind === 'orig') {
+        const it = item.data;
+        if (it.type === 'image' && it.src) {
+          const cp = {
+            id: 'fp_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            img: it.src,
+            xPct: xPct !== undefined ? xPct : Math.min(72, (it.x || 10) + 3),
+            yPct: yPct !== undefined ? yPct : Math.min(72, (it.y || 20) + 3),
+            wPct: Math.max(12, Math.min(80, it.w || 30)),
+            hPct: Math.max(12, Math.min(80, it.h || 25)),
+            rotation: it.rot || 0,
+            fit: 'contain'
+          };
+          s.freePhotos.push(cp);
+          selectedFPId = cp.id;
+        } else {
+          const txt = getOrigElPlainText(it);
+          const cp = {
+            id: 'tb_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            text: txt || 'Teks salinan',
+            xPct: xPct !== undefined ? xPct : Math.min(72, (it.x || 10) + 3),
+            yPct: yPct !== undefined ? yPct : Math.min(72, (it.y || 20) + 3),
+            wPct: Math.max(20, Math.min(85, it.w || 40)),
+            hPct: Math.max(10, Math.min(50, it.h || 14)),
+            fontSize: 13,
+            color: '#14161A',
+            bgColor: 'transparent',
+            borderTransparent: true,
+            align: 'left'
+          };
+          s.textBoxes.push(cp);
+          selectedTBId = cp.id;
+        }
+      }
+      renderAll(true);
+      showToast(`"${item.label}" berhasil ditempel!`);
+    }
+
+    function runSlideCtxAction(act) {
+      const t = slideCtxTarget;
+      const s = slides[activeSlideIdx];
+      closeSlideCtxMenu();
+      if (!t || !s) return;
+      ensureSlideIntegrity(s);
+
+      if (act === 'paste') {
+        pasteSlideClipboardItem(slideObjClipboard, t.kind === 'canvas' ? t.xPct : undefined, t.kind === 'canvas' ? t.yPct : undefined);
+        return;
+      }
+
+      if (t.kind === 'tb') {
+        const idx = s.textBoxes.findIndex(x => x.id === t.id);
+        if (idx < 0) return;
+        const obj = s.textBoxes[idx];
+        if (act === 'copy') {
+          slideObjClipboard = { kind: 'tb', data: JSON.parse(JSON.stringify(obj)), label: 'Text Box' };
+          if (obj.text && navigator.clipboard?.writeText) navigator.clipboard.writeText(obj.text).catch(() => {});
+          showToast('Text Box disalin! Tekan lama di area kosong untuk menempel.');
+        } else if (act === 'dup') {
+          pasteSlideClipboardItem({ kind: 'tb', data: obj, label: 'Text Box' });
+        } else if (act === 'del') {
+          s.textBoxes.splice(idx, 1);
+          if (selectedTBId === t.id) selectedTBId = null;
+          renderAll(true);
+          showToast('Text Box dihapus.', 'info');
+        }
+      } else if (t.kind === 'fp') {
+        const idx = s.freePhotos.findIndex(x => x.id === t.id);
+        if (idx < 0) return;
+        const obj = s.freePhotos[idx];
+        if (act === 'copy') {
+          slideObjClipboard = { kind: 'fp', data: JSON.parse(JSON.stringify(obj)), label: 'Foto' };
+          showToast('Foto disalin! Tekan lama di area kosong untuk menempel.');
+        } else if (act === 'dup') {
+          pasteSlideClipboardItem({ kind: 'fp', data: obj, label: 'Foto' });
+        } else if (act === 'del') {
+          s.freePhotos.splice(idx, 1);
+          if (selectedFPId === t.id) selectedFPId = null;
+          renderAll(true);
+          showToast('Foto dihapus.', 'info');
+        }
+      } else if (t.kind === 'table' && s.tableData) {
+        if (act === 'copy') {
+          slideObjClipboard = { kind: 'table', data: JSON.parse(JSON.stringify(s.tableData)), label: 'Tabel Excel' };
+          showToast('Tabel disalin! Tekan lama di slide tujuan untuk menempel.');
+        } else if (act === 'del') {
+          s.tableData = null;
+          if (s.layout === 'table') s.layout = (s.origElements?.length ? 'free' : '1');
+          selectedTableCell = null;
+          renderAll(true);
+          showToast('Tabel dihapus.', 'info');
+        }
+      } else if (t.kind === 'orig') {
+        const it = s.origElements && s.origElements[t.idx];
+        if (!it) return;
+        if (act === 'copy') {
+          slideObjClipboard = { kind: 'orig', data: JSON.parse(JSON.stringify(it)), label: it.type === 'image' ? 'Gambar' : 'Teks Template' };
+          const txt = getOrigElPlainText(it);
+          if (txt && navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+          showToast('Objek disalin! Tekan lama di area kosong untuk menempel.');
+        } else if (act === 'copy-text') {
+          const txt = getOrigElPlainText(it);
+          if (txt && navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+          showToast('Teks berhasil disalin ke clipboard!');
+        } else if (act === 'dup') {
+          pasteSlideClipboardItem({ kind: 'orig', data: it, label: it.type === 'image' ? 'Gambar' : 'Teks Template' });
+        }
+      }
+    }
+
+    document.addEventListener('pointerdown', (ev) => {
+      if (ev.target.closest('#slide-obj-ctx-menu')) return;
+      closeSlideCtxMenu();
+      if (ev.button === 2) return;
+      const canvas = document.getElementById('slide-canvas');
+      if (!canvas || !canvas.contains(ev.target)) return;
+      if (ev.target.closest('input, textarea, select')) return;
+      clearTimeout(slideLP.timer);
+      slideLP = { timer: null, startX: ev.clientX, startY: ev.clientY, moved: false };
+      const target = detectSlideCtxTarget(ev.target, ev.clientX, ev.clientY);
+      if (!target) return;
+      slideLP.timer = setTimeout(() => {
+        if (!slideLP.moved) openSlideCtxMenu(target, ev.clientX, ev.clientY);
+      }, 520);
+    }, { passive: true });
+
+    document.addEventListener('pointermove', (ev) => {
+      if (!slideLP.timer) return;
+      if (Math.hypot(ev.clientX - slideLP.startX, ev.clientY - slideLP.startY) > 10) {
+        slideLP.moved = true;
+        clearTimeout(slideLP.timer);
+        slideLP.timer = null;
+      }
+    }, { passive: true });
+
+    ['pointerup', 'pointercancel'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        clearTimeout(slideLP.timer);
+        slideLP.timer = null;
+      }, { passive: true });
+    });
+
+    function getActiveCanvasSelectedTarget() {
+      const s = slides[activeSlideIdx];
+      if (!s) return null;
+      if (selectedTBId) return { kind: 'tb', id: selectedTBId };
+      if (selectedFPId) return { kind: 'fp', id: selectedFPId };
+      if (selectedTableCell && selectedTableCell.isExcel && s.tableData) return { kind: 'table' };
+      if (typeof selectedOrigElIdx === 'number' && selectedOrigElIdx >= 0 && s.origElements?.[selectedOrigElIdx]) {
+        return { kind: 'orig', idx: selectedOrigElIdx };
+      }
+      return null;
+    }
+
+    document.addEventListener('keydown', (ev) => {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
+      if (document.querySelector('.fixed:not(.hidden)[id^="modal-"]')) return;
+
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      ensureSlideIntegrity(s);
+      const mod = ev.ctrlKey || ev.metaKey;
+      const key = ev.key.toLowerCase();
+
+      if (key === 'escape') {
+        closeSlideCtxMenu();
+        selectedTBId = null;
+        selectedFPId = null;
+        selectedTableCell = null;
+        if (typeof selectedTableRange !== 'undefined') selectedTableRange = null;
+        if (typeof selectedOrigElIdx !== 'undefined') selectedOrigElIdx = null;
+        if (typeof syncTableToolbarUI === 'function') syncTableToolbarUI();
+        renderSlideCanvas();
+        return;
+      }
+
+      if (mod && (key === 'c' || key === 'x' || key === 'd')) {
+        const tgt = getActiveCanvasSelectedTarget();
+        if (!tgt) return;
+        ev.preventDefault();
+        if (key === 'c') {
+          slideCtxTarget = tgt;
+          runSlideCtxAction('copy');
+        } else if (key === 'x') {
+          slideCtxTarget = tgt;
+          runSlideCtxAction('copy');
+          if (tgt.kind !== 'orig') {
+            slideCtxTarget = tgt;
+            runSlideCtxAction('del');
+          }
+        } else if (key === 'd') {
+          slideCtxTarget = tgt;
+          runSlideCtxAction('dup');
+        }
+        return;
+      }
+
+      if (mod && key === 'v') {
+        if (!slideObjClipboard) return;
+        ev.preventDefault();
+        pasteSlideClipboardItem(slideObjClipboard);
+        return;
+      }
+
+      if (ev.key === 'Delete' || ev.key === 'Backspace') {
+        const tgt = getActiveCanvasSelectedTarget();
+        if (!tgt || tgt.kind === 'orig') return;
+        ev.preventDefault();
+        slideCtxTarget = tgt;
+        runSlideCtxAction('del');
+        return;
+      }
+
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.key)) {
+        const step = ev.shiftKey ? 0.25 : 1;
+        const dx = ev.key === 'ArrowRight' ? step : (ev.key === 'ArrowLeft' ? -step : 0);
+        const dy = ev.key === 'ArrowDown' ? step : (ev.key === 'ArrowUp' ? -step : 0);
+        if (selectedTBId) {
+          const tb = s.textBoxes.find(x => x.id === selectedTBId);
+          if (!tb) return;
+          ev.preventDefault();
+          tb.xPct = +Math.max(0, Math.min(92, (tb.xPct || 0) + dx)).toFixed(2);
+          tb.yPct = +Math.max(0, Math.min(92, (tb.yPct || 0) + dy)).toFixed(2);
+          renderSlideCanvas();
+          scheduleAutoSave();
+        } else if (selectedFPId) {
+          const fp = s.freePhotos.find(x => x.id === selectedFPId);
+          if (!fp) return;
+          ev.preventDefault();
+          fp.xPct = +Math.max(0, Math.min(92, (fp.xPct || 0) + dx)).toFixed(2);
+          fp.yPct = +Math.max(0, Math.min(92, (fp.yPct || 0) + dy)).toFixed(2);
+          renderSlideCanvas();
+          scheduleAutoSave();
+        } else if (selectedTableCell && selectedTableCell.isExcel && s.tableData) {
+          ev.preventDefault();
+          s.tableData.xPct = +Math.max(-4, Math.min(85, (s.tableData.xPct || 0) + dx)).toFixed(2);
+          s.tableData.yPct = +Math.max(-18, Math.min(88, (s.tableData.yPct || 0) + dy)).toFixed(2);
+          renderSlideCanvas();
+          scheduleAutoSave();
+        }
+      }
+    });
+
+    document.addEventListener('contextmenu', (ev) => {
+      const canvas = document.getElementById('slide-canvas');
+      if (!canvas || !canvas.contains(ev.target)) return;
+      if (ev.target.closest('input, textarea')) return;
+      const target = detectSlideCtxTarget(ev.target, ev.clientX, ev.clientY);
+      if (target) {
+        ev.preventDefault();
+        openSlideCtxMenu(target, ev.clientX, ev.clientY);
+      }
+    });
+  </script>
+
+  <!-- Banner Update PWA Otomatis -->
+  <div id="sw-update-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[99999] bg-[#181A1E] border border-[#F59E0B] text-white px-3.5 py-2 rounded-full shadow-2xl flex items-center gap-2.5 text-xs">
+    <span>Versi baru <b>SlideOps</b> tersedia.</span>
+    <button type="button" onclick="applySwUpdateReload()" class="px-2.5 py-1 rounded-full bg-[#F59E0B] text-[#14161A] font-bold">Muat Ulang</button>
+  </div>
+
+  <script>
+    function showSnapGuides(showX, showY) {
+      const canvas = document.getElementById('slide-canvas');
+      if (!canvas) return;
+      let gx = canvas.querySelector('.js-snap-gx');
+      let gy = canvas.querySelector('.js-snap-gy');
+      if (showX) {
+        if (!gx) {
+          gx = document.createElement('div');
+          gx.className = 'js-snap-gx pointer-events-none';
+          gx.style.cssText = 'position:absolute;top:0;bottom:0;left:50%;width:0;border-left:1.5px dashed #06B6D4;z-index:999;';
+          canvas.appendChild(gx);
+        }
+      } else if (gx) gx.remove();
+      if (showY) {
+        if (!gy) {
+          gy = document.createElement('div');
+          gy.className = 'js-snap-gy pointer-events-none';
+          gy.style.cssText = 'position:absolute;left:0;right:0;top:50%;height:0;border-top:1.5px dashed #06B6D4;z-index:999;';
+          canvas.appendChild(gy);
+        }
+      } else if (gy) gy.remove();
+    }
+
+    function clearSnapGuides() {
+      showSnapGuides(false, false);
+    }
+
+    function exportDraftJSON() {
+      try {
+        const payload = {
+          app: 'SlideOps',
+          version: 2,
+          savedAt: new Date().toISOString(),
+          templateFilename: templateFilename || '',
+          slideSize,
+          author: localStorage.getItem('scandia_author') || '',
+          subtitle: localStorage.getItem('slideops_app_subtitle') || '',
+          slides
+        };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `SlideOps_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('Backup proyek (.json) berhasil diunduh!');
+      } catch (err) {
+        showToast('Gagal membuat file backup JSON.', 'danger');
+      }
+    }
+
+    function importDraftJSON(ev) {
+      const f = ev.target?.files?.[0];
+      ev.target.value = '';
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (!Array.isArray(data.slides) || !data.slides.length) {
+            showToast('Format file backup tidak valid.', 'danger');
+            return;
+          }
+          slides = data.slides;
+          if (data.slideSize?.cx && data.slideSize?.cy) slideSize = data.slideSize;
+          if (typeof data.templateFilename === 'string') templateFilename = data.templateFilename;
+          if (typeof data.author === 'string') localStorage.setItem('scandia_author', data.author);
+          if (typeof data.subtitle === 'string') {
+            localStorage.setItem('slideops_app_subtitle', data.subtitle);
+            if (typeof applyAppSubtitleUI === 'function') applyAppSubtitleUI(data.subtitle);
+          }
+          activeSlideIdx = 0;
+          selectedTBId = null; selectedFPId = null; selectedTableCell = null;
+          closeModal('modal-settings');
+          renderAll(true);
+          scheduleAutoSave();
+          showToast(`Backup dimuat (${slides.length} slide)!`);
+        } catch (err) {
+          showToast('Gagal membaca file backup JSON.', 'danger');
+        }
+      };
+      reader.readAsText(f);
+    }
+
+    let pendingSwWorker = null;
+    function applySwUpdateReload() {
+      if (pendingSwWorker) pendingSwWorker.postMessage({ type: 'SKIP_WAITING' });
+      window.location.reload();
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.getRegistration().then(reg => {
+        if (!reg) return;
+        const notify = (w) => {
+          pendingSwWorker = w;
+          const b = document.getElementById('sw-update-banner');
+          if (b) b.classList.remove('hidden');
+        };
+        if (reg.waiting) notify(reg.waiting);
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) notify(nw);
+          });
+        });
+      }).catch(() => {});
+    }
+  </script>
+
+  <script>
+    // ==================== STUDIO RAIL CONTROLLER (KONSEP 1 EXACT) ====================
+    let activeStudioPanel = 'slides';
+    let activeMobStudioPanel = '';
+
+    function closeMobStudioSheet() {
+      activeMobStudioPanel = '';
+      const sheet = document.getElementById('mob-studio-sheet');
+      if (sheet) sheet.classList.add('hidden');
+      document.querySelectorAll('.studio-mob-tab').forEach(t => t.classList.remove('active'));
+    }
+
+    function toggleStudioPanel(panelName) {
+      const drawer = document.getElementById('studio-drawer');
+      const allPanels = document.querySelectorAll('.studio-panel');
+      const allBtns = document.querySelectorAll('.studio-rail-btn');
+
+      if (!panelName || (activeStudioPanel === panelName && drawer && !drawer.classList.contains('lg:hidden'))) {
+        activeStudioPanel = '';
+        if (drawer) drawer.classList.add('lg:hidden');
+        allBtns.forEach(b => b.classList.remove('active'));
+        if (typeof syncExcelTableScale === 'function') setTimeout(syncExcelTableScale, 60);
+        return;
+      }
+
+      activeStudioPanel = panelName;
+      if (drawer) {
+        drawer.classList.remove('lg:hidden');
+        drawer.classList.add('lg:flex');
+      }
+      allPanels.forEach(p => {
+        p.classList.toggle('hidden', p.id !== 'studio-panel-' + panelName);
+      });
+      allBtns.forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-studio-tab') === panelName);
+      });
+      if (typeof syncExcelTableScale === 'function') setTimeout(syncExcelTableScale, 80);
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    function openMobileStudioPanel(panelName) {
+      if (activeMobStudioPanel === panelName) {
+        closeMobStudioSheet();
+        return;
+      }
+      activeMobStudioPanel = panelName;
+      const sheet = document.getElementById('mob-studio-sheet');
+      const titleEl = document.getElementById('mob-sheet-title');
+      const bodyEl = document.getElementById('mob-sheet-body');
+      const titles = {
+        slides: 'Daftar Slide',
+        template: 'Template .PPTX',
+        insert: 'Sisipkan ke Slide',
+        table: 'Edit Tabel Aktif',
+        more: 'Lainnya & Pengaturan'
+      };
+      if (titleEl) titleEl.textContent = titles[panelName] || 'Menu';
+
+      if (bodyEl) {
+        bodyEl.innerHTML = '';
+        if (panelName === 'slides') {
+          const strip = document.getElementById('mob-slide-strip');
+          if (strip) {
+            const cloneStrip = strip.cloneNode(true);
+            cloneStrip.removeAttribute('id');
+            cloneStrip.className = 'flex flex-wrap gap-1.5';
+            cloneStrip.querySelectorAll('button').forEach(b => {
+              const oc = b.getAttribute('onclick') || '';
+              if (oc) b.setAttribute('onclick', oc + '; closeMobStudioSheet();');
+            });
+            bodyEl.appendChild(cloneStrip);
+          }
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'mt-2 w-full py-1.5 rounded-lg bg-[#1F2633] hover:bg-[#2A3344] text-xs font-semibold text-white';
+          addBtn.textContent = '+ Tambah Slide';
+          addBtn.onclick = () => { if (typeof addNewSlide === 'function') addNewSlide(); closeMobStudioSheet(); };
+          bodyEl.appendChild(addBtn);
+        } else {
+          const srcPanel = document.getElementById('studio-panel-' + panelName);
+          if (srcPanel) {
+            const clone = srcPanel.cloneNode(true);
+            clone.classList.remove('hidden', 'h-full', 'p-3');
+            clone.removeAttribute('id');
+            clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            const firstHdr = clone.querySelector('.flex.items-center.justify-between');
+            if (firstHdr && firstHdr.querySelector('h2')) firstHdr.remove();
+            const isDarkNow = !document.body.classList.contains('light-mode');
+            clone.querySelectorAll('.js-dark-toggle').forEach(chk => { chk.checked = isDarkNow; });
+            bodyEl.appendChild(clone);
+          }
+        }
+      }
+
+      if (sheet) sheet.classList.remove('hidden');
+      document.querySelectorAll('.studio-mob-tab').forEach(t => {
+        t.classList.toggle('active', t.getAttribute('data-mob-studio') === panelName);
+      });
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    // Sync compact top-bar Slide X/N counter
+    function syncStudioSlideCounter() {
+      const el = document.getElementById('studio-slide-counter');
+      if (!el || typeof slides === 'undefined' || !Array.isArray(slides)) return;
+      const idx = (typeof activeIdx === 'number' ? activeIdx : 0) + 1;
+      el.textContent = 'Slide ' + idx + '/' + slides.length;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncStudioSlideCounter();
+      if (typeof renderSlideList === 'function') {
+        const origRenderList = renderSlideList;
+        renderSlideList = function() {
+          const r = origRenderList.apply(this, arguments);
+          syncStudioSlideCounter();
+          return r;
+        };
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    });
   </script>
 </body>
 </html>

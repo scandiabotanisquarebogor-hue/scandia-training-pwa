@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slideops-pwa-v1';
+const CACHE_NAME = 'slideops-pwa-v2';
 
 const APP_SHELL_URLS = [
   './',
@@ -13,6 +13,12 @@ const CDN_URLS = [
   'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
 ];
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING' || (event.data && event.data.type === 'SKIP_WAITING')) {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
