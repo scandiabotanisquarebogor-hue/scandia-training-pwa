@@ -557,6 +557,79 @@
       background-color: #E9ECEF !important;
     }
 
+
+    /* === ANTI DOUBLE-EDITOR, HIGH-CONTRAST LIGHT MODE & EASY BLOK TAP === */
+    @media (max-width: 1023px) {
+      body.mob-sheet-open #table-format-bar,
+      body.mob-sheet-open #orig-layer-bar,
+      body.mob-sheet-open #textbox-format-bar {
+        display: none !important;
+      }
+    }
+    .studio-btn-amber {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #FCD34D;
+    }
+    .studio-btn-amber:hover { background: rgba(245, 158, 11, 0.32); }
+    .studio-btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: #FCA5A5;
+    }
+    .studio-btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .studio-scope-btn { transition: all 0.12s ease; }
+    .studio-scope-btn.studio-scope-range { color: #FCD34D; }
+    .studio-scope-btn.active {
+      background: #4F46E5 !important;
+      color: #FFFFFF !important;
+    }
+    .studio-blok-hint {
+      background: rgba(79, 70, 229, 0.18);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #C7D2FE;
+    }
+    body.light-mode .studio-btn-amber {
+      background: #FEF3C7 !important;
+      border: 1px solid #F59E0B !important;
+      color: #92400E !important;
+    }
+    body.light-mode .studio-btn-amber:hover { background: #FDE68A !important; }
+    body.light-mode .studio-btn-danger {
+      background: #FEE2E2 !important;
+      border: 1px solid #F87171 !important;
+      color: #B91C1C !important;
+    }
+    body.light-mode .studio-btn-danger:hover { background: #FECACA !important; }
+    body.light-mode .studio-scope-btn { color: #334155 !important; }
+    body.light-mode .studio-scope-btn.studio-scope-range { color: #B45309 !important; }
+    body.light-mode .studio-scope-btn.active {
+      background: #4F46E5 !important;
+      color: #FFFFFF !important;
+    }
+    body.light-mode .studio-blok-hint {
+      background: #EEF2FF !important;
+      border: 1px solid #6366F1 !important;
+      color: #3730A3 !important;
+    }
+    body.light-mode #table-format-bar button.text-red-400,
+    body.light-mode #orig-layer-bar button.text-red-400 {
+      color: #DC2626 !important;
+    }
+    body.light-mode #table-format-bar button.text-\[\#FBBF24\],
+    body.light-mode #table-format-bar > div > span.text-\[\#FBBF24\] {
+      color: #B45309 !important;
+    }
+    #slide-canvas [data-excel-scale="1"] td,
+    #slide-canvas [data-excel-scale="1"] th {
+      cursor: pointer !important;
+      touch-action: manipulation !important;
+      -webkit-tap-highlight-color: rgba(79, 70, 229, 0.25);
+    }
+    #slide-canvas [data-excel-scale="1"] {
+      pointer-events: auto !important;
+    }
+
     @media (max-width: 1023px) {
       .studio-mob-bar-spacer { padding-bottom: 58px; }
     }
@@ -820,34 +893,42 @@
           <button type="button" onclick="toggleStudioPanel('')" class="p-1 text-mut hover:text-main" title="Tutup panel"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
         </div>
         <div class="bg-card border border-card rounded-[12px] p-3 space-y-2.5 text-xs">
-          <p class="text-[10.5px] text-mut">Klik salah satu sel di tabel pada kanvas, lalu gunakan kontrol cepat di bawah (atau toolbar tabel di atas kanvas).</p>
           <div>
             <p class="text-[10px] font-bold text-mut uppercase mb-1">Cakupan Pilihan</p>
             <div class="grid grid-cols-4 gap-1 bg-workspace p-1 rounded-lg border border-col">
-              <button type="button" onclick="setTableColorScope('cell')" class="py-1 rounded text-[10px] font-semibold text-main hover:bg-[#2A2E37]">Sel</button>
-              <button type="button" onclick="setTableColorScope('col')" class="py-1 rounded text-[10px] font-semibold text-main hover:bg-[#2A2E37]">Kolom</button>
-              <button type="button" onclick="setTableColorScope('row')" class="py-1 rounded text-[10px] font-semibold text-main hover:bg-[#2A2E37]">Baris</button>
-              <button type="button" onclick="setTableColorScope('range')" class="py-1 rounded text-[10px] font-semibold text-amber-300 hover:bg-[#2A2E37]">Blok</button>
+              <button type="button" data-studio-scope="cell" onclick="setTableColorScope('cell');syncStudioScopeBtns();" class="studio-scope-btn py-1 rounded text-[10px] font-semibold text-main">Sel</button>
+              <button type="button" data-studio-scope="col" onclick="setTableColorScope('col');syncStudioScopeBtns();" class="studio-scope-btn py-1 rounded text-[10px] font-semibold text-main">Kolom</button>
+              <button type="button" data-studio-scope="row" onclick="setTableColorScope('row');syncStudioScopeBtns();" class="studio-scope-btn py-1 rounded text-[10px] font-semibold text-main">Baris</button>
+              <button type="button" data-studio-scope="range" onclick="setTableColorScope('range');syncStudioScopeBtns();" class="studio-scope-btn studio-scope-range py-1 rounded text-[10px] font-bold">Blok</button>
             </div>
+            <p class="studio-blok-hint hidden mt-1.5 px-2 py-1 rounded-md text-[10px] font-semibold">Mode Blok: ketuk sel awal, lalu sel akhir di tabel.</p>
           </div>
           <div>
             <p class="text-[10px] font-bold text-mut uppercase mb-1">Perataan Teks</p>
             <div class="grid grid-cols-3 gap-1">
-              <button type="button" onclick="applyTableCellProp('align','left')" class="btn-dark py-1.5 text-[10.5px] font-bold">L</button>
-              <button type="button" onclick="applyTableCellProp('align','center')" class="btn-dark py-1.5 text-[10.5px] font-bold">C</button>
-              <button type="button" onclick="applyTableCellProp('align','right')" class="btn-dark py-1.5 text-[10.5px] font-bold">R</button>
+              <button type="button" onclick="setTableAlign('left')" class="btn-dark py-1.5 text-[10.5px] font-bold">L</button>
+              <button type="button" onclick="setTableAlign('center')" class="btn-dark py-1.5 text-[10.5px] font-bold">C</button>
+              <button type="button" onclick="setTableAlign('right')" class="btn-dark py-1.5 text-[10.5px] font-bold">R</button>
             </div>
           </div>
           <div>
             <p class="text-[10px] font-bold text-mut uppercase mb-1">Gaya &amp; Sel</p>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="applyTableCellProp('bold')" class="btn-dark py-1.5 text-[10.5px] font-bold">B Tebal</button>
-              <button type="button" onclick="applyTableCellProp('italic')" class="btn-dark py-1.5 text-[10.5px] italic">I Miring</button>
-              <button type="button" onclick="mergeSelectedTableRange()" class="py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[10.5px] font-bold transition">Gabung Sel</button>
+              <button type="button" onclick="toggleTableProp('bold')" class="btn-dark py-1.5 text-[10.5px] font-bold">B Tebal</button>
+              <button type="button" onclick="toggleTableProp('italic')" class="btn-dark py-1.5 text-[10.5px] italic">I Miring</button>
+              <button type="button" onclick="mergeSelectedTableRange()" class="studio-btn-amber py-1.5 rounded-lg text-[10.5px] font-bold transition">Gabung Sel</button>
               <button type="button" onclick="unmergeSelectedTableCell()" class="btn-dark py-1.5 text-[10.5px] font-semibold">Pisah Sel</button>
             </div>
           </div>
-          <button type="button" onclick="clearSelectedTableCell()" class="w-full py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 text-[10.5px] font-semibold transition">Hapus Kotak Sel (− Sel)</button>
+          <div>
+            <p class="text-[10px] font-bold text-mut uppercase mb-1">Border Sel</p>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" onclick="setTableBorder('all')" class="btn-dark py-1.5 text-[10px] font-semibold">Garis</button>
+              <button type="button" onclick="setTableBorder('thick')" class="btn-dark py-1.5 text-[10px] font-bold">Tebal</button>
+              <button type="button" onclick="setTableBorder('none')" class="studio-btn-danger py-1.5 rounded-lg text-[10px] font-semibold">Tanpa</button>
+            </div>
+          </div>
+          <button type="button" onclick="clearSelectedTableCell()" class="studio-btn-danger w-full py-1.5 rounded-lg text-[10.5px] font-semibold transition">Hapus Kotak Sel (− Sel)</button>
         </div>
         <button type="button" onclick="openModal('modal-excel')" class="studio-card-btn">
           <span class="w-8 h-8 rounded-[8px] bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
@@ -1202,6 +1283,12 @@
           <span class="text-[#343944] mx-0.5">|</span>
           <button type="button" onclick="mergeSelectedTableRange()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-[#FBBF24] hover:text-amber-300 shrink-0" title="Gabung sel pada mode Blok">Gabung</button>
           <button type="button" onclick="unmergeSelectedTableCell()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-sec hover:text-main shrink-0" title="Pisahkan sel gabungan">Pisah</button>
+          <div class="seg-group h-7 shrink-0" title="Atur Border Sel">
+            <span class="px-1.5 text-[10px] text-sec">Border</span>
+            <button type="button" onclick="setTableBorder('all')" class="h-full px-1.5 text-[10px] font-medium text-main" title="Border Tipis">Garis</button>
+            <button type="button" onclick="setTableBorder('thick')" class="h-full px-1.5 text-[10px] font-bold text-main" title="Border Tebal">Tebal</button>
+            <button type="button" onclick="setTableBorder('none')" class="h-full px-1.5 text-[10px] font-semibold text-red-400" title="Hapus Border">Off</button>
+          </div>
           <button type="button" onclick="clearSelectedTableCell()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Isi Sel Terpilih">− Sel</button>
           <button type="button" onclick="deleteSelectedTableCol()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Kolom Terpilih">− Kolom</button>
           <button type="button" onclick="deleteSelectedTableRow()" class="btn-dark h-7 px-2 text-[10.5px] font-semibold text-red-400 hover:text-red-300 shrink-0" title="Hapus Baris Terpilih">− Baris</button>
@@ -3990,13 +4077,21 @@
               if (cell.colspan > 1) td.colSpan = cell.colspan;
               if (cell.rowspan > 1) td.rowSpan = cell.rowspan;
               td.textContent = cell.text;
-              td.style.background = cell.fill || '#ffffff';
-              td.style.color = cell.color || '#1e293b';
+              const isOrigHidden = !!cell.hidden;
+              td.style.background = isOrigHidden ? 'transparent' : (cell.fill || '#ffffff');
+              td.style.color = isOrigHidden ? 'transparent' : (cell.color || '#1e293b');
               td.style.fontWeight = cell.bold ? '700' : '400';
               td.style.textAlign = cell.align || 'left';
               if (cell.size) td.style.fontSize = Math.max(4, +(cell.size).toFixed(1)) + 'px';
               td.style.lineHeight = '1.1';
-              td.style.border = '1px solid #64748b';
+              if (isOrigHidden || cell.border === 'none') {
+                td.style.border = '0px solid transparent';
+                td.style.borderStyle = 'hidden';
+              } else if (cell.border === 'thick') {
+                td.style.border = '1.5px solid #181A1E';
+              } else {
+                td.style.border = '1px solid #64748b';
+              }
               td.style.padding = '1px 2px';
               td.style.verticalAlign = 'middle';
               td.style.overflow = 'hidden';
@@ -4004,12 +4099,21 @@
               if (interactive) {
                 td.style.cursor = 'pointer';
                 if (selectedTableCell && !selectedTableCell.isExcel && selectedTableCell.elIdx === elIdx) {
-                  const match = (tableColorScope === 'cell' && selectedTableCell.rIdx === rIdx && selectedTableCell.cIdx === cIdx)
+                  let match = (tableColorScope === 'cell' && selectedTableCell.rIdx === rIdx && selectedTableCell.cIdx === cIdx)
                     || (tableColorScope === 'col' && selectedTableCell.cIdx === cIdx)
                     || (tableColorScope === 'row' && selectedTableCell.rIdx === rIdx);
+                  if (!match && tableColorScope === 'range' && selectedTableRange && !selectedTableRange.isExcel && selectedTableRange.elIdx === elIdx) {
+                    const rng = getNormalizedTableRange();
+                    if (rng && rIdx >= rng.rMin && rIdx <= rng.rMax && cIdx >= rng.cMin && cIdx <= rng.cMax) {
+                      match = true;
+                    }
+                  }
                   if (match) {
-                    td.style.outline = '2px solid #F59E0B';
+                    td.style.outline = tableColorScope === 'range' ? '2px solid #4F46E5' : '2px solid #F59E0B';
                     td.style.outlineOffset = '-2px';
+                    if (tableColorScope === 'range') {
+                      td.style.boxShadow = 'inset 0 0 0 9999px rgba(79, 70, 229, 0.14)';
+                    }
                   }
                 }
                 if (editingTableCell && !editingTableCell.isExcel && editingTableCell.elIdx === elIdx && editingTableCell.rIdx === rIdx && editingTableCell.cIdx === cIdx) {
@@ -4034,10 +4138,33 @@
                   td.appendChild(inp);
                 }
                 td.style.fontStyle = cell.italic ? 'italic' : 'normal';
+                td.style.touchAction = 'manipulation';
                 td.addEventListener('click', (ev) => {
                   ev.stopPropagation();
-                  const sameCell = selectedTableCell && !selectedTableCell.isExcel && selectedTableCell.elIdx === elIdx && selectedTableCell.rIdx === rIdx && selectedTableCell.cIdx === cIdx;
                   selectedOrigLayerIdx = elIdx;
+                  if (tableColorScope === 'range') {
+                    editingTableCell = null;
+                    if (!selectedTableRange || selectedTableRange.isExcel || selectedTableRange.elIdx !== elIdx || !tableRangeWaitingEnd) {
+                      selectedTableRange = { r1: rIdx, c1: cIdx, r2: rIdx, c2: cIdx, elIdx, isExcel: false };
+                      tableRangeWaitingEnd = true;
+                      showToast('Ketuk sel akhir untuk menyelesaikan blok.', 'info');
+                    } else if (selectedTableRange.r1 === rIdx && selectedTableRange.c1 === cIdx) {
+                      showToast('Itu sel awal yang sama — ketuk sel berbeda sebagai sudut akhir blok.', 'info');
+                    } else {
+                      selectedTableRange.r2 = rIdx;
+                      selectedTableRange.c2 = cIdx;
+                      tableRangeWaitingEnd = false;
+                      const rng = getNormalizedTableRange();
+                      showToast(`Blok dipilih (${rng.rMax - rng.rMin + 1} baris × ${rng.cMax - rng.cMin + 1} kolom).`, 'info');
+                    }
+                    selectedTableCell = { elIdx, rIdx, cIdx, isExcel: false };
+                    syncFreePhotoToolbarUI();
+                    syncTableToolbarUI();
+                    if (typeof syncStudioScopeBtns === 'function') syncStudioScopeBtns();
+                    renderSlideCanvas();
+                    return;
+                  }
+                  const sameCell = selectedTableCell && !selectedTableCell.isExcel && selectedTableCell.elIdx === elIdx && selectedTableCell.rIdx === rIdx && selectedTableCell.cIdx === cIdx;
                   selectedTableCell = { elIdx, rIdx, cIdx, isExcel: false };
                   if (sameCell) {
                     editingTableCell = { elIdx, rIdx, cIdx, isExcel: false };
@@ -4046,6 +4173,7 @@
                   }
                   syncFreePhotoToolbarUI();
                   syncTableToolbarUI();
+                  if (typeof syncStudioScopeBtns === 'function') syncStudioScopeBtns();
                   renderSlideCanvas();
                   if (editingTableCell) focusActiveTableCellInput();
                 });
@@ -5003,7 +5131,10 @@
             const isHidden = !!hiddenCells[k];
             const bg = isHidden ? 'transparent' : (cellBgs[k] || colBgs[ci] || '#181A1E');
             const tx = isHidden ? 'transparent' : (cellTxs[k] || colTxs[ci] || '#FFFFFF');
-            const bdrStyle = isHidden ? 'border-color:transparent;' : '';
+            const cBdr = (td.cellBorders && td.cellBorders[k]) || '';
+            const bdrStyle = (isHidden || cBdr === 'none')
+              ? 'border-style:hidden !important;border-color:transparent !important;'
+              : (cBdr === 'thick' ? 'border:1.5px solid #181A1E !important;' : (cBdr === 'all' ? 'border:1px solid #D1D5DB !important;' : ''));
             const fw = cellBolds[k] !== undefined ? (cellBolds[k] ? '700' : '400') : '600';
             const fst = cellItalics[k] ? 'italic' : 'normal';
             const al = cellAligns[k] || td.colAligns?.[ci] || 'center';
@@ -5035,7 +5166,10 @@
                 const st = (isSubHdr || isHidden) ? null : getPctStyle(c, td.colorPct);
                 const cBg = isHidden ? 'transparent' : (cellBgs[k] || (isSubHdr ? '#181A1E' : (colBgs[ci] || (st ? st.bg : defaultRowBg))));
                 const cTx = isHidden ? 'transparent' : (cellTxs[k] || (isSubHdr ? '#FFFFFF' : (colTxs[ci] || (st ? st.text : ''))));
-                const bdrStyle = isHidden ? 'border-color:transparent;' : '';
+                const cBdr = (td.cellBorders && td.cellBorders[k]) || '';
+            const bdrStyle = (isHidden || cBdr === 'none')
+              ? 'border-style:hidden !important;border-color:transparent !important;'
+              : (cBdr === 'thick' ? 'border:1.5px solid #181A1E !important;' : (cBdr === 'all' ? 'border:1px solid #D1D5DB !important;' : ''));
                 const fw = cellBolds[k] !== undefined ? (cellBolds[k] ? '700' : '400') : ((isSubHdr || st) ? '700' : '400');
                 const fst = cellItalics[k] ? 'italic' : 'normal';
                 const al = cellAligns[k] || td.colAligns?.[ci] || (isSubHdr ? 'center' : 'left');
@@ -6344,6 +6478,8 @@
           selectedTableRange = { r1: rIdx, c1: cIdx, r2: rIdx, c2: cIdx, elIdx: -1, isExcel: true };
           tableRangeWaitingEnd = true;
           showToast('Ketuk sel akhir untuk menyelesaikan blok.', 'info');
+        } else if (selectedTableRange.r1 === rIdx && selectedTableRange.c1 === cIdx) {
+          showToast('Itu sel awal yang sama — ketuk sel berbeda sebagai sudut akhir blok.', 'info');
         } else {
           selectedTableRange.r2 = rIdx;
           selectedTableRange.c2 = cIdx;
@@ -6364,6 +6500,7 @@
         editingTableCell = null;
       }
       syncTableToolbarUI();
+      if (typeof syncStudioScopeBtns === 'function') syncStudioScopeBtns();
       renderSlideCanvas();
       if (editingTableCell) focusActiveTableCellInput();
     }
@@ -6836,6 +6973,56 @@
       }
     }
 
+    function setTableBorder(mode) {
+      if (!selectedTableCell) { showToast('Pilih sel, kolom, baris, atau blok terlebih dahulu.', 'info'); return; }
+      const s = slides[activeSlideIdx];
+      if (!s) return;
+      const { rIdx, cIdx, isExcel, elIdx } = selectedTableCell;
+      if (isExcel && s.tableData) {
+        const td = s.tableData;
+        td.cellBorders = td.cellBorders || {};
+        const applyOne = (ri, ci) => {
+          const k = ri < 0 ? `h_${ci}` : `${ri}_${ci}`;
+          td.cellBorders[k] = mode;
+          if (mode !== 'none' && td.hiddenCells && td.hiddenCells[k]) delete td.hiddenCells[k];
+        };
+        if (tableColorScope === 'range' && selectedTableRange) {
+          const rng = getNormalizedTableRange();
+          for (let ri = rng.rMin; ri <= rng.rMax; ri++) {
+            for (let ci = rng.cMin; ci <= rng.cMax; ci++) applyOne(ri, ci);
+          }
+        } else if (tableColorScope === 'col') {
+          applyOne(-1, cIdx);
+          td.rows.forEach((_, ri) => applyOne(ri, cIdx));
+        } else if (tableColorScope === 'row') {
+          td.headers.forEach((_, ci) => applyOne(rIdx, ci));
+        } else {
+          applyOne(rIdx, cIdx);
+        }
+        renderAll(true);
+        showToast(mode === 'none' ? 'Border dihapus.' : (mode === 'thick' ? 'Border tebal diterapkan.' : 'Border garis diterapkan.'), 'info');
+        return;
+      }
+      const tblItem = s.origElements?.[elIdx];
+      if (!tblItem || tblItem.type !== 'table') return;
+      tblItem.rows.forEach((row, ri) => {
+        row.forEach((cell, ci) => {
+          const match = (tableColorScope === 'cell' && ri === rIdx && ci === cIdx)
+            || (tableColorScope === 'range' && isCellInTableRange(ri, ci, false, elIdx))
+            || (tableColorScope === 'col' && ci === cIdx)
+            || (tableColorScope === 'row' && ri === rIdx);
+          if (match) {
+            cell.border = mode;
+            if (mode !== 'none') cell.hidden = false;
+          }
+        });
+      });
+      tblItem._edited = true;
+      s.origEdited = true;
+      renderAll(true);
+      showToast(mode === 'none' ? 'Border dihapus.' : (mode === 'thick' ? 'Border tebal diterapkan.' : 'Border garis diterapkan.'), 'info');
+    }
+
     function clearSelectedTableCell() {
       if (!selectedTableCell) return;
       const s = slides[activeSlideIdx];
@@ -6851,6 +7038,8 @@
           if (td.cellBgs) delete td.cellBgs[k];
           if (td.cellTxs) delete td.cellTxs[k];
           td.hiddenCells[k] = true;
+          td.cellBorders = td.cellBorders || {};
+          td.cellBorders[k] = 'none';
         };
         if (tableColorScope === 'range' && selectedTableRange) {
           const rng = getNormalizedTableRange();
@@ -6880,7 +7069,7 @@
             || (tableColorScope === 'range' && isCellInTableRange(ri, ci, false, selectedTableCell.elIdx))
             || (tableColorScope === 'col' && ci === cIdx)
             || (tableColorScope === 'row' && ri === rIdx);
-          if (match) { cell.text = ''; cell.fill = 'transparent'; cell.hidden = true; }
+          if (match) { cell.text = ''; cell.fill = 'transparent'; cell.hidden = true; cell.border = 'none'; }
         });
       });
       tblItem._edited = true;
@@ -9810,8 +9999,19 @@
     let activeStudioPanel = 'slides';
     let activeMobStudioPanel = '';
 
+    function syncStudioScopeBtns() {
+      const sc = (typeof tableColorScope !== 'undefined' && tableColorScope) ? tableColorScope : 'col';
+      document.querySelectorAll('.studio-scope-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-studio-scope') === sc);
+      });
+      document.querySelectorAll('.studio-blok-hint').forEach(h => {
+        h.classList.toggle('hidden', sc !== 'range');
+      });
+    }
+
     function closeMobStudioSheet() {
       activeMobStudioPanel = '';
+      document.body.classList.remove('mob-sheet-open');
       const sheet = document.getElementById('mob-studio-sheet');
       if (sheet) sheet.classList.add('hidden');
       document.querySelectorAll('.studio-mob-tab').forEach(t => t.classList.remove('active'));
@@ -9900,6 +10100,8 @@
       }
 
       if (sheet) sheet.classList.remove('hidden');
+      document.body.classList.add('mob-sheet-open');
+      syncStudioScopeBtns();
       document.querySelectorAll('.studio-mob-tab').forEach(t => {
         t.classList.toggle('active', t.getAttribute('data-mob-studio') === panelName);
       });
